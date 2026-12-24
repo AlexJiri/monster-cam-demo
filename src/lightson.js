@@ -25,7 +25,7 @@
   const HEAD = { patient: '#39423f', hunter: '#120d16', krampus: KRAMPUS_FUR, santa: '#3d0c10', rudolf: '#2a1d14', zombie: '#26322a' };
   const SANTA_RED = '#5a0d12', SANTA_FUR = '#d9d4c8', ZOMBIE_SKIN = '#2f3d2f';
   // Photo scenes: painted pictures behind the streamer (see drawPhotoScene).
-  const PHOTO = { ward13: { dir: 'src/scenes/ward13/', files: ['bg.jpg', 'bed-lying.webp', 'bed-sitting.webp', 'stretcher.webp', 'grab-face.webp', 'grab-hand.webp', 'rat-1.webp', 'rat-2.webp', 'rats-feast.webp', 'stretcher-2.webp', 'stretcher-empty.webp', 'stretcher-empty-2.webp'] } };
+  const PHOTO = { ward13: { dir: 'src/scenes/ward13/', files: ['bg.jpg', 'bed-lying.webp', 'bed-sitting.webp', 'stretcher.webp', 'grab-face.webp', 'grab-hand.webp', 'rat-1.webp', 'rat-2.webp', 'rats-feast.webp', 'stretcher-2.webp', 'stretcher-empty.webp', 'stretcher-empty-2.webp', 'bg-locked.jpg', 'bed-strapped.webp', 'rats-feast-2.webp', 'rats-feast-3.webp', 'walker-1.webp', 'walker-2.webp', 'walker-3.webp', 'cross.webp'] } };
   // Ward 13's pictures: the drawn part of each (left, top, right, bottom as fractions of the picture), its height /
   // width, and where its eyes are.
   const WARD = {
@@ -36,6 +36,9 @@
     grabHand: { box: [0.2428, 0, 0.7296, 0.9831], ar: 652 / 869 },
     rat: { box: [0.0115, 0.2791, 0.98, 0.7025], ar: 326 / 434 },
     feast: { box: [0.0092, 0.3027, 0.9908, 0.8119], ar: 489 / 652 },
+    // The viewer's patient: three frames (two steps of its broken walk, then the lunge). Per frame: the middle of
+    // its feet (x) and its eyes; all stand on the same line.
+    walker: { ar: 652 / 869, top: 0.015, bottom: 0.982, cx: [0.474, 0.491, 0.4995], eye: [[0.461, 0.157], [0.508, 0.15], [0.473, 0.168]] },
   };
   const rand = (a, b) => a + Math.random() * (b - a);
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -486,7 +489,7 @@
         else if (m === 'patient') this.drawWardGrab(now, face, W, H);
         else this.drawJaws(now, W, H);
       }
-      if (now < this.shieldUntil) this.drawChains(now, W, H);
+      if (now < this.shieldUntil && this.s.monster !== 'patient') this.drawChains(now, W, H); // the ward locks down instead
       if (this.intensity > 0.5 && this.phase !== 'off') this.drawHeartbeat(now, W, H);
       if (this.finale) this.drawFinale(now, face, W, H);
       ctx.restore();
@@ -1367,11 +1370,13 @@
 
     makeWardPlan(hunting) {
       const k = this.intensity || 0, W = this.cv.width, H = this.cv.height, beds = this.ward.beds;
-      const feasting = (i) => this.feast && this.feast.bed === i;
+      const feasting = (i) => this.feast && this.feast.bed === i, locked = this.nowT < this.shieldUntil;
+      // A viewer's hunt: their own patient walks out at the streamer.
+      if (hunting && this.walkerReady()) return this.makeWalker(locked);
       const full = beds.map((b, i) => i).filter((i) => beds[i].in && !feasting(i));
       const empty = beds.map((b, i) => i).filter((i) => !beds[i].in && !feasting(i));
       // Orderlies come only for an empty bed (less often on a hunt, when someone can sit up instead).
-      if (empty.length && !this.cart && (!full.length || Math.random() < (hunting ? 0.35 : 0.8))) {
+      if (empty.length && !this.cart && !locked && (!full.length || Math.random() < (hunting ? 0.35 : 0.8))) {
         const bed = empty[Math.floor(Math.random() * empty.length)];
         this.cart = this.makeCart(bed, this.nowT);
         const legs = this.cart.legs, upTo = legs.findIndex((l) => l.drop) + 1;
@@ -1387,6 +1392,33 @@
         t += 400 + glare + 500 + rand(700, 1400);
       }
       return { trick: 'bed', rises, dur: t };
+    }
+    walkerReady() { const img = this.photos('ward13'), ok = (im) => im && im.complete && im.naturalWidth; return ok(img['walker-1']) && ok(img['walker-2']) && ok(img['walker-3']); }
+    // The viewer's patient: out of the door (or, the door locked, from behind the curtain), a broken walk towards
+    // the camera to one side of the streamer, then it lunges at them. [x, floor line, height] as fractions.
+    makeWalker(locked) {
+      const k = this.intensity || 0, walk = rand(5200, 6400) * (1 - 0.2 * k), lunge = 1400, out = 600;
+      const from = locked ? [0.82, 0.68, 0.34] : [0.295, 0.615, 0.3], to = [Math.random() < 0.5 ? 0.25 : 0.75, 1.03, 0.98];
+      return { trick: 'walker', walk, lunge, out, from, to, by: this.by, dur: walk + lunge + out };
+    }
+    // Where the walker is at time t of its plan: { x, fl, h (px), frame 0..2, alpha, lunge }.
+    walkerNow(P, t, W, H) {
+      if (t < 0 || t > P.dur) return null;
+      const p = Math.min(1, t / P.walk), q = p ** 1.7; // slow far away, closing in fast
+      let frame = Math.floor(t / 420) % 2, h = lerp(P.from[2], P.to[2], q), alpha = 1, lunge = 0;
+      if (t > P.walk) { frame = 2; lunge = Math.min(1, (t - P.walk) / 250); h *= 1 + 0.08 * lunge; }
+      if (t > P.walk + P.lunge) alpha = Math.max(0, 1 - (t - P.walk - P.lunge) / P.out);
+      const A = WARD.walker, ih = (h * H) / (A.bottom - A.top), iw = ih / A.ar;
+      const x = lerp(P.from[0], P.to[0], q) * W, fl = lerp(P.from[1], P.to[1], q) * H;
+      const jx = frame === 2 ? Math.sin(t / 30) * 3 : 0;
+      const r = { x: x - A.cx[frame] * iw + jx, y: fl - A.bottom * ih, w: iw, h: ih };
+      return { ...r, fl: fl / H, frame, alpha, lunge, eye: { x: r.x + A.eye[frame][0] * iw, y: r.y + A.eye[frame][1] * ih }, head: { x: r.x + A.eye[frame][0] * iw, y: r.y + A.top * ih } };
+    }
+    // The lockdown (the streamer is chained = safe): the door slams shut with a chain, the patients are strapped
+    // down and only strain at the straps. 0..1, in and out.
+    lockK(now) {
+      if (now < this.shieldUntil) return Math.min(1, (now - (this.lockAt || now)) / 250);
+      return Math.max(0, 1 - (now - (this.unlockAt || 0)) / 400);
     }
     // The orderlies' trip to an empty bed, as legs of { dur, cx0, cx1, f (facing), fl0/fl1 (floor line, fraction
     // of H), sc0/sc1 (size), stare, drop, empty }: roll out of the door and STOP in the doorway while the strapped
@@ -1431,7 +1463,7 @@
     cartClip(c, W, H, bed, st) {
       const L = this.wardLayout(W, H), [dx, dy, dw, dh] = L.door;
       if (st && st.fl > 0.64) return; // come forward into the room, in front of the wall
-      c.beginPath(); c.rect(dx, dy, dw, dh);
+      c.beginPath(); if (this.lockK(this.nowT) < 0.5) c.rect(dx, dy, dw, dh);
       if (bed === 1) { c.rect(dx + dw, 0, L.curtain - dx - dw, H); c.rect(L.curtainEnd, 0, W - L.curtainEnd, H); }
       else c.rect(0, 0, dx, H);
       c.clip();
@@ -1476,10 +1508,23 @@
           pose.bed = r.bed;
           pose.sit = l < 400 ? l / 400 : l < 400 + r.glare ? 1 : 1 - (l - 400 - r.glare) / 500;
           if (!r.sounded) { r.sounded = true; MC.sfx.thud(0.5); MC.sfx.groan(1.2, 1); MC.sfx.growl(0.7, 0.9); }
+          if (now < this.shieldUntil) { pose.strain = pose.sit; pose.sit = 0; continue; } // strapped down: it can only pull at the straps
           const e = L.beds[r.bed].sitEye;
           if (l > 400 && l < 400 + r.glare && !this.hiddenAt(e.x, e.y, W, H)) {
             pose.glare = Math.min(1, (l - 400) / 200, (400 + r.glare - l) / 200);
             this.beam = gaze(e, Math.min(1, (l - 400) / 600));
+          }
+        }
+      } else if (P.trick === 'walker') {
+        const w = this.walkerNow(P, t, W, H);
+        if (w) {
+          if (!P.sounded) { P.sounded = true; MC.sfx.groan(1.6, 1); }
+          if (w.frame < 2 && now >= this.stepAt) { MC.sfx.footstep(0.25 + 0.5 * w.fl); this.stepAt = now + 420; }
+          if (w.frame === 2 && !P.lunged) { P.lunged = true; MC.sfx.growl(1.2, 1); MC.sfx.thud(0.7); }
+          pose.walker = w;
+          if (w.alpha > 0.5 && !this.hiddenAt(w.eye.x, w.eye.y, W, H)) {
+            pose.glare = 1;
+            this.beam = gaze(w.eye, w.frame === 2 ? 1 : Math.min(1, t / 2200));
           }
         }
       } else if (P.trick === 'deliver') {
@@ -1523,7 +1568,7 @@
       const n = Math.round(8 + 6 * (this.intensity || 0)), left = this.ward.beds[0].in;
       for (let i = 0; i < n; i++) {
         const at = now + rand(0, ms * 0.8), y = rand(0.7, 0.84), s = lerp(0.62, 0.85, (y - 0.7) / 0.14);
-        if (Math.random() < 0.5) this.addRat(at, [1.12, y + rand(-0.02, 0.02), s], rand(1400, 2100), false, [rand(0.265, 0.33), 0.615, 0.3]);
+        if (Math.random() < 0.5 && now >= this.shieldUntil) this.addRat(at, [1.12, y + rand(-0.02, 0.02), s], rand(1400, 2100), false, [rand(0.265, 0.33), 0.615, 0.3]);
         else if (left && Math.random() < 0.35) this.addRat(at, [rand(0.08, 0.2), rand(0.6, 0.66), 0.6], rand(1400, 2000), true, [1.12, y, s]);
         else this.addRat(at, [-0.12, y + rand(-0.02, 0.02), s], rand(1400, 2100), false, [1.12, y, s]);
       }
@@ -1537,6 +1582,12 @@
     // the orderlies bring the next one. Feast times (ms): rats running there 0–1.6 s, the heap 1.2–6 s, gone by 7 s.
     wardLife(now) {
       this.updateCart(now);
+      const locked = now < this.shieldUntil;
+      if (locked !== !!this.wardLocked) {
+        this.wardLocked = locked;
+        if (locked) { this.lockAt = now; MC.sfx.thud(1); MC.sfx.click(); setTimeout(() => MC.sfx.click(), 180); }
+        else { this.unlockAt = now; MC.sfx.click(); }
+      }
       if (this.feast) {
         const F = this.feast, t = now - F.t0;
         // Rats keep scrambling over the heap, and at the end they scatter off the bed.
@@ -1561,7 +1612,7 @@
       const bottom = (b.lie.y + b.lie.h * 0.62) / H, hh = ((b.span[1] - b.span[0]) * 1.05 / (F.box[2] - F.box[0])) * F.ar * (F.box[3] - F.box[1]) / H;
       const y = bottom - hh * rand(0.35, 0.8), xa = rand(x0 + 0.02, x1 - 0.02);
       if (scatter) {
-        const away = Math.random() < 0.6 ? (i === 0 ? -0.15 : 1.15) : rand(0.26, 0.32), door = away > 0 && away < 1;
+        const away = Math.random() < 0.6 || this.nowT < this.shieldUntil ? (i === 0 ? -0.15 : 1.15) : rand(0.26, 0.32), door = away > 0 && away < 1;
         this.addRat(at, [away, door ? 0.615 : rand(0.8, 0.9), door ? 0.3 : s * 1.3], rand(700, 1100), door, [xa, y, s]);
       } else {
         const dir = Math.random() < 0.5 ? 1 : -1, len = rand(0.25, 0.6) * (x1 - x0);
@@ -1607,6 +1658,8 @@
       const c = cv.getContext('2d'), L = this.wardLayout(W, H), pose = this.wardPose || { sit: 0, bed: 0 };
       c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
       c.drawImage(img.bg, 0, 0, W, H);
+      const lk = this.lockK(now);
+      if (lk > 0 && ok(img['bg-locked'])) { c.globalAlpha = lk; c.drawImage(img['bg-locked'], 0, 0, W, H); c.globalAlpha = 1; }
       // The stretcher with the orderlies walking (two frames of their steps, when there are two pictures).
       const st = this.cartNow(now);
       if (st) {
@@ -1625,17 +1678,27 @@
           if (this.cart.bed === 0 && ok(img['bed-lying'])) c.drawImage(this.bedFront(img, L, W, H), 0, 0);
         }
       }
-      // The beds: lying, or sitting bolt upright (with a jolt); a new patient fades in as it's put down.
+      const wk = pose.walker, drawWalker = () => {
+        const im = img['walker-' + (wk.frame + 1)];
+        if (ok(im)) { c.globalAlpha = wk.alpha; c.drawImage(im, wk.x, wk.y, wk.w, wk.h); c.globalAlpha = 1; }
+      };
+      if (wk && wk.fl < 0.84) drawWalker();
+      // The beds: lying, or sitting bolt upright (with a jolt); a new patient fades in as it's put down. In the
+      // lockdown they are strapped down, and the one that wants to get up pulls at the straps.
       L.beds.forEach((b, i) => {
         const bed = this.ward.beds[i];
         if (!bed.in) return;
         const gone = this.feast && this.feast.bed === i && now - this.feast.t0 > 4500 ? Math.min(1, (now - this.feast.t0 - 4500) / 1500) : 0;
         const arrive = bed.inAt ? Math.min(1, (now - bed.inAt) / 500) : 1;
         if (gone >= 1) return;
-        const sit = pose.bed === i ? pose.sit : 0, jolt = sit > 0 && sit < 1 ? rand(-4, 4) * b.size * 3 : 0, a = (1 - gone) * arrive;
+        const sit = pose.bed === i ? pose.sit : 0, strain = pose.bed === i ? pose.strain || 0 : 0;
+        const jolt = (sit > 0 && sit < 1) || strain > 0.3 ? rand(-4, 4) * b.size * 3 : 0, a = (1 - gone) * arrive;
+        const strapped = ok(img['bed-strapped']) ? lk : 0;
         c.save();
         if (b.mirror != null) { c.translate(2 * b.mirror, 0); c.scale(-1, 1); }
-        if (ok(img['bed-lying']) && sit < 0.65) { c.globalAlpha = (sit > 0.35 ? (0.65 - sit) / 0.3 : 1) * a; c.drawImage(img['bed-lying'], b.lie.x + jolt, b.lie.y + (1 - arrive) * -6, b.lie.w, b.lie.h); }
+        const lieA = (sit > 0.35 ? (0.65 - sit) / 0.3 : 1) * a;
+        if (ok(img['bed-lying']) && sit < 0.65 && strapped < 1) { c.globalAlpha = lieA * (1 - strapped); c.drawImage(img['bed-lying'], b.lie.x + jolt, b.lie.y + (1 - arrive) * -6, b.lie.w, b.lie.h); }
+        if (strapped > 0 && sit < 0.65) { c.globalAlpha = lieA * strapped; c.drawImage(img['bed-strapped'], b.lie.x + jolt, b.lie.y - (strain > 0.3 ? Math.abs(jolt) : 0), b.lie.w, b.lie.h); }
         if (ok(img['bed-sitting']) && sit > 0.35) { c.globalAlpha = (sit < 0.65 ? (sit - 0.35) / 0.3 : 1) * a; c.drawImage(img['bed-sitting'], b.sit.x + jolt, b.sit.y, b.sit.w, b.sit.h); }
         c.restore();
       });
@@ -1644,8 +1707,13 @@
         const b = L.beds[this.feast.bed], F = WARD.feast, [x0, x1] = b.span, iw = (x1 - x0) * 1.05 / (F.box[2] - F.box[0]), ih = iw * F.ar;
         const bottom = b.lie.y + b.lie.h * 0.62 + Math.sin(now / 70) * 1.5;
         const heave = ih * (1 + 0.03 * Math.sin(now / 95) + 0.015 * Math.sin(now / 37)); // writhing, not just bobbing
-        c.globalAlpha = fk; c.drawImage(img['rats-feast'], x0 - F.box[0] * iw + Math.sin(now / 110) * 2, bottom - F.box[3] * heave, iw, heave); c.globalAlpha = 1;
+        const fr = ['rats-feast', 'rats-feast-2', 'rats-feast-3'].filter((n) => ok(img[n])), per = 240, i = Math.floor(now / per) % fr.length, k = (now % per) / per;
+        const hx = x0 - F.box[0] * iw + Math.sin(now / 110) * 2, hy = bottom - F.box[3] * heave;
+        c.globalAlpha = fk; c.drawImage(img[fr[i]], hx, hy, iw, heave);
+        if (fr.length > 1) { c.globalAlpha = fk * k; c.drawImage(img[fr[(i + 1) % fr.length]], hx, hy, iw, heave); }
+        c.globalAlpha = 1;
       }
+      if (wk && wk.fl >= 0.84) drawWalker();
       this.cutStreamer(c, W, H);
       this.sceneLayer = { cv, key: 'ward13' + W };
       const ctx = this.ctx;
@@ -1703,7 +1771,7 @@
       const f = this.flicker(now);
       ctx.save();
       const relit = (r, a) => { if (a > 0) { ctx.globalAlpha = a; ctx.drawImage(cv, r[0], r[1], r[2], r[3], r[0], r[1], r[2], r[3]); } };
-      relit(L.door, 0.55 * f); relit(L.sky, 0.35); relit(L.monitor, 0.55); relit(L.iv, 0.5); relit(L.tube, 0.5 * f);
+      relit(L.door, 0.55 * f * (1 - 0.6 * this.lockK(now))); relit(L.sky, 0.35); relit(L.monitor, 0.55); relit(L.iv, 0.5); relit(L.tube, 0.5 * f);
       const b = L.beds[pose.bed || 0];
       if (pose.sit > 0.35) { // the patient lit by its own red glare
         const s = b.sit, x0 = b.mirror != null ? 2 * b.mirror - s.x - s.w : s.x;
@@ -1722,6 +1790,11 @@
       // Behind the streamer: eyes glowing on the monster's own eyes, and the rats still near the door.
       this.behind(W, H, 'lighter', () => {
         if (pose.sit > 0.35) this.glowEyes(b.sitEye.x, b.sitEye.y, W * 0.013 * b.size / 0.34, 0.5 + 0.5 * pose.glare, W);
+        if (pose.strain > 0.3) this.glowEyes(b.lieEye.x, b.lieEye.y, W * 0.009 * b.size / 0.34, 0.8, W);
+        if (pose.walker) { // the viewer's patient, lit out of the dark (just its own shape); its eyes are red already
+          const w = pose.walker, im = this.photos('ward13')['walker-' + (w.frame + 1)];
+          if (im && im.complete && im.naturalWidth) { this.ctx.globalAlpha = 0.3 * w.alpha; this.ctx.drawImage(im, w.x, w.y, w.w, w.h); this.ctx.globalAlpha = 1; }
+        }
         if (st && !st.empty && pose.glare > 0) { const r = this.cartRect(st, W, H); this.glowEyes(r.eye.x, r.eye.y, W * 0.006, pose.glare, W); }
         // Now and then a patient opens its eyes while lying there, and watches.
         L.beds.forEach((bd, i) => {
@@ -1739,6 +1812,16 @@
       }
       ctx.restore();
       this.drawRats(now, W, H, false);
+      // The viewer who sent it: their name over its head.
+      const wk = pose.walker, P = this.wardPlan;
+      if (wk && P && P.by && wk.alpha > 0.05) {
+        const fs = Math.max(14, Math.min(W * 0.04, wk.h * 0.07)), y = Math.max(fs + 4, wk.head.y - fs * 0.6);
+        ctx.save(); ctx.globalAlpha = wk.alpha; ctx.font = `800 ${fs}px system-ui, sans-serif`; ctx.textAlign = 'center';
+        ctx.lineWidth = fs * 0.22; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.fillStyle = '#ff4a3a'; ctx.shadowColor = '#ff2010'; ctx.shadowBlur = 12;
+        const name = '@' + String(P.by).replace(/^@/, '');
+        ctx.strokeText(name, wk.head.x, y); ctx.fillText(name, wk.head.x, y);
+        ctx.restore();
+      }
     }
     // The monster's own eyes lit up from inside (drawn with 'lighter' on top of the picture's eyes, so they stay
     // its eyes): a red halo and a hot core across both eyes (`r` = about half the gap between them).
