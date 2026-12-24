@@ -158,7 +158,16 @@
       const side = this.bites.some((b) => b.part === part && b.side === -1) ? 1 : -1;
       this.bites.push({ part, side, seed: Math.random() * 10, t: performance.now() });
     }
-    stop(now) { this.set('off', now); this.lit = false; }
+    // Round over: the monster's light goes at once. What the round left on the streamer (bites, zombie green,
+    // slime trail, the monster's head) stays through the finale, then goes too (clearTraces, from draw).
+    stop(now) {
+      this.set('off', now); this.lit = false; this.beam = null; this.voidBeams = []; this.emerges = []; this.pending = [];
+      this.monster.x = -0.2; this.monster.moving = false;
+      this.tracesLeft = true;
+    }
+    clearTraces() {
+      this.bites = []; this.zombified = 0; this.trail = []; this.rise = 0; this.finalHead = false; this.tracesLeft = false;
+    }
 
     // Darkness before the next pass. Near the end of the round (`intensity` 0..1, set by the game) it comes back sooner.
     gap() { return rand(...this.s.patrolGap) * 1000 * (1 - 0.65 * (this.intensity || 0)); }
@@ -424,6 +433,7 @@
       // Shake while being eaten.
       if (this.phase === 'eaten' && now - this.t0 < 900) ctx.translate(rand(-12, 12), rand(-12, 12));
 
+      if (this.tracesLeft && this.phase === 'off' && !this.finale) this.clearTraces();
       this.drawCamera(video, face, W, H);
       this.drawScene(now, W, H);
       // The darkness shows before a round too, exactly as it will be in the round, so the brightness can be set
@@ -1145,24 +1155,118 @@
         if (!blink) eyes(L.owl[0], L.owl[1], 5.5 * u, '#ffcc33', 3.4);
       }
       if (scene === 'hospital' && L.window) {
-        // the corridor light through the door's window; now and then a figure walks past it
-        const [wx, wy, ww, wh] = L.window, f = this.flicker(now);
-        ctx.fillStyle = 'rgba(200, 255, 225, ' + (0.35 * f) + ')'; ctx.fillRect(wx, wy, ww, wh);
+        const f = this.flicker(now);
+        const poly = (pts) => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
+        // The corridor's light through the gap of the door and its little window, spilling onto the floor.
+        ctx.fillStyle = 'rgba(200, 255, 225, ' + (0.4 * f) + ')';
+        poly(L.doorGap); ctx.fill(); poly(L.window); ctx.fill();
+        const [g0, g1] = [L.doorGap[0], L.doorGap[1]];
+        const spill = ctx.createLinearGradient(g0[0], g0[1], g1[0] + W * 0.12, g1[1]);
+        spill.addColorStop(0, 'rgba(200, 255, 225, ' + (0.16 * f) + ')'); spill.addColorStop(1, 'rgba(200, 255, 225, 0)');
+        ctx.fillStyle = spill;
+        ctx.beginPath(); ctx.moveTo(g0[0], g0[1]); ctx.lineTo(g1[0], g1[1]); ctx.lineTo(g1[0] + W * 0.16, H); ctx.lineTo(g0[0] + W * 0.03, H); ctx.closePath(); ctx.fill();
+        const box = (pts) => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; };
+        // Now and then a figure walks past the door's window...
         const t = (now % 16000) / 16000;
         if (t < 0.12) {
-          const k = t / 0.12, px = wx - ww * 0.5 + (ww * 2) * k;
-          ctx.save(); ctx.beginPath(); ctx.rect(wx, wy, ww, wh); ctx.clip();
+          const [wx, wy, ww, wh] = box(L.window), k = t / 0.12, px = wx - ww * 0.5 + ww * 2 * k;
+          ctx.save(); poly(L.window); ctx.clip();
           ctx.fillStyle = 'rgba(5, 10, 8, 0.95)';
-          ctx.beginPath(); ctx.arc(px, wy + wh * 0.45, ww * 0.22, 0, TAU); ctx.fill();
-          ctx.fillRect(px - ww * 0.32, wy + wh * 0.7, ww * 0.64, wh * 0.4);
+          ctx.beginPath(); ctx.arc(px, wy + wh * 0.45, ww * 0.25, 0, TAU); ctx.fill();
+          ctx.fillRect(px - ww * 0.35, wy + wh * 0.7, ww * 0.7, wh * 0.4);
           ctx.restore();
         }
+        // ...and now and then something stands in the gap of the door, watching, then steps back.
+        const s = (now % 31000) / 1000;
+        if (s > 20 && s < 24.5) {
+          const [gx, gy, gw, gh] = box(L.doorGap), a = Math.min(1, (s - 20) * 2, (24.5 - s) * 2);
+          ctx.save(); poly(L.doorGap); ctx.clip(); ctx.globalAlpha = a;
+          ctx.fillStyle = 'rgba(4, 8, 6, 0.97)';
+          const cx = gx + gw * 0.5;
+          ctx.beginPath(); ctx.ellipse(cx, gy + gh * 0.2, gw * 0.42, gh * 0.075, 0, 0, TAU); ctx.fill();
+          ctx.fillRect(cx - gw * 0.5, gy + gh * 0.27, gw, gh);
+          ctx.restore();
+          ctx.save(); ctx.globalAlpha = a; eyes(cx, gy + gh * 0.2, gw * 0.13, '#ff3020', 2.4); ctx.restore();
+        }
+        // The monster patient opens its eyes now and then, and watches.
+        const e = (now % 11000) / 1000;
+        if (L.patient && e > 6 && e < 8.2 && !((now % 2300) < 110)) eyes(L.patient[0], L.patient[1], 6 * u, '#d8ff3a', 2.6);
+        this.drawHeartLine(now);
+        this.drawCurtainHand(now, W, H, true);
+        this.drawAmbulance(now, W, H, 0.26);
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
         // sparks from the failing tube light when it flickers
         if (f < 1) {
           ctx.fillStyle = '#e8ffd0'; ctx.shadowColor = '#c8ffb0'; ctx.shadowBlur = 8;
           for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(W * (0.4 + Math.random() * 0.2), H * (0.03 + Math.random() * 0.08), 1.6, 0, TAU); ctx.fill(); }
         }
       }
+      ctx.restore();
+    }
+
+    // Hospital: the heart monitor's green line sweeping across, with a beat about once a second.
+    drawHeartLine(now) {
+      const L = this.sceneLayer;
+      if (!L || !L.monitor) return;
+      const ctx = this.ctx, [x0, y0, mw, mh] = L.monitor, mid = y0 + mh * 0.55;
+      const head = ((now / 1600) % 1) * mw;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x0, y0, mw, mh); ctx.clip();
+      ctx.fillStyle = 'rgba(0, 30, 15, 0.9)'; ctx.fillRect(x0, y0, mw, mh);
+      ctx.strokeStyle = '#3dff8a'; ctx.lineWidth = 2; ctx.shadowColor = '#3dff8a'; ctx.shadowBlur = 8;
+      ctx.beginPath();
+      for (let px = 0; px <= mw; px += 2) {
+        const ph = (px / mw) * 2 % 1; // two beats across the screen
+        const beat = ph > 0.42 && ph < 0.5 ? Math.sin(((ph - 0.42) / 0.08) * TAU) * (ph < 0.46 ? 1 : 0.4) : 0;
+        const y = mid - beat * mh * 0.42;
+        px ? ctx.lineTo(x0 + px, y) : ctx.moveTo(x0 + px, y);
+      }
+      ctx.globalAlpha = 0.9; ctx.stroke();
+      ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(0, 20, 10, 1)'; ctx.fillRect(x0 + head, y0, mw * 0.12, mh); // the gap ahead of the sweep
+      ctx.restore();
+    }
+    // Hospital: every 45 s an ambulance pulls up outside for 8 s. Returns 0..1 through its visit, -1 when there is none.
+    ambulance(now) { const t = (now + 15000) % 45000; return t < 8000 ? t / 8000 : -1; }
+    // Its red and blue lights flash through the window and wash over the room (`strength`: how far).
+    drawAmbulance(now, W, H, strength) {
+      const k = this.ambulance(now), L = this.sceneLayer;
+      if (k < 0 || !L || !L.sky) return;
+      const [wx, wy, ww, wh] = L.sky, ctx = this.ctx;
+      const env = Math.sin(Math.PI * k), p = (now % 640) / 640, red = p < 0.5, q = (p % 0.5) / 0.5;
+      if (!(q < 0.24 || (q > 0.4 && q < 0.64))) return; // two quick flashes per colour
+      const col = red ? '255, 35, 35' : '50, 110, 255';
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = `rgba(${col}, ${0.6 * env})`; ctx.fillRect(wx, wy + wh * 0.45, ww, wh * 0.55);
+      ctx.fillStyle = `rgba(${col}, ${0.3 * env})`; ctx.fillRect(wx, wy, ww, wh * 0.45); // through the blinds
+      const cx = wx + ww * (red ? 0.3 : 0.7), cy = wy + wh * 0.6;
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * 0.6);
+      g.addColorStop(0, `rgba(${col}, ${strength * env})`); g.addColorStop(1, `rgba(${col}, 0)`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+    // Hospital: now and then a hand presses on the ward curtain from behind (lit from the bed behind it) and slides down.
+    drawCurtainHand(now, W, H, glow) {
+      const L = this.sceneLayer;
+      if (!L || !L.curtain) return;
+      const t = (now % 23000) / 1000;
+      if (t < 15 || t > 20) return;
+      const k = (t - 15) / 5, a = Math.min(1, k * 6, (1 - k) * 4), ctx = this.ctx, u = W / 1200;
+      const x = W * 0.885, y = H * (0.7 + 0.1 * Math.max(0, k - 0.35));
+      ctx.save();
+      if (glow) {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, 90 * u);
+        g.addColorStop(0, `rgba(150, 255, 200, ${0.1 * a})`); g.addColorStop(1, 'rgba(150, 255, 200, 0)');
+        ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - 130 * u, y - 130 * u, 260 * u, 260 * u);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      ctx.globalAlpha = a * (glow ? 0.85 : 0.6); ctx.fillStyle = 'rgba(5, 10, 8, 1)';
+      ctx.beginPath(); ctx.ellipse(x, y, 20 * u, 24 * u, 0, 0, TAU); ctx.fill();
+      for (let i = 0; i < 4; i++) {
+        const fx = x - 15 * u + i * 10 * u, fy = y - 36 * u - (i === 1 || i === 2 ? 6 * u : 0);
+        ctx.beginPath(); ctx.ellipse(fx, fy, 4.5 * u, 17 * u, -0.15 + i * 0.1, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(fx - 3 * u, fy - 14 * u); ctx.lineTo(fx + (i - 1.5) * 2 * u, fy - 28 * u); ctx.lineTo(fx + 3 * u, fy - 14 * u); ctx.fill(); // claw
+      }
+      ctx.beginPath(); ctx.ellipse(x + 24 * u, y - 2 * u, 5 * u, 13 * u, 0.9, 0, TAU); ctx.fill();
       ctx.restore();
     }
 
@@ -1193,22 +1297,11 @@
       const ctx = this.ctx;
       ctx.drawImage(this.sceneLayer.cv, 0, 0);
       if (scene === 'hospital') {
-        // Heart monitor: a green line sweeping across, with a beat about once a second.
-        const x0 = W * 0.02, y0 = H * 0.372, mw = W * 0.104, mh = H * 0.095, mid = y0 + mh * 0.55;
-        const head = ((now / 1600) % 1) * mw;
-        ctx.save();
-        ctx.beginPath(); ctx.rect(x0, y0, mw, mh); ctx.clip();
-        ctx.strokeStyle = '#3dff8a'; ctx.lineWidth = 2; ctx.shadowColor = '#3dff8a'; ctx.shadowBlur = 8;
-        ctx.beginPath();
-        for (let px = 0; px <= mw; px += 2) {
-          const ph = (px / mw) * 2 % 1; // two beats across the screen
-          const beat = ph > 0.42 && ph < 0.5 ? Math.sin(((ph - 0.42) / 0.08) * TAU) * (ph < 0.46 ? 1 : 0.4) : 0;
-          const y = mid - beat * mh * 0.42;
-          px ? ctx.lineTo(x0 + px, y) : ctx.moveTo(x0 + px, y);
-        }
-        ctx.globalAlpha = 0.9; ctx.stroke();
-        ctx.fillStyle = 'rgba(0, 20, 10, 1)'; ctx.fillRect(x0 + head, y0, mw * 0.12, mh); // the gap ahead of the sweep
-        ctx.restore();
+        // The ambulance's siren as it pulls up (its lights: drawAmbulance), only in a round.
+        const cyc = Math.floor((now + 15000) / 45000), k = this.ambulance(now);
+        if (k >= 0 && k < 0.05 && this.sirenCycle !== cyc && this.phase !== 'off') { this.sirenCycle = cyc; if (MC.sfx.siren) MC.sfx.siren(8); }
+        this.drawCurtainHand(now, W, H, false);
+        this.drawAmbulance(now, W, H, 0.12);
         if (this.flicker(now) < 1) { ctx.fillStyle = 'rgba(0,10,5,0.35)'; ctx.fillRect(0, 0, W, H); }
       }
       if (scene === 'forest') {
@@ -1479,71 +1572,155 @@
         }
         vignette('rgba(0, 10, 18, 0.75)');
       } else if (scene === 'hospital') {
-        // A hospital room round the streamer: tiled wall, IV stand and heart monitor on the left,
-        // a ward curtain on the right, a tube light on the ceiling. The heart line is drawn per frame (drawScene).
+        // A hospital ward round the streamer (who sits in the middle). Left: the side wall with the door the monsters
+        // come in by (ajar, the corridor lit behind it), a window onto the night (an ambulance's lights flash through
+        // it now and then) and a bed with a monster patient wired to a heart monitor and a drip. Right: a second bed
+        // half behind the ward curtain, feet with a toe tag sticking out; now and then a hand presses on the curtain.
+        // The heart line, drip, lights, eyes and hand are drawn per frame (drawScene, drawSceneGlow).
         c.fillStyle = 'rgba(60, 110, 95, 0.22)'; c.fillRect(0, 0, W, H); // sick green
-        // tiles on the left wall
-        c.strokeStyle = 'rgba(210, 240, 225, 0.3)'; c.lineWidth = 1.5;
-        for (let x = 0; x <= W * 0.13; x += 30) { c.beginPath(); c.moveTo(x, H * 0.35); c.lineTo(x, H); c.stroke(); }
-        for (let y = H * 0.35; y <= H; y += 30) { c.beginPath(); c.moveTo(0, y); c.lineTo(W * 0.13, y); c.stroke(); }
-        c.fillStyle = 'rgba(210, 240, 225, 0.12)'; c.fillRect(0, H * 0.35, W * 0.13, H * 0.65);
-        // the ward curtain on the right: rail, rings, soft folds
-        c.fillStyle = 'rgba(190, 200, 205, 0.9)'; c.fillRect(W * 0.8, H * 0.02, W * 0.2, 5);
-        const cx0 = W * 0.84;
-        for (let i = 0; i < 8; i++) {
-          const x = cx0 + (i * (W - cx0)) / 8, wdt = (W - cx0) / 8;
+        const floorY = H * 0.9;
+        // the back wall: tiles up to a rail, the floor below
+        c.fillStyle = 'rgba(210, 240, 225, 0.07)'; c.fillRect(0, H * 0.6, W, floorY - H * 0.6);
+        c.strokeStyle = 'rgba(210, 240, 225, 0.16)'; c.lineWidth = 1;
+        for (const [a, b] of [[0.075, 0.3], [0.7, 1]]) {
+          for (let x = W * a; x <= W * b; x += 28 * u) { c.beginPath(); c.moveTo(x, H * 0.6); c.lineTo(x, floorY); c.stroke(); }
+          for (let y = H * 0.6; y <= floorY; y += 28 * u) { c.beginPath(); c.moveTo(W * a, y); c.lineTo(W * b, y); c.stroke(); }
+        }
+        c.strokeStyle = 'rgba(25, 45, 40, 0.6)'; c.lineWidth = 4 * u; c.beginPath(); c.moveTo(0, H * 0.6); c.lineTo(W, H * 0.6); c.stroke();
+        c.fillStyle = 'rgba(12, 22, 20, 0.3)'; c.fillRect(0, floorY, W, H - floorY);
+        c.fillStyle = 'rgba(80, 45, 25, 0.25)'; c.beginPath(); c.ellipse(W * 0.2, H * 0.96, 60 * u, 12 * u, 0, 0, TAU); c.fill(); // a stain
+
+        // The side wall on the left, seen at an angle. wall(t, v): t 0 = the near edge, 1 = the corner; v 0 = floor, 1 = ceiling.
+        const sw = W * 0.075;
+        const wall = (t, v) => { const top = H * 0.08 * t, bottom = H - (H - floorY) * t; return [sw * t, bottom - v * (bottom - top)]; };
+        const quad = (t0, t1, v0, v1) => [wall(t0, v0), wall(t1, v0), wall(t1, v1), wall(t0, v1)];
+        const poly = (pts) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
+        c.fillStyle = 'rgba(30, 52, 48, 0.65)'; poly(quad(0, 1, 0, 1)); c.fill();
+        c.strokeStyle = 'rgba(12, 22, 20, 0.85)'; c.lineWidth = 2 * u; c.beginPath(); c.moveTo(sw, H * 0.08); c.lineTo(sw, floorY); c.stroke();
+        // The door: the corridor glows through the gap and the door's small window (per frame); the leaf is a little open.
+        extra.doorGap = quad(0.62, 0.86, 0, 0.72);
+        c.fillStyle = 'rgba(5, 12, 10, 1)'; poly(extra.doorGap); c.fill();
+        c.fillStyle = 'rgba(55, 75, 72, 0.95)'; poly(quad(0.16, 0.62, 0, 0.72)); c.fill();
+        c.strokeStyle = 'rgba(15, 25, 22, 0.95)'; c.lineWidth = 3 * u; poly(quad(0.14, 0.88, 0, 0.74)); c.stroke();
+        extra.window = quad(0.28, 0.5, 0.44, 0.62);
+        c.fillStyle = 'rgba(5, 12, 10, 1)'; poly(extra.window); c.fill();
+        { const [hx, hy] = wall(0.56, 0.36); c.fillStyle = 'rgba(160, 170, 170, 0.9)'; c.fillRect(hx - 2 * u, hy, 4 * u, 12 * u); } // handle
+
+        // A window onto the night, blinds half down (the ambulance flashes through it: drawn per frame).
+        const wx = W * 0.105, wy = H * 0.07, ww = W * 0.165, wh = H * 0.22;
+        extra.sky = [wx, wy, ww, wh];
+        c.fillStyle = 'rgba(8, 14, 30, 0.95)'; c.fillRect(wx, wy, ww, wh);
+        c.fillStyle = 'rgba(60, 70, 90, 0.5)'; // far buildings, a few lit windows
+        for (let i = 0; i < 6; i++) { const bw = ww * (0.12 + rnd() * 0.1), bh = wh * (0.2 + rnd() * 0.35), bx = wx + (ww * i) / 6; c.fillRect(bx, wy + wh - bh, bw, bh); }
+        c.fillStyle = 'rgba(255, 220, 140, 0.55)';
+        for (let i = 0; i < 7; i++) c.fillRect(wx + ww * rnd(), wy + wh * (0.7 + rnd() * 0.25), 3 * u, 3 * u);
+        c.fillStyle = 'rgba(200, 215, 210, 0.85)';
+        for (let y = wy; y < wy + wh * 0.45; y += wh * 0.05) c.fillRect(wx, y, ww, wh * 0.03); // blinds
+        c.fillStyle = 'rgba(200, 215, 210, 0.9)'; c.fillRect(wx, wy + wh * 0.45, ww, wh * 0.03);
+        c.strokeStyle = 'rgba(190, 205, 200, 0.95)'; c.lineWidth = 5 * u; c.strokeRect(wx, wy, ww, wh);
+        c.lineWidth = 3 * u; c.beginPath(); c.moveTo(wx + ww / 2, wy + wh * 0.45); c.lineTo(wx + ww / 2, wy + wh); c.stroke();
+
+        // A hospital bed seen from the side: head end at `head` (-1 = left), mattress top at y.
+        const bed = (x0, x1, y, head) => {
+          const metal = 'rgba(170, 185, 190, 0.9)';
+          c.fillStyle = metal;
+          for (const lx of [x0 + 10 * u, x1 - 14 * u]) { c.fillRect(lx, y, 5 * u, floorY - y - 8 * u); c.beginPath(); c.arc(lx + 2.5 * u, floorY - 4 * u, 6 * u, 0, TAU); c.fill(); }
+          c.fillRect(x0, y + H * 0.05, x1 - x0, 6 * u); // the frame under the mattress
+          const hx = head < 0 ? x0 : x1, fx = head < 0 ? x1 : x0;
+          c.fillRect(hx - 6 * u, H * 0.47, 7 * u, y + H * 0.06 - H * 0.47); // headboard: tall
+          c.fillRect(fx - 3 * u, H * 0.58, 7 * u, y + H * 0.06 - H * 0.58); // footboard: low
+          c.strokeStyle = metal; c.lineWidth = 3 * u;
+          c.beginPath(); c.moveTo(hx, H * 0.48); c.lineTo(hx + (fx - hx) * 0.04, H * 0.48); c.stroke();
+          c.beginPath(); c.moveTo(fx, H * 0.585); c.lineTo(fx + (hx - fx) * 0.04, H * 0.585); c.stroke();
+          c.fillStyle = 'rgba(205, 222, 218, 0.85)'; c.beginPath(); c.roundRect(Math.min(x0, x1), y, Math.abs(x1 - x0), H * 0.045, 6 * u); c.fill();
+        };
+
+        // The left bed and its patient: back raised, a monster's head on the pillow, a clawed arm hanging down.
+        const bx0 = W * 0.085, bx1 = W * 0.27, by = H * 0.665;
+        // the drip stand behind the bed's foot
+        const ivx = W * 0.285;
+        c.strokeStyle = 'rgba(190, 200, 205, 0.9)'; c.lineWidth = 4 * u; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(ivx, H * 0.3); c.lineTo(ivx, floorY); c.stroke();
+        c.beginPath(); c.moveTo(ivx - W * 0.025, H * 0.3); c.lineTo(ivx + W * 0.01, H * 0.3); c.stroke();
+        for (const d of [-1, 1]) { c.beginPath(); c.moveTo(ivx, floorY - 6 * u); c.lineTo(ivx + d * W * 0.03, floorY + 6 * u); c.stroke(); }
+        c.fillStyle = 'rgba(225, 240, 245, 0.5)'; c.strokeStyle = 'rgba(225, 240, 245, 0.9)'; c.lineWidth = 2;
+        c.beginPath(); c.roundRect(ivx - W * 0.032, H * 0.31, W * 0.026, H * 0.1, 7 * u); c.fill(); c.stroke();
+        c.fillStyle = 'rgba(200, 40, 40, 0.55)'; c.fillRect(ivx - W * 0.03, H * 0.35, W * 0.022, H * 0.055); // blood bag
+        extra.iv = [ivx - W * 0.019, H * 0.41];
+        bed(bx0, bx1, by, -1);
+        // the raised back and the pillow
+        c.fillStyle = 'rgba(205, 222, 218, 0.85)';
+        c.beginPath(); c.moveTo(bx0, by + H * 0.01); c.lineTo(bx0 + W * 0.06, by + H * 0.01); c.lineTo(bx0 + W * 0.028, H * 0.5); c.lineTo(bx0 - W * 0.002, H * 0.505); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(235, 242, 240, 0.9)'; c.beginPath(); c.ellipse(bx0 + W * 0.018, H * 0.525, W * 0.022, H * 0.03, -0.9, 0, TAU); c.fill();
+        // under the blanket: chest, knees, feet
+        c.fillStyle = 'rgba(120, 165, 160, 0.9)';
+        c.beginPath(); c.moveTo(bx0 + W * 0.03, H * 0.55);
+        c.quadraticCurveTo(bx0 + W * 0.07, H * 0.585, bx0 + W * 0.085, by - H * 0.015);
+        c.quadraticCurveTo(bx0 + W * 0.13, by - H * 0.06, bx0 + W * 0.15, by - H * 0.01);
+        c.quadraticCurveTo(bx1 - W * 0.02, by - H * 0.035, bx1 - W * 0.008, by + H * 0.005);
+        c.lineTo(bx1 - W * 0.006, by + H * 0.045); c.lineTo(bx0 + W * 0.05, by + H * 0.045); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(70, 110, 105, 0.6)'; c.lineWidth = 2 * u;
+        for (const k of [0.4, 0.6, 0.8]) { c.beginPath(); c.moveTo(bx0 + W * 0.18 * k, by - H * 0.02); c.lineTo(bx0 + W * 0.18 * k + W * 0.01, by + H * 0.04); c.stroke(); }
+        // the head: grey-green, pointed ears, stitches across the skull, a lipless mouth of teeth
+        const hx = bx0 + W * 0.03, hy = H * 0.5, hr = W * 0.021, SKIN = 'rgba(78, 98, 82, 0.97)';
+        c.fillStyle = SKIN;
+        c.beginPath(); c.moveTo(hx - hr * 0.7, hy - hr * 0.4); c.lineTo(hx - hr * 1.5, hy - hr * 1.7); c.lineTo(hx - hr * 0.1, hy - hr * 0.9); c.fill();
+        c.beginPath(); c.moveTo(hx + hr * 0.4, hy - hr * 0.8); c.lineTo(hx + hr * 1.3, hy - hr * 1.9); c.lineTo(hx + hr * 0.9, hy - hr * 0.2); c.fill();
+        c.beginPath(); c.ellipse(hx, hy, hr, hr * 1.2, 0.5, 0, TAU); c.fill();
+        c.strokeStyle = 'rgba(25, 30, 25, 0.9)'; c.lineWidth = 1.5 * u;
+        c.beginPath(); c.moveTo(hx - hr * 0.6, hy - hr * 0.75); c.quadraticCurveTo(hx, hy - hr * 1.05, hx + hr * 0.7, hy - hr * 0.6); c.stroke();
+        for (let i = 0; i < 4; i++) { const k = i / 3, sx = hx - hr * 0.5 + hr * 1.1 * k, sy = hy - hr * 0.85 - Math.sin(k * Math.PI) * hr * 0.12; c.beginPath(); c.moveTo(sx, sy - 4 * u); c.lineTo(sx, sy + 4 * u); c.stroke(); }
+        c.fillStyle = 'rgba(20, 10, 10, 0.95)'; c.fillRect(hx - hr * 0.2, hy + hr * 0.45, hr * 0.9, hr * 0.28);
+        c.fillStyle = 'rgba(230, 225, 200, 0.9)'; for (let i = 0; i < 5; i++) c.fillRect(hx - hr * 0.17 + i * hr * 0.18, hy + hr * 0.46, hr * 0.08, hr * 0.12);
+        extra.patient = [hx + hr * 0.15, hy - hr * 0.1]; // its eyes open now and then (per frame)
+        // the arm over the bed's side, claws down
+        const ax = bx0 + W * 0.095, ay = by - H * 0.005;
+        c.strokeStyle = SKIN; c.lineWidth = 9 * u; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(ax - W * 0.02, ay - H * 0.02); c.quadraticCurveTo(ax, ay, ax + W * 0.004, ay + H * 0.11); c.stroke();
+        c.lineWidth = 2.5 * u; c.strokeStyle = 'rgba(30, 30, 25, 0.95)';
+        for (let i = 0; i < 4; i++) { const cx = ax - 6 * u + i * 4.5 * u; c.beginPath(); c.moveTo(cx, ay + H * 0.115); c.quadraticCurveTo(cx + 2 * u, ay + H * 0.14, cx - 3 * u, ay + H * 0.16); c.stroke(); }
+        // the drip's tube to the arm
+        c.strokeStyle = 'rgba(220, 230, 235, 0.65)'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(extra.iv[0], extra.iv[1]); c.bezierCurveTo(extra.iv[0], H * 0.6, ax + W * 0.04, H * 0.62, ax + 2 * u, ay + H * 0.06); c.stroke();
+        // the heart monitor on a wall arm above the bed, wired to the patient (its screen is drawn per frame)
+        const mx = W * 0.15, my = H * 0.33, mw = W * 0.11, mh = H * 0.11;
+        c.strokeStyle = 'rgba(40, 45, 48, 0.95)'; c.lineWidth = 5 * u; c.beginPath(); c.moveTo(sw + 4 * u, my + mh * 0.5); c.lineTo(mx, my + mh * 0.5); c.stroke();
+        c.fillStyle = 'rgba(25, 30, 32, 0.97)'; c.beginPath(); c.roundRect(mx, my, mw, mh, 7 * u); c.fill();
+        extra.monitor = [mx + mw * 0.07, my + mh * 0.12, mw * 0.86, mh * 0.76];
+        c.fillStyle = 'rgba(0, 20, 10, 0.95)'; c.fillRect(...extra.monitor);
+        c.strokeStyle = 'rgba(30, 35, 38, 0.9)'; c.lineWidth = 2 * u;
+        for (const [ex, ey] of [[0.06, 0.58], [0.075, 0.6]]) { c.beginPath(); c.moveTo(mx + mw * 0.3, my + mh); c.bezierCurveTo(mx + mw * 0.2, H * 0.5, bx0 + W * ex - W * 0.03, H * 0.53, bx0 + W * ex, H * ey); c.stroke(); }
+
+        // the next bed's foot end, out from under the curtain: two grey feet, a toe tag on one
+        const fy = H * 0.68;
+        bed(W * 0.83, W * 0.715, fy, -1); // head end under the curtain
+        c.fillStyle = 'rgba(120, 165, 160, 0.9)'; c.fillRect(W * 0.74, fy - H * 0.012, W * 0.09, H * 0.05);
+        c.fillStyle = 'rgba(150, 160, 150, 0.95)';
+        for (const [ox, oy] of [[0.732, -0.035], [0.74, -0.022]]) {
+          c.beginPath(); c.ellipse(W * ox, fy + H * oy, W * 0.008, H * 0.03, 0.15, 0, TAU); c.fill();
+        }
+        c.strokeStyle = 'rgba(200, 200, 190, 0.9)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(W * 0.732, fy - H * 0.06); c.lineTo(W * 0.727, fy - H * 0.01); c.stroke();
+        c.fillStyle = 'rgba(235, 228, 205, 0.95)'; c.save(); c.translate(W * 0.727, fy - H * 0.01); c.rotate(0.2); c.fillRect(-W * 0.009, 0, W * 0.018, H * 0.03); c.restore();
+        // The ward curtain on the right, drawn round the next bed: rail, rings, soft folds.
+        c.fillStyle = 'rgba(190, 200, 205, 0.9)'; c.fillRect(W * 0.72, H * 0.02, W * 0.28, 5);
+        const cx0 = W * 0.8;
+        extra.curtain = [cx0, W];
+        for (let i = 0; i < 9; i++) {
+          const x = cx0 + (i * (W - cx0)) / 9, wdt = (W - cx0) / 9;
           const fold = c.createLinearGradient(x, 0, x + wdt, 0);
           fold.addColorStop(0, 'rgba(120, 170, 175, 0.75)'); fold.addColorStop(0.5, 'rgba(175, 215, 215, 0.8)'); fold.addColorStop(1, 'rgba(95, 140, 145, 0.75)');
           c.fillStyle = fold;
           c.beginPath(); c.moveTo(x, H * 0.035); c.lineTo(x + wdt + 1, H * 0.035);
-          c.lineTo(x + wdt + 1, H * (0.9 + (i % 2) * 0.025)); c.quadraticCurveTo(x + wdt / 2, H * (0.93 + (i % 2) * 0.02), x, H * (0.9 + ((i + 1) % 2) * 0.025)); c.closePath(); c.fill();
+          c.lineTo(x + wdt + 1, H * (0.86 + (i % 2) * 0.02)); c.quadraticCurveTo(x + wdt / 2, H * (0.885 + (i % 2) * 0.015), x, H * (0.86 + ((i + 1) % 2) * 0.02)); c.closePath(); c.fill();
           c.strokeStyle = 'rgba(200, 205, 210, 0.95)'; c.lineWidth = 2; c.beginPath(); c.arc(x + wdt / 2, H * 0.03, 5, 0, TAU); c.stroke();
         }
-        // the IV stand on the left: pole, feet, drip bag, tube
-        const ix = W * 0.17;
-        c.strokeStyle = 'rgba(190, 200, 205, 0.9)'; c.lineWidth = 4; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(ix, H * 0.12); c.lineTo(ix, H * 0.97); c.stroke();
-        c.beginPath(); c.moveTo(ix - W * 0.035, H * 0.12); c.lineTo(ix + W * 0.035, H * 0.12); c.stroke();
-        for (const d of [-1, 1]) { c.beginPath(); c.moveTo(ix, H * 0.95); c.lineTo(ix + d * W * 0.04, H); c.stroke(); }
-        c.fillStyle = 'rgba(225, 240, 245, 0.55)'; c.strokeStyle = 'rgba(225, 240, 245, 0.9)'; c.lineWidth = 2;
-        c.beginPath(); c.roundRect(ix - W * 0.045, H * 0.14, W * 0.032, H * 0.12, 8); c.fill(); c.stroke();
-        c.fillStyle = 'rgba(200, 40, 40, 0.55)'; c.fillRect(ix - W * 0.043, H * 0.2, W * 0.028, H * 0.055); // blood bag
-        c.strokeStyle = 'rgba(220, 230, 235, 0.7)'; c.lineWidth = 2;
-        c.beginPath(); c.moveTo(ix - W * 0.029, H * 0.26); c.bezierCurveTo(ix - W * 0.03, H * 0.45, ix + W * 0.04, H * 0.5, ix + W * 0.06, H * 0.62); c.stroke();
-        // heart monitor on the left wall (its screen is drawn per frame)
-        c.fillStyle = 'rgba(25, 30, 32, 0.95)'; c.beginPath(); c.roundRect(W * 0.012, H * 0.36, W * 0.12, H * 0.13, 8); c.fill();
-        c.fillStyle = 'rgba(0, 20, 10, 0.95)'; c.fillRect(W * 0.02, H * 0.372, W * 0.104, H * 0.095);
+        // blood on the floor by the curtain
+        c.fillStyle = 'rgba(110, 12, 12, 0.5)'; c.beginPath(); c.ellipse(W * 0.9, floorY + H * 0.05, 40 * u, 9 * u, 0, 0, TAU); c.fill();
+        c.fillRect(W * 0.895, H * 0.86, 4 * u, floorY + H * 0.04 - H * 0.86);
+
         // the tube light on the ceiling
         c.fillStyle = 'rgba(70, 80, 80, 0.9)'; c.fillRect(W * 0.37, H * 0.004, W * 0.26, 14);
         c.fillStyle = 'rgba(225, 255, 240, 0.9)'; c.fillRect(W * 0.38, H * 0.01, W * 0.24, 7);
-        // stains on the tiles
-        c.fillStyle = 'rgba(80, 45, 25, 0.28)'; c.beginPath(); c.ellipse(W * 0.06, H * 0.75, 30, 18, 0.4, 0, TAU); c.fill();
-        // a door behind, left of the streamer, with a small window onto the lit corridor (drawn per frame)
-        const dx = W * 0.215, dy = H * 0.24, dw = W * 0.1, dh = H * 0.66;
-        c.fillStyle = 'rgba(45, 60, 58, 0.9)'; c.fillRect(dx, dy, dw, dh);
-        c.strokeStyle = 'rgba(20, 28, 26, 0.95)'; c.lineWidth = 4 * u; c.strokeRect(dx, dy, dw, dh);
-        c.fillStyle = 'rgba(150, 160, 160, 0.8)'; c.fillRect(dx + dw * 0.78, dy + dh * 0.5, dw * 0.12, 5 * u); // handle
-        extra.window = [dx + dw * 0.2, dy + dh * 0.1, dw * 0.6, dh * 0.2];
-        c.fillStyle = 'rgba(5, 10, 8, 1)'; c.fillRect(extra.window[0], extra.window[1], extra.window[2], extra.window[3]);
-        // a wheelchair in front of the curtain
-        const wx = W * 0.79, wy = H * 0.98;
-        c.strokeStyle = 'rgba(30, 34, 36, 0.95)'; c.lineWidth = 5 * u;
-        c.beginPath(); c.arc(wx, wy - 50 * u, 46 * u, 0, TAU); c.stroke();
-        for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; c.beginPath(); c.moveTo(wx, wy - 50 * u); c.lineTo(wx + Math.cos(a) * 44 * u, wy - 50 * u + Math.sin(a) * 44 * u); c.stroke(); }
-        c.lineWidth = 7 * u;
-        c.beginPath(); c.moveTo(wx - 30 * u, wy - 150 * u); c.lineTo(wx - 20 * u, wy - 70 * u); c.lineTo(wx + 50 * u, wy - 70 * u); c.lineTo(wx + 60 * u, wy - 20 * u); c.stroke();
-        c.beginPath(); c.moveTo(wx - 30 * u, wy - 150 * u); c.lineTo(wx - 45 * u, wy - 150 * u); c.stroke();
-        c.beginPath(); c.arc(wx + 62 * u, wy - 10 * u, 9 * u, 0, TAU); c.stroke();
-        // a bloody handprint dragged down the curtain
-        c.fillStyle = 'rgba(120, 15, 15, 0.45)';
-        const hx = W * 0.9, hy = H * 0.42;
-        c.beginPath(); c.ellipse(hx, hy, 16 * u, 20 * u, 0.1, 0, TAU); c.fill();
-        for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(hx - 12 * u + i * 8 * u, hy - 28 * u - (i % 3) * 4 * u, 4 * u, 11 * u, -0.2 + i * 0.12, 0, TAU); c.fill(); }
-        c.fillRect(hx - 8 * u, hy + 10 * u, 5 * u, H * 0.12); c.fillRect(hx + 2 * u, hy + 12 * u, 4 * u, H * 0.08);
-        // a clipboard under the monitor
-        c.fillStyle = 'rgba(70, 55, 35, 0.9)'; c.fillRect(W * 0.04, H * 0.53, W * 0.05, H * 0.09);
-        c.fillStyle = 'rgba(220, 225, 215, 0.6)'; c.fillRect(W * 0.045, H * 0.545, W * 0.04, H * 0.07);
-        extra.iv = [W * 0.17 - W * 0.029, H * 0.26];
         vignette('rgba(0, 18, 10, 0.72)');
       } else if (scene === 'winter') {
         // Christmas Pack: a frozen winter night round the streamer. Dark pine trees with string lights at the sides

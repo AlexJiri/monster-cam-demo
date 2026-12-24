@@ -216,6 +216,22 @@
     voice(seconds, 0.3 * volume, [[0, 95 * p], [0.4, 110 * p], [1, 70 * p]], [[420, 3, 1.3], [700, 4, 0.6]], 'monster', 6);
   }
 
+  // An ambulance pulling up outside the hospital window (Hospital scene): a distant wail, louder, then fading,
+  // the pitch dropping a little as it goes by. From the left, where the window is.
+  function siren(seconds = 8, volume = 1) {
+    if (!ctx) return;
+    if (sample('siren', 'effects', volume * 0.6, { pan: -0.5, rate: 1 })) return;
+    busy(seconds * 1000);
+    const t = ctx.currentTime, o = ctx.createOscillator(), lfo = ctx.createOscillator(), depth = ctx.createGain();
+    const f = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(950, t); o.frequency.linearRampToValueAtTime(860, t + seconds);
+    lfo.type = 'sine'; lfo.frequency.value = 0.5; depth.gain.value = 330; lfo.connect(depth).connect(o.frequency); // the wail
+    f.type = 'lowpass'; f.frequency.value = 1700; // far away, through the glass
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05 * volume, t + seconds * 0.45); g.gain.linearRampToValueAtTime(0.0001, t + seconds);
+    o.connect(f).connect(g).connect(out('effects', -0.5));
+    o.start(t); lfo.start(t); o.stop(t + seconds + 0.1); lfo.stop(t + seconds + 0.1);
+  }
+
   // Rudolf snorting before he charges: two short blasts of air.
   function snort(volume = 1) {
     if (!ctx) return;
@@ -368,6 +384,6 @@
   function setGroup(group, v) { if (!GROUPS.includes(group)) return; levels[group] = v; if (bus[group]) bus[group].gain.value = v; }
 
   const setMonster = (name) => { walker = name; };
-  const api = { unlock, footstep, approach, growl, heartbeat, caught, click, bells, hoho, groan, snort, thud, crack, setVolume, setGroup, setMonster, GROUPS, busyUntil: 0 };
+  const api = { unlock, footstep, approach, growl, heartbeat, caught, click, bells, hoho, groan, snort, siren, thud, crack, setVolume, setGroup, setMonster, GROUPS, busyUntil: 0 };
   MC.sfx = api;
 })(window.MC = window.MC || {});
