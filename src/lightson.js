@@ -1503,18 +1503,21 @@
       p.sit = Math.max(0, p.sit - dt / 500);
       if (!p.sit) this.wardPose = null;
     }
-    // Rats: the sign that something is coming. They pour out of the doorway and run at the streamer, getting
-    // bigger as they come, and run off the bottom of the picture; some climb into the left bed and are gone.
-    // Drawn from rat-1 / rat-2 (two frames of a run, facing right).
+    // Rats: the sign that something is coming. They run across the floor BEHIND the streamer, both ways: out
+    // of the doorway and off to the right, or in from the right and off to the left (some into the left bed).
+    // The streamer hides them as they pass. Drawn from rat-1 / rat-2 (two frames of a run, facing right).
     spawnRats(ms, now = this.nowT) {
       const n = Math.round(8 + 6 * (this.intensity || 0)), left = this.ward.beds[0].in;
       for (let i = 0; i < n; i++) {
-        const intoBed = left && Math.random() < 0.3;
-        this.addRat(now + rand(0, ms * 0.8), intoBed ? [rand(0.08, 0.2), rand(0.6, 0.66), 0.75] : [rand(-0.05, 1.05), 1.1, rand(1, 1.4)], rand(1200, 1900), intoBed);
+        const at = now + rand(0, ms * 0.8), y = rand(0.7, 0.84), s = lerp(0.62, 0.85, (y - 0.7) / 0.14);
+        if (Math.random() < 0.5) this.addRat(at, [1.12, y + rand(-0.02, 0.02), s], rand(1400, 2100), false, [rand(0.265, 0.33), 0.615, 0.3]);
+        else if (left && Math.random() < 0.35) this.addRat(at, [rand(0.08, 0.2), rand(0.6, 0.66), 0.6], rand(1400, 2000), true, [1.12, y, s]);
+        else this.addRat(at, [-0.12, y + rand(-0.02, 0.02), s], rand(1400, 2100), false, [1.12, y, s]);
       }
     }
-    addRat(at, [x1, y1, s1], dur, fade) {
-      (this.rats = this.rats || []).push({ at, dur, fade, x0: rand(0.265, 0.33), y0: 0.615, s0: 0.3, x1, y1, s1, ph: rand(0, TAU) });
+    // From the door by default; every ward rat stays behind the streamer.
+    addRat(at, [x1, y1, s1], dur, fade, [x0, y0, s0] = [rand(0.265, 0.33), 0.615, 0.3]) {
+      (this.rats = this.rats || []).push({ at, dur, fade, x0, y0, s0, x1, y1, s1, ph: rand(0, TAU), back: true });
     }
     // Both beds full and one patient has been there a while: between attacks, the rats come for the older one.
     // They run from the door to its bed and swarm over it; when they scatter the bed is empty, and only then do
@@ -1530,7 +1533,7 @@
         this.feast = { t0: now, bed: old };
         this.nextAt = Math.max(this.nextAt, now + 4500); // let it be seen before the next attack
         MC.sfx.squeaks(3); setTimeout(() => MC.sfx.squeaks(2.5, 0.8), 2600);
-        const target = old === 1 ? () => [rand(0.88, 1.0), 0.6, 0.55] : () => [rand(0.05, 0.22), 0.64, 0.75];
+        const target = old === 1 ? () => [rand(0.88, 1.0), 0.6, 0.55] : () => [rand(0.05, 0.22), 0.64, 0.65];
         for (let i = 0; i < 10; i++) this.addRat(now + i * 110, target(), rand(1100, 1500), true);
       }
     }
@@ -1545,12 +1548,12 @@
       const img = this.photos('ward13'), ok = (im) => im && im.complete && im.naturalWidth;
       if (!this.rats || !this.rats.length || !ok(img['rat-1'])) return;
       const ctx = this.ctx, frames = [img['rat-1'], ok(img['rat-2']) ? img['rat-2'] : img['rat-1']];
-      if (!far) this.rats = this.rats.filter((r) => now - r.at < r.dur);
+      this.rats = this.rats.filter((r) => now - r.at < r.dur);
       for (const r of this.rats) {
         const p = (now - r.at) / r.dur;
         if (p < 0 || p >= 1) continue;
-        const q = p ** 1.25, s = lerp(r.s0, r.s1, q); // speeding up as they come closer
-        if ((s < 0.7) !== !!far) continue;
+        const q = r.y0 === 0.615 ? p ** 1.25 : p, s = lerp(r.s0, r.s1, q); // out of the door they speed up as they come closer
+        if ((r.back || s < 0.7) !== !!far) continue;
         const x = lerp(r.x0, r.x1, q) * W, y = lerp(r.y0, r.y1, q) * H - Math.abs(Math.sin(p * 14 + r.ph)) * 5 * s;
         const f = r.x1 >= r.x0 ? 1 : -1, tilt = Math.max(-0.55, Math.min(0.55, Math.atan2((r.y1 - r.y0) * H, Math.abs(r.x1 - r.x0) * W + 1)));
         const im = frames[Math.floor(now / 70 + r.ph) % 2], w = W * 0.12 * s, h = w * WARD.rat.ar;
