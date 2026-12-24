@@ -36,12 +36,24 @@
       for (const f of [].concat(files)) {
         try {
           const buf = await fetch('src/sounds/' + encodeURIComponent(f)).then((r) => r.arrayBuffer());
-          (samples[name] = samples[name] || []).push(await ctx.decodeAudioData(buf));
+          (samples[name] = samples[name] || []).push(trimStart(await ctx.decodeAudioData(buf)));
         } catch (e) { /* a missing or broken file: that sound stays procedural */ }
       }
     }
   }
-  // Play a recorded sound if there is one; returns false when there isn't (the caller makes it procedurally).
+  // Downloaded files often start with a bit of silence: cut it (keeping 10 ms), so the sound lands on time.
+  function trimStart(buf) {
+    let peak = 0, start = buf.length;
+    for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i])); }
+    for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); let i = 0; while (i < d.length && Math.abs(d[i]) < peak * 0.03) i++; start = Math.min(start, i); }
+    start = Math.max(0, start - Math.round(buf.sampleRate * 0.01));
+    if (start < buf.sampleRate * 0.02 || start >= buf.length - 1) return buf;
+    const out = ctx.createBuffer(buf.numberOfChannels, buf.length - start, buf.sampleRate);
+    for (let c = 0; c < buf.numberOfChannels; c++) out.copyToChannel(buf.getChannelData(c).subarray(start), c);
+    return out;
+  }
+  // Play a recorded sound if there is one: returns how long it lasts (s), or false when there isn't one (the caller
+  // makes it procedurally).
   function sample(name, group, volume = 1, { pan, rate = vary(1, 0.06), busyMs } = {}) {
     const list = samples[name];
     if (!ctx || !list || !list.length) return false;
@@ -52,7 +64,7 @@
     src.connect(g).connect(out(group, pan));
     src.start();
     busy(busyMs != null ? busyMs : (buf.duration / rate) * 1000 + 150);
-    return true;
+    return buf.duration / rate;
   }
   // Output for a group, panned a little left or right (`pan` -1..1, default: a small random amount).
   function out(group, pan = (Math.random() * 2 - 1) * 0.3) {
@@ -371,16 +383,19 @@
       s.connect(f).connect(g).connect(out('effects', Math.random() * 2 - 1)); s.start(t);
     }
   }
-  // A squeaky wheel (the stretcher rolling through the ward): one squeal per turn of the wheel.
+  // A squeaky wheel (the stretcher rolling through the ward): one squeal per turn of the wheel. A recorded file plays
+  // whole: returns its length in ms, so the caller waits for it before the next one.
   function wheel(volume = 1) {
-    if (!ctx) return;
-    if (sample('wheel', 'steps', volume * 0.6)) return;
+    if (!ctx) return 0;
+    const len = sample('wheel', 'steps', volume * 0.6, { rate: 1 });
+    if (len) return len * 1000;
     busy(400);
     const t = ctx.currentTime, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), base = vary(1400, 0.15);
     o.type = 'sawtooth'; o.frequency.setValueAtTime(base, t); o.frequency.linearRampToValueAtTime(base * 1.12, t + 0.18);
     f.type = 'bandpass'; f.frequency.value = base * 1.5; f.Q.value = 8;
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.03 * volume, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
     o.connect(f).connect(g).connect(out('steps')); o.start(t); o.stop(t + 0.32);
+    return 0;
   }
   function thud(volume = 1) {
     if (!ctx) return;
