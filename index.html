@@ -238,7 +238,7 @@
   .feed { position: absolute; left: 12px; bottom: 12px; display: grid; gap: 4px; max-width: 45%; pointer-events: none; }
   .feed div { background: rgba(0, 0, 0, 0.6); border-radius: 8px; padding: 2px 8px; font-size: 14px; animation: fade 4s forwards; }
   @keyframes fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
-  .notice { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(0, 0, 0, 0.8); border-radius: 14px; padding: 16px 24px; text-align: center; font-size: 20px; font-weight: 700; display: none; max-width: 85%; }
+  .notice { position: absolute; z-index: 5; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(8, 8, 12, 0.94); border-radius: 14px; padding: 16px 24px; text-align: center; font-size: 20px; font-weight: 700; display: none; max-width: 85%; }
   .notice.on { display: block; }
   .notice big { display: block; font-family: 'Creepster', cursive; font-weight: 400; font-size: 64px; line-height: 1.05; color: var(--lamp); }
   .notice.win big { color: var(--moss); }
@@ -407,17 +407,17 @@
   </div>
 </div>
 
-<script src="src/edition.js?v=0.4.16-w13c"></script>
-<script src="src/duel.js?v=0.4.16-w13c"></script>
-<script src="src/settings.js?v=0.4.16-w13c"></script>
-<script src="src/events.js?v=0.4.16-w13c"></script>
-<script src="src/face.js?v=0.4.16-w13c"></script>
-<script src="src/segment.js?v=0.4.16-w13c"></script>
-<script src="src/curses.js?v=0.4.16-w13c"></script>
-<script src="src/sfx.js?v=0.4.16-w13c"></script>
-<script src="src/mic.js?v=0.4.16-w13c"></script>
-<script src="src/lightson.js?v=0.4.16-w13c"></script>
-<script src="src/live.js?v=0.4.16-w13c"></script>
+<script src="src/edition.js?v=0.4.16-w13d"></script>
+<script src="src/duel.js?v=0.4.16-w13d"></script>
+<script src="src/settings.js?v=0.4.16-w13d"></script>
+<script src="src/events.js?v=0.4.16-w13d"></script>
+<script src="src/face.js?v=0.4.16-w13d"></script>
+<script src="src/segment.js?v=0.4.16-w13d"></script>
+<script src="src/curses.js?v=0.4.16-w13d"></script>
+<script src="src/sfx.js?v=0.4.16-w13d"></script>
+<script src="src/mic.js?v=0.4.16-w13d"></script>
+<script src="src/lightson.js?v=0.4.16-w13d"></script>
+<script src="src/live.js?v=0.4.16-w13d"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -555,12 +555,14 @@
   }
   const KEY_FORM = '<div class="keyForm"><div class="row"><input type="text" placeholder="MC-XXXX-XXXX-XXXX" aria-label="License key" autocomplete="off" spellcheck="false"><button class="primary" data-unlock>Unlock</button></div><small class="keyMsg"></small></div>';
   function noRoundsLeft(nextAt) {
-    notice(`No free rounds left<br><small>${nextAt ? `Next free round ${when(nextAt)}.` : "This game has no free rounds right now."} The full version has unlimited rounds and no watermark.</small>${KEY_FORM}`);
+    const game = ED.catalog.items().find((c) => c.id === ED.GAME) || { id: ED.GAME };
+    notice(`<button class="x" data-notice-close aria-label="Close" title="Close">✕</button>No free rounds left<br><small>${nextAt ? `Next free round ${when(nextAt)}.` : "This game has no free rounds right now."} The full version has unlimited rounds and no watermark.</small>` +
+      `<div class="acts">${buyBtn(game, 'Buy the full version')}<a href="#" data-lobby-open>🏠 Lobby</a></div><small>Already bought it? Paste your key:</small>${KEY_FORM}`);
   }
   function packUsedUp(pack) {
     const card = ED.catalog.items().find((c) => c.id === pack.id) || {};
     const buy = ED.catalog.buyLink(pack.id);
-    notice(`🎄 Today's free ${esc(pack.name)} round is used<br><small>Next one ${when(pack.rounds.nextAt())}. Pick another monster and scene in Settings to keep playing, or buy the ${esc(pack.name)}${card.price ? ` (${esc(card.price)})` : ''} to play it any time.` +
+    notice(`<button class="x" data-notice-close aria-label="Close" title="Close">✕</button>🎄 Today's free ${esc(pack.name)} round is used<br><small>Next one ${when(pack.rounds.nextAt())}. Pick another monster and scene in Settings to keep playing, or buy the ${esc(pack.name)}${card.price ? ` (${esc(card.price)})` : ''} to play it any time.` +
       `${buy ? ` <a href="${esc(buy)}" target="_blank" rel="noopener">Buy it</a>` : ''}</small>${KEY_FORM}`);
   }
 
@@ -1033,7 +1035,8 @@
   }
   function closeLobby() { $('lobby').hidden = true; }
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-lobby-open]')) { e.preventDefault(); openLobby(); return; }
+    if (e.target.closest('[data-lobby-open]')) { e.preventDefault(); if (e.target.closest('.notice')) hideNotice(); openLobby(); return; }
+    if (e.target.closest('[data-notice-close]')) { hideNotice(); return; }
     const kd = e.target.closest('[data-key-dlg]');
     if (kd) { e.preventDefault(); openKeyDlg('', '', kd.dataset.keyDlg || ''); return; }
     if (e.target.closest('[data-buy-soon]')) { ask('The store opens soon<small>Until then, play the free rounds. Once you buy, paste your key with 🔑 Activate key.</small>', 'OK'); return; }
