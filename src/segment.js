@@ -12,7 +12,7 @@
     status: 'off', // off | loading | ready | failed
     mask: null,
     every: 33, // ms between two runs of the model (slower machines: less often)
-    at: 0,
+    ranAt: 0,
     async start() {
       if (this.status !== 'off') return;
       this.status = 'loading';
@@ -31,11 +31,16 @@
         this.status = 'failed';
       }
     },
+    // How sure the model is that the streamer is at this point of the video (0..1, video coordinates), or null.
+    at(x, y) {
+      if (!this.img || x < 0 || y < 0 || x >= 1 || y >= 1) return null;
+      return this.img.data[(Math.floor(y * this.img.height) * this.img.width + Math.floor(x * this.img.width)) * 4 + 3] / 255;
+    },
     update(video, now) {
       if (this.status === 'off') this.start();
       if (this.status !== 'ready' || !video || video.readyState < 2 || !video.videoWidth) return;
-      if (video.currentTime === this.lastTime || now - this.at < this.every) return;
-      this.lastTime = video.currentTime; this.at = now;
+      if (video.currentTime === this.lastTime || now - this.ranAt < this.every) return;
+      this.lastTime = video.currentTime; this.ranAt = now;
       const t0 = performance.now();
       try {
         this.task.segmentForVideo(video, now, (res) => {

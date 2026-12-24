@@ -307,16 +307,20 @@
     if (sample('caught', 'monster', 1, { pan: 0 })) { busy(1600); return; }
     busy(1600);
     const t = ctx.currentTime, dest = out('monster', 0), pitch = vary(1, 0.08);
-    [311, 330, 466].forEach((hz) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'square';
-      o.frequency.setValueAtTime(hz * 2 * pitch, t);
-      o.frequency.exponentialRampToValueAtTime(hz / 2 * pitch, t + 0.6);
-      g.gain.setValueAtTime(0.12, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
-      o.connect(g).connect(dest);
-      o.start(t); o.stop(t + 0.75);
-    });
+    // A hoarse shriek: breath noise through two narrow bands sliding down, with a ragged wobble (no pure tones,
+    // which sound like a machine), on top of a heavy hit.
+    thud(0.8);
+    for (const [hz, q, vol] of [[2600, 5, 0.9], [4100, 7, 0.45], [1300, 3, 0.5]]) {
+      const n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+      const lfo = ctx.createOscillator(), depth = ctx.createGain();
+      n.buffer = noiseBuffer(0.9);
+      bp.type = 'bandpass'; bp.Q.value = q;
+      bp.frequency.setValueAtTime(hz * pitch, t); bp.frequency.exponentialRampToValueAtTime(hz * 0.35 * pitch, t + 0.8);
+      lfo.frequency.value = vary(23, 0.2); depth.gain.value = hz * 0.08; lfo.connect(depth).connect(bp.frequency);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+      n.connect(bp).connect(g).connect(dest);
+      n.start(t); lfo.start(t); lfo.stop(t + 0.9);
+    }
     for (let i = 0; i < 4; i++) setTimeout(() => footstep(1, 0), 250 + i * 90); // crunch
     lastGrowl.until = 0; // the scream's growl always plays
     growl(1.4, 1);
