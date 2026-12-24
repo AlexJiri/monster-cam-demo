@@ -346,6 +346,38 @@
   }
 
   // Santa's sack slamming into you: a deep, soft thud.
+  // Rats running about (Ward 13, before the monster comes): quick high squeaks from all round, and tiny claws.
+  function squeaks(seconds = 2.5, volume = 1) {
+    if (!ctx) return;
+    if (sample('squeaks', 'effects', volume * 0.7, { busyMs: seconds * 1000 })) return;
+    busy(seconds * 1000 + 200);
+    const t0 = ctx.currentTime, n = Math.round(seconds * 5);
+    for (let i = 0; i < n; i++) {
+      const t = t0 + Math.random() * seconds, dest = out('effects', Math.random() * 2 - 1);
+      const o = ctx.createOscillator(), g = ctx.createGain(), f = vary(3200, 0.25), len = vary(0.07, 0.4);
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.35, t + len * 0.4); o.frequency.linearRampToValueAtTime(f * 0.9, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05 * volume, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g).connect(dest); o.start(t); o.stop(t + len + 0.02);
+    }
+    for (let i = 0; i < n * 2; i++) { // claws on the tiles
+      const t = t0 + Math.random() * seconds, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noiseBuffer(0.02); f.type = 'highpass'; f.frequency.value = 4000;
+      g.gain.setValueAtTime(0.05 * volume, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+      s.connect(f).connect(g).connect(out('effects', Math.random() * 2 - 1)); s.start(t);
+    }
+  }
+  // A squeaky wheel (the stretcher rolling through the ward): one squeal per turn of the wheel.
+  function wheel(volume = 1) {
+    if (!ctx) return;
+    if (sample('wheel', 'steps', volume * 0.6)) return;
+    busy(400);
+    const t = ctx.currentTime, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), base = vary(1400, 0.15);
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(base, t); o.frequency.linearRampToValueAtTime(base * 1.12, t + 0.18);
+    f.type = 'bandpass'; f.frequency.value = base * 1.5; f.Q.value = 8;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.03 * volume, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(f).connect(g).connect(out('steps')); o.start(t); o.stop(t + 0.32);
+  }
   function thud(volume = 1) {
     if (!ctx) return;
     if (sample('thud', 'monster', volume, { pan: 0 })) return;
@@ -384,6 +416,6 @@
   function setGroup(group, v) { if (!GROUPS.includes(group)) return; levels[group] = v; if (bus[group]) bus[group].gain.value = v; }
 
   const setMonster = (name) => { walker = name; };
-  const api = { unlock, footstep, approach, growl, heartbeat, caught, click, bells, hoho, groan, snort, siren, thud, crack, setVolume, setGroup, setMonster, GROUPS, busyUntil: 0 };
+  const api = { unlock, footstep, approach, growl, heartbeat, caught, click, bells, hoho, groan, snort, siren, squeaks, wheel, thud, crack, setVolume, setGroup, setMonster, GROUPS, busyUntil: 0 };
   MC.sfx = api;
 })(window.MC = window.MC || {});

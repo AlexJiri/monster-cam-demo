@@ -407,16 +407,17 @@
   </div>
 </div>
 
-<script src="src/edition.js?v=0.4.16"></script>
-<script src="src/duel.js?v=0.4.16"></script>
-<script src="src/settings.js?v=0.4.16"></script>
-<script src="src/events.js?v=0.4.16"></script>
-<script src="src/face.js?v=0.4.16"></script>
-<script src="src/curses.js?v=0.4.16"></script>
-<script src="src/sfx.js?v=0.4.16"></script>
-<script src="src/mic.js?v=0.4.16"></script>
-<script src="src/lightson.js?v=0.4.16"></script>
-<script src="src/live.js?v=0.4.16"></script>
+<script src="src/edition.js?v=0.4.16-w13a"></script>
+<script src="src/duel.js?v=0.4.16-w13a"></script>
+<script src="src/settings.js?v=0.4.16-w13a"></script>
+<script src="src/events.js?v=0.4.16-w13a"></script>
+<script src="src/face.js?v=0.4.16-w13a"></script>
+<script src="src/segment.js?v=0.4.16-w13a"></script>
+<script src="src/curses.js?v=0.4.16-w13a"></script>
+<script src="src/sfx.js?v=0.4.16-w13a"></script>
+<script src="src/mic.js?v=0.4.16-w13a"></script>
+<script src="src/lightson.js?v=0.4.16-w13a"></script>
+<script src="src/live.js?v=0.4.16-w13a"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -805,7 +806,12 @@
   function pickItem(kind, id) {
     const pack = packOf(kind, id);
     if (pack && !ED.owns(pack.product) && pack.rounds.left() <= 0) { closeLobby(); packUsedUp(pack); return false; }
-    S[kind] = id; picked[kind] = true; save();
+    S[kind] = id; picked[kind] = true;
+    // A monster that belongs to one scene (The Patient and Ward 13) picks it too; leaving it unpicks the other.
+    const other = kind === 'monster' ? 'scene' : 'monster', tie = (ED.CONTENT[id] || {})[other];
+    if (tie) { S[other] = tie; picked[other] = true; }
+    else if ((ED.CONTENT[S[other]] || {})[kind]) { S[other] = other === 'scene' ? 'none' : 'hunter'; picked[other] = false; }
+    save();
     renderPicker(); renderEdition();
     return true;
   }

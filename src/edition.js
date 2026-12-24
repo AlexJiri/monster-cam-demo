@@ -163,14 +163,17 @@
     santa: { icon: '🎅', name: 'Santa', about: 'fat and slow, hits you with his gift sack' },
     rudolf: { icon: '🦌', name: 'Rudolf', about: 'fast, his red nose is the light, charges with his antlers' },
     zombie: { icon: '🧟', name: 'Zombie', about: 'crawls with a head lamp, turns you into one of them' },
+    // Ward 13 (preview of the photo scenes): the patient goes with its ward, picking one picks the other.
+    patient: { icon: '🛏️', name: 'The Patient', about: 'sits up in its bed, is wheeled in on a stretcher, grabs you from behind', scene: 'ward13' },
     none: { icon: '🎥', name: 'Just my room', short: 'Room' },
     basement: { icon: '🧱', name: 'Basement' },
     forest: { icon: '🌲', name: 'Forest' },
     hospital: { icon: '🏥', name: 'Hospital' },
     winter: { icon: '❄️', name: 'Winter night' },
+    ward13: { icon: '🩸', name: 'Ward 13', monster: 'patient' },
   };
   const GAMES = {
-    lightson: { monsters: ['hunter', 'void', 'zombie'], scenes: ['none', 'basement', 'forest', 'hospital'], packs: ['xmas'], duel: true },
+    lightson: { monsters: ['hunter', 'void', 'zombie', 'patient'], scenes: ['none', 'basement', 'forest', 'hospital', 'ward13'], packs: ['xmas'], duel: true },
   };
 
   // Cover pictures for the store (a catalog card's own `cover` link, set on the server, comes first).
