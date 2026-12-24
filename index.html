@@ -361,6 +361,7 @@
         <p class="hint" id="ttStatus" style="margin:0;flex:1">Looking for the bridge…</p>
         <button id="ttDisconnect">Disconnect</button>
       </div>
+      <p class="hint" style="margin:6px 0 0"><a href="#" id="testToggle">🧪 No live? Send test gifts and taps yourself</a></p>
     </section>
     <section class="step" id="step2">
       <h2><b>2</b> Camera</h2>
@@ -392,10 +393,12 @@
     </section>
     <section id="testBox" hidden>
       <h2>🧪 Test viewers <small class="hint">· only on this computer</small></h2>
-      <label class="check"><input type="checkbox" id="autoViewers" checked> Fake viewers play on their own</label>
+      <label class="check" id="autoViewersRow" style="display:none"><input type="checkbox" id="autoViewers" checked> Fake viewers play on their own</label>
+      <p class="hint" style="margin:0 0 6px">Start a round, then press a gift: it does exactly what a real viewer's gift does.</p>
       <div class="row">
         <input type="text" id="viewer" value="Ion" aria-label="Viewer name">
         <button data-sim="like">❤️ 25 taps</button>
+        <button data-sim="like200">❤️ 200 taps</button>
         <button data-sim="follow">➕ Follow</button>
       </div>
       <div class="row" id="giftBtns"></div>
@@ -407,17 +410,17 @@
   </div>
 </div>
 
-<script src="src/edition.js?v=0.4.16-w13g"></script>
-<script src="src/duel.js?v=0.4.16-w13g"></script>
-<script src="src/settings.js?v=0.4.16-w13g"></script>
-<script src="src/events.js?v=0.4.16-w13g"></script>
-<script src="src/face.js?v=0.4.16-w13g"></script>
-<script src="src/segment.js?v=0.4.16-w13g"></script>
-<script src="src/curses.js?v=0.4.16-w13g"></script>
-<script src="src/sfx.js?v=0.4.16-w13g"></script>
-<script src="src/mic.js?v=0.4.16-w13g"></script>
-<script src="src/lightson.js?v=0.4.16-w13g"></script>
-<script src="src/live.js?v=0.4.16-w13g"></script>
+<script src="src/edition.js?v=0.4.16-w13h"></script>
+<script src="src/duel.js?v=0.4.16-w13h"></script>
+<script src="src/settings.js?v=0.4.16-w13h"></script>
+<script src="src/events.js?v=0.4.16-w13h"></script>
+<script src="src/face.js?v=0.4.16-w13h"></script>
+<script src="src/segment.js?v=0.4.16-w13h"></script>
+<script src="src/curses.js?v=0.4.16-w13h"></script>
+<script src="src/sfx.js?v=0.4.16-w13h"></script>
+<script src="src/mic.js?v=0.4.16-w13h"></script>
+<script src="src/lightson.js?v=0.4.16-w13h"></script>
+<script src="src/live.js?v=0.4.16-w13h"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -620,6 +623,7 @@
   const EMBED = location.hash.startsWith('#preview-embed');
   if (EMBED) document.body.classList.add('embed');
   const PREVIEW_SECONDS = 60;
+  let testOpen = false; // the test gift buttons, opened by hand on the Play page (no live connected)
   let calWasOn = false;
   let starting = false;
 
@@ -648,7 +652,7 @@
       $('duelHud').textContent = `⚔️ ${DU.opponent ? '@' + DU.opponent : ''} ${n == null ? '' : '❤️'.repeat(n) + '🖤'.repeat(Math.max(0, max - n))}`;
     }
     // Without a TikTok LIVE connected, the test viewer buttons let a duel be tried out by hand.
-    if (!PREVIEW) $('testBox').hidden = !(on && !liveUser);
+    if (!PREVIEW) $('testBox').hidden = !((on || testOpen) && !liveUser);
     if (!round.running) $('roundBtn').textContent = DU.state === 'paired' ? (DU.meReady ? '✋ Not ready' : '⚔️ Ready') : DU.state === 'waiting' ? '⚔️ Waiting…' : '▶ Start round';
     updateRoundBtn();
   }
@@ -1316,8 +1320,14 @@
 
   // ---------- Simulator / live events ----------
   const viewer = () => $('viewer').value.trim() || 'viewer';
+  $('testToggle').onclick = (e) => {
+    e.preventDefault();
+    if (liveUser) { log('🧪 Test gifts are off while a TikTok LIVE is connected.'); return; }
+    testOpen = !testOpen; $('testBox').hidden = !testOpen;
+    if (testOpen) $('testBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
   document.querySelectorAll('[data-sim]').forEach((b) => b.onclick = () =>
-    MC.bus.emit(b.dataset.sim === 'like' ? { type: 'like', user: viewer(), count: 25 } : { type: 'follow', user: viewer() }));
+    MC.bus.emit(b.dataset.sim.startsWith('like') ? { type: 'like', user: viewer(), count: b.dataset.sim === 'like200' ? 200 : 25 } : { type: 'follow', user: viewer() }));
   // The streamer's gifts, cheapest first.
   const info = MC.settings.giftInfo;
   const effectShort = (k) => (MC.settings.EFFECTS[k] || '').replace(/^\S+\s/, '').replace(/^Curse: /, '').replace(/ \(helps\)$/, '').toLowerCase();
@@ -1552,7 +1562,7 @@
     document.querySelector('h1').textContent = 'Test';
     $('ttStatus').textContent = '🧪 Test: TikTok is off, fake viewers play instead.';
     $('ttConnect').disabled = $('ttDisconnect').disabled = $('ttUser').disabled = true;
-    $('testBox').hidden = false;
+    $('testBox').hidden = false; $('autoViewersRow').style.display = ''; $('testToggle').parentNode.hidden = true;
     const names = ['Ion', 'Maria', 'Ana', 'Vlad', 'Elena', 'userx', 'Radu'];
     const pickW = () => {
       // Cheap gifts come often, big ones rarely, like on a real live.
