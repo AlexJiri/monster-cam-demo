@@ -231,8 +231,11 @@
   .notice .catches { display: block; font-size: 14px; font-weight: 400; color: var(--muted); margin-top: 4px; }
   .lit { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); background: rgba(242, 193, 78, 0.92); color: #1b1400; font-weight: 700; border-radius: 999px; padding: 4px 16px; font-size: 18px; display: none; pointer-events: none; }
   .lit.on { display: block; }
-  .curses { position: absolute; right: 12px; bottom: 12px; display: grid; gap: 6px; width: min(240px, 60%); pointer-events: none; }
-  .curse { background: rgba(0, 0, 0, 0.65); border-radius: 8px; padding: 4px 8px; font-size: 14px; }
+  /* The curses on now, where everyone looks: under the timer, what's forbidden in big letters. */
+  .curses { position: absolute; left: 50%; top: 62px; transform: translateX(-50%); display: grid; gap: 6px; width: min(380px, 70%); pointer-events: none; text-align: center; }
+  .curse { background: rgba(40, 0, 0, 0.72); border: 1px solid rgba(255, 80, 70, 0.7); border-radius: 10px; padding: 5px 10px; font-size: 19px; font-weight: 700; box-shadow: 0 0 14px rgba(255, 40, 40, 0.25); }
+  .curse small { display: block; font-size: 13px; font-weight: 500; color: #f3c9c4; }
+  .curse.wait { opacity: 0.75; border-style: dashed; }
   .curse .bar { height: 6px; background: #333; border-radius: 3px; margin-top: 3px; overflow: hidden; }
   .curse .bar i { display: block; height: 100%; background: var(--blood); }
   .feed { position: absolute; left: 12px; bottom: 12px; display: grid; gap: 4px; max-width: 45%; pointer-events: none; }
@@ -259,8 +262,9 @@
     .hud .lives { font-size: 15px; }
     .hud .timer { font-size: 16px; }
     .feed { left: 8px; bottom: 8px; }
-    .feed div, .curse { font-size: 11px; }
-    .curses { right: 8px; bottom: 8px; }
+    .feed div, .curse { font-size: 13px; }
+    .curse small { font-size: 10px; }
+    .curses { top: 46px; }
   }
 
   section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
@@ -408,17 +412,17 @@
   </div>
 </div>
 
-<script src="src/edition.js?v=0.4.16-w13k"></script>
-<script src="src/duel.js?v=0.4.16-w13k"></script>
-<script src="src/settings.js?v=0.4.16-w13k"></script>
-<script src="src/events.js?v=0.4.16-w13k"></script>
-<script src="src/face.js?v=0.4.16-w13k"></script>
-<script src="src/segment.js?v=0.4.16-w13k"></script>
-<script src="src/curses.js?v=0.4.16-w13k"></script>
-<script src="src/sfx.js?v=0.4.16-w13k"></script>
-<script src="src/mic.js?v=0.4.16-w13k"></script>
-<script src="src/lightson.js?v=0.4.16-w13k"></script>
-<script src="src/live.js?v=0.4.16-w13k"></script>
+<script src="src/edition.js?v=0.4.16-w13l"></script>
+<script src="src/duel.js?v=0.4.16-w13l"></script>
+<script src="src/settings.js?v=0.4.16-w13l"></script>
+<script src="src/events.js?v=0.4.16-w13l"></script>
+<script src="src/face.js?v=0.4.16-w13l"></script>
+<script src="src/segment.js?v=0.4.16-w13l"></script>
+<script src="src/curses.js?v=0.4.16-w13l"></script>
+<script src="src/sfx.js?v=0.4.16-w13l"></script>
+<script src="src/mic.js?v=0.4.16-w13l"></script>
+<script src="src/lightson.js?v=0.4.16-w13l"></script>
+<script src="src/live.js?v=0.4.16-w13l"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -478,8 +482,10 @@
       if (p === 'stare') feed('👁️ It is looking at you');
     },
   });
+  // What each curse forbids, in plain words under its name on the stage.
+  const CURSE_RULE = { blink: 'keep your eyes open', smile: 'no smiling', move: "don't move · no sound · no smile · no blink", sound: 'not a sound' };
   const curses = new MC.Curses(S, {
-    onCaught: (c) => caught(`broke “${S.curses[c.type].label}”`, c.by),
+    onCaught: (c) => caught(`broke “${S.curses[c.type].label}”${c.type === 'move' && c.why ? ` (${c.why})` : ''}`, c.by),
     onChange() {},
   });
 
@@ -1236,7 +1242,7 @@
     $('curses').innerHTML = curses.active.map((c) => {
       const cfg = S.curses[c.type], wait = now < c.starts;
       const left = Math.max(0, c.ends - Math.max(now, c.starts));
-      return `<div class="curse">${cfg.icon} ${cfg.label} ${wait ? '– get ready' : (left / 1000).toFixed(1) + ' s'}<div class="bar"><i style="width:${wait ? 100 : Math.min(100, (left / (cfg.maxSeconds * 1000)) * 100)}%"></i></div></div>`;
+      return `<div class="curse${wait ? ' wait' : ''}">${cfg.icon} ${cfg.label} ${wait ? '– get ready' : (left / 1000).toFixed(1) + ' s'}<small>${CURSE_RULE[c.type] || ''}</small><div class="bar"><i style="width:${wait ? 100 : Math.min(100, (left / (cfg.maxSeconds * 1000)) * 100)}%"></i></div></div>`;
     }).join('');
   });
 
@@ -1516,14 +1522,16 @@
   // ("🌹 Rose, 🍩 Doughnut → don't blink"). Drawn on the game canvas under the monster (lightson.js drawGuide).
   // Long lists rotate, 8 lines at a time (4 on a small stage).
   const guidePages = () => {
-    const byEffect = new Map();
-    [...S.gifts].sort((a, b) => info(a.gift).coins - info(b.gift).coins).forEach((g) => {
+    // Taps first (as they are), then the gifts that help the streamer (green), then the ones against them (red).
+    const HELPS = ['shield', 'cleanse'], rank = (g) => (g.gift === TAPS ? 0 : HELPS.includes(g.curse) ? 1 : 2);
+    const byEffect = new Map(), kind = new Map();
+    [...S.gifts].sort((a, b) => rank(a) - rank(b) || info(a.gift).coins - info(b.gift).coins).forEach((g) => {
       const effect = effectShort(g.curse);
-      if (!byEffect.has(effect)) byEffect.set(effect, []);
+      if (!byEffect.has(effect)) { byEffect.set(effect, []); kind.set(effect, g.gift === TAPS ? '' : HELPS.includes(g.curse) ? 'good' : 'bad'); }
       const gi = info(g.gift);
       byEffect.get(effect).push({ icon: gi.icon, img: gi.img || '', text: `${g.every > 1 ? `${g.every}× ` : ''}${gi.label || g.gift}` });
     });
-    const lines = [...byEffect].map(([effect, gifts]) => ({ gifts, effect }));
+    const lines = [...byEffect].map(([effect, gifts]) => ({ gifts, effect, kind: kind.get(effect) }));
     const per = $('cv').clientWidth && $('cv').clientWidth < 600 ? 4 : 8;
     const pages = [];
     for (let i = 0; i < lines.length; i += per) pages.push({ title: '🎁 Gifts', lines: lines.slice(i, i + per) });

@@ -686,7 +686,7 @@
       const g = this.guide;
       if (!g || !g.lines.length) return;
       const ctx = this.ctx, k = this.guideLayout.scale || 1;
-      const pad = 12 * k, fs = 21 * k, fsSmall = 17 * k, gap = 6 * k;
+      const pad = 12 * k, fs = 21 * k, fsSmall = 17 * k, gap = 8 * k;
       const fontTitle = `700 ${fs}px Rubik, system-ui, sans-serif`;
       const fontGift = `500 ${fs}px Rubik, system-ui, sans-serif`;
       const fontEffect = `400 ${fsSmall}px Rubik, system-ui, sans-serif`;
@@ -723,13 +723,13 @@
         if (row.length) rows.push({ items: row, w: rw });
         return rows;
       };
-      const items = g.lines.map((l) => ({ gifts: giftRows(l.gifts, inner), effect: wrap('→ ' + l.effect, fontEffect, inner) }));
+      const items = g.lines.map((l) => ({ kind: l.kind, gifts: giftRows(l.gifts, inner - 8 * k), effect: wrap('→ ' + l.effect, fontEffect, inner - 8 * k) }));
       // Box size from the longest row.
       let w = 0;
       ctx.font = fontTitle; w = Math.max(w, ctx.measureText(g.title).width);
       items.forEach((it) => it.gifts.forEach((r) => { w = Math.max(w, r.w); }));
       ctx.font = fontEffect; items.forEach((it) => it.effect.forEach((r) => { w = Math.max(w, ctx.measureText(r).width); }));
-      const bw = Math.min(boxMax, w + pad * 2);
+      const bw = Math.min(boxMax, w + pad * 2 + 8 * k); // room for the green / red frames
       const lhG = fs * 1.25, lhE = fsSmall * 1.25;
       const bh = pad * 2 + lhG + 4 * k + items.reduce((s, it) => s + it.gifts.length * lhG + it.effect.length * lhE + gap, 0) - gap;
       const x = W - bw - 12 * k, y = this.guideLayout.top || 64, maxH = H - y - 12 * k;
@@ -745,9 +745,19 @@
       ctx.font = fontTitle; ctx.fillStyle = '#f2c14e'; ctx.fillText(g.title, x + pad, ty);
       ty += lhG + 4 * k;
       for (const it of items) {
+        // Helps the streamer: a faint green frame; works against them: a faint red one.
+        if (it.kind) {
+          const ih = it.gifts.length * lhG + it.effect.length * lhE;
+          ctx.save(); ctx.shadowColor = 'transparent';
+          ctx.beginPath(); ctx.roundRect(x + pad * 0.45, ty - 3 * k, bw - pad * 0.9, ih + 6 * k, 7 * k);
+          ctx.fillStyle = it.kind === 'good' ? 'rgba(40, 170, 80, 0.16)' : 'rgba(200, 30, 30, 0.14)'; ctx.fill();
+          ctx.lineWidth = 1.2 * k; ctx.strokeStyle = it.kind === 'good' ? 'rgba(90, 220, 130, 0.55)' : 'rgba(255, 85, 75, 0.45)'; ctx.stroke();
+          ctx.restore();
+        }
+        const ix = it.kind ? 8 * k : 0;
         ctx.font = fontGift; ctx.fillStyle = '#f1efe9';
         for (const r of it.gifts) {
-          let tx = x + pad;
+          let tx = x + pad + ix;
           for (const gift of r.items) {
             if (gift.img) ctx.drawImage(gift.img, tx, ty + (lhG - pic) / 2 - k, pic, pic);
             else ctx.fillText(gift.icon + ' ', tx, ty);
@@ -758,7 +768,7 @@
           ty += lhG;
         }
         ctx.font = fontEffect; ctx.fillStyle = '#c3c7d1';
-        for (const r of it.effect) { ctx.fillText(r, x + pad, ty); ty += lhE; }
+        for (const r of it.effect) { ctx.fillText(r, x + pad + ix, ty); ty += lhE; }
         ty += gap;
       }
       ctx.restore();
@@ -1050,34 +1060,33 @@
     drawCurses(now, W, H, face) {
       if (!this.curses.length) return;
       const ctx = this.ctx, has = (t) => this.curses.find((c) => c.type === t);
-      const pulse = 0.6 + 0.4 * Math.sin(now / 180);
       const p = this.facePoints(face, W, H);
       ctx.save();
-      for (const [type, y, rx, ry] of p ? [['blink', p.eyesY, p.w * 0.42, p.h * 0.12], ['smile', p.mouthY, p.w * 0.28, p.h * 0.1]] : []) {
-        const c = has(type);
-        if (!c) continue;
-        // Warning period: dashed and faint; active: solid, pulsing softly (a hint, not a frame round the face).
-        ctx.strokeStyle = `rgba(255, 60, 60, ${c.on ? 0.3 + 0.25 * pulse : 0.25})`;
-        ctx.lineWidth = c.on ? 2 : 1.5;
-        ctx.setLineDash(c.on ? [] : [6, 8]);
-        ctx.shadowColor = '#ff3030'; ctx.shadowBlur = c.on ? 10 * pulse : 3;
-        ctx.beginPath(); ctx.ellipse(p.cx, y, rx, ry, 0, 0, TAU); ctx.stroke();
-      }
-      ctx.setLineDash([]);
-      const quiet = has('sound') || has('move');
-      if (quiet) {
-        // Monster ears peeking in at both edges, cupped towards the streamer: it's listening. Louder = bigger.
-        // Small and see-through, so they don't hide the room.
-        const loud = Math.min(1, (this.lastSound || 0) / Math.max(0.05, this.s.soundThreshold));
-        const k = (quiet.on ? 1 : 0.7) * (1 + 0.35 * loud + 0.04 * Math.sin(now / 300));
-        ctx.globalAlpha = 0.55 + 0.35 * loud;
-        for (const side of [-1, 1]) this.drawEar(side < 0 ? -H * 0.03 : W + H * 0.03, H * 0.5, H * 0.12 * k, side, loud);
-        ctx.globalAlpha = 1;
+      // A very faint red glow on what the streamer must keep still: the eyes (don't blink), the mouth (don't
+      // smile), the ears (not a sound); Freeze, all three. Barely there: a hint, nothing in the way.
+      if (p) {
+        const parts = face.parts, pt = (q) => this.toCanvas(q, W, H);
+        const eyes = parts ? parts.eyes.map(pt) : [-1, 1].map((d) => ({ x: p.cx + d * p.w * 0.2, y: p.eyesY }));
+        const mouth = parts ? pt(parts.mouth) : { x: p.cx, y: p.mouthY };
+        const ears = parts && parts.ears ? parts.ears.map(pt) : [-1, 1].map((d) => ({ x: p.cx + d * p.w * 0.5, y: p.eyesY + p.h * 0.08 }));
+        const freeze = has('move'), spots = [];
+        const add = (c, list, r) => { if (c) list.forEach((q) => spots.push({ q, r, on: c.on })); };
+        add(has('blink') || freeze, eyes, p.w * 0.13);
+        add(has('smile') || freeze, [mouth], p.w * 0.2);
+        add(has('sound') || freeze, ears, p.w * 0.12);
+        const pulse = 0.75 + 0.25 * Math.sin(now / 260);
+        ctx.globalCompositeOperation = 'lighter';
+        for (const { q, r, on } of spots) {
+          const a = (on ? 0.16 : 0.08) * pulse, g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+          g.addColorStop(0, `rgba(255, 50, 40, ${a})`); g.addColorStop(1, 'rgba(255, 50, 40, 0)');
+          ctx.fillStyle = g; ctx.fillRect(q.x - r, q.y - r, r * 2, r * 2);
+        }
+        ctx.globalCompositeOperation = 'source-over';
       }
       const frost = has('move');
       if (frost) {
         // Frost creeping in from the edges.
-        const a = frost.on ? 0.55 : 0.3;
+        const a = frost.on ? 0.3 : 0.15;
         const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, W * 0.68);
         g.addColorStop(0, 'rgba(170, 220, 255, 0)'); g.addColorStop(1, `rgba(170, 220, 255, ${a})`);
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -1155,13 +1164,13 @@
         g.addColorStop(0, `rgba(0,0,0,${pulse})`); g.addColorStop(1, 'rgba(0,0,0,0)');
         c.fillStyle = g; c.fillRect(0, 0, W, H);
       }
-      // Cursed eyes / mouth stay lit, so viewers can see them.
+      // Cursed eyes / mouth a little less dark, so viewers can just see them (a hint, not a spotlight).
       const pts = this.facePoints(face, W, H);
       if (pts) {
         for (const [type, y, rx, ry] of [['blink', pts.eyesY, pts.w * 0.42, pts.h * 0.12], ['smile', pts.mouthY, pts.w * 0.28, pts.h * 0.1]]) {
           if (!this.curses.some((x) => x.type === type)) continue;
           const g = c.createRadialGradient(pts.cx, y, 0, pts.cx, y, rx * 1.2);
-          g.addColorStop(0, 'rgba(0,0,0,0.95)'); g.addColorStop(0.7, 'rgba(0,0,0,0.8)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+          g.addColorStop(0, 'rgba(0,0,0,0.22)'); g.addColorStop(0.7, 'rgba(0,0,0,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0)');
           c.fillStyle = g;
           c.beginPath(); c.ellipse(pts.cx, y, rx * 1.2, ry * 1.6, 0, 0, TAU); c.fill();
         }
@@ -1486,13 +1495,27 @@
     makeCart(bed, now) {
       const k = this.intensity || 0, stare = rand(2200, 3000) * (1 - 0.2 * k);
       const leg = (dur, cx0, cx1, f, more) => ({ dur, cx0, cx1, f, fl0: 0.62, fl1: 0.62, sc0: 1, sc1: 1, ...more });
-      if (bed === 1) { // right bed: along the back of the ward, behind the streamer and the curtain, to the bed
+      const img = this.photos('ward13'), ok = (im) => im && im.complete && im.naturalWidth;
+      const clean = ok(img['bg-empty']) && ok(img['bed-empty']); // no bed painted in the room: they can go right up to it
+      if (bed === 1) { // right bed: across the back of the ward behind the streamer, then forward to the bed
         const roll = rand(6500, 8000) * (1 - 0.25 * k);
+        if (clean) {
+          const near = { fl0: 0.7, fl1: 0.7, sc0: 1.12, sc1: 1.12 };
+          return { bed, t0: now, legs: [leg(roll * 0.35, 0.1, 0.38, 1), leg(stare, 0.38, 0.38, 1, { stare: true }), leg(roll * 0.35, 0.38, 0.6, 1),
+            leg(roll * 0.3, 0.6, 0.76, 1, { fl1: 0.7, sc1: 1.12 }), leg(1700, 0.76, 0.76, 1, { drop: true, ...near }),
+            leg(1500, 0.76, 0.6, -1, { empty: true, fl0: 0.7, sc0: 1.12 }), leg(2200, 0.6, 0.3, -1, { empty: true, out: true })] };
+        }
         return { bed, t0: now, legs: [leg(roll * 0.4, 0.1, 0.38, 1), leg(stare, 0.38, 0.38, 1, { stare: true }), leg(roll * 0.6, 0.38, 0.8, 1),
           leg(1700, 0.8, 0.8, 1, { drop: true }), leg(2400, 0.8, 1.3, 1, { empty: true })] };
       }
-      // left bed: out of the door, stop in it, then forward into the ward (towards the camera) and along the far
-      // side of the bed, so the bed hides the wheels; then back into the corridor
+      // left bed: out of the door, stop in it, then (room without painted beds) forward along the far side of the
+      // bed, which hides the wheels; put the patient in; back into the corridor
+      if (clean) {
+        const near = { fl0: 0.7, fl1: 0.7, sc0: 1.14, sc1: 1.14 };
+        return { bed, t0: now, legs: [leg(rand(1500, 1900), 0.46, 0.24, -1), leg(stare, 0.24, 0.24, -1, { stare: true }),
+          leg(rand(1300, 1700), 0.24, 0.14, -1, { fl1: 0.7, sc1: 1.14 }), leg(1700, 0.14, 0.14, -1, { drop: true, ...near }),
+          leg(2800, 0.14, 0.46, 1, { empty: true, out: true, fl0: 0.7, sc0: 1.14 })] };
+      }
       return { bed, t0: now, legs: [leg(rand(1500, 1900), 0.46, 0.24, -1), leg(stare, 0.24, 0.24, -1, { stare: true }),
         leg(1700, 0.24, 0.24, -1, { drop: true }), leg(2400, 0.24, 0.46, 1, { empty: true, out: true })] };
     }

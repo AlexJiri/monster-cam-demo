@@ -47,7 +47,7 @@
     curses: {
       blink: { label: "Don't blink", icon: '👁️', seconds: 5, maxSeconds: 10 },
       smile: { label: "Don't smile", icon: '😐', seconds: 10, maxSeconds: 20 },
-      move: { label: 'Freeze', icon: '🧊', seconds: 5, maxSeconds: 10 }, // no moving and no sound
+      move: { label: 'Freeze', icon: '🧊', seconds: 5, maxSeconds: 10 }, // all of it: no moving, sound, smile or blink
       sound: { label: 'Silence', icon: '🤫', seconds: 5, maxSeconds: 15 },
     },
     // Which gift does what: `every` gifts of `gift` → `curse` (the effect, see EFFECTS below).

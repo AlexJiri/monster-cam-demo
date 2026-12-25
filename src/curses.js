@@ -51,13 +51,16 @@
         if (now < c.starts) continue; // still in the warning period
         // Face rules need a face in view; sound counts even when the face is lost.
         const loud = face.sound > this.s.soundThreshold;
+        const blinked = face.face && face.blink > this.s.blinkThreshold, smiled = face.face && face.smile > this.s.smileThreshold;
+        const moved = face.face && face.move > this.s.moveThreshold;
+        // Freeze = all of it: no moving, no sound, no smile, no blink. Silence = no sound.
         const broke =
-          (face.face && c.type === 'blink' && face.blink > this.s.blinkThreshold) ||
-          (face.face && c.type === 'smile' && face.smile > this.s.smileThreshold) ||
-          // Freeze = no moving and no sound; Silence = no sound.
-          (c.type === 'move' && ((face.face && face.move > this.s.moveThreshold) || loud)) ||
-          (c.type === 'sound' && loud);
+          (c.type === 'blink' && blinked && 'blinked') ||
+          (c.type === 'smile' && smiled && 'smiled') ||
+          (c.type === 'move' && ((moved && 'moved') || (loud && 'made a sound') || (smiled && 'smiled') || (blinked && 'blinked'))) ||
+          (c.type === 'sound' && loud && 'made a sound');
         if (broke) {
+          c.why = broke;
           this.active = this.active.filter((x) => x !== c);
           this.immuneUntil = now + 2000; // short breather after getting caught
           this.onCaught(c);
