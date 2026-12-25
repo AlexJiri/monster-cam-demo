@@ -47,9 +47,9 @@ MC.i18n.add('tr', [
   'Merdivenlerden ince bir şey iner. Önce örümcekler.',
   'Yarasalar, sonra siste yanan gözler. Sonra kurt adam.',
   'Çatıda kargalar ve hiç de neşeli olmayan çok şişman bir Noel Baba.',
-  'Bodrum',
-  'Dolunay',
-  'Sessiz Gece',
+  'The Basement', // game names stay English
+  'Full Moon', // game names stay English
+  'Silent Night', // game names stay English
   // Duel tab
   'Düello · {game}',
   'Bu kodu rakibine ver: yayında söyle ya da mesajla gönder. O da kendi Düello sekmesine yazar.',

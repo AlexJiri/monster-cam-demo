@@ -47,9 +47,9 @@ MC.i18n.add('es', [
   'Algo delgado baja por las escaleras. Primero las arañas.',
   'Murciélagos, luego ojos que se encienden en la niebla. Después el hombre lobo.',
   'Cuervos en el tejado y un Papá Noel muy gordo que no tiene nada de alegre.',
-  'El Sótano',
-  'Luna Llena',
-  'Noche de Paz',
+  'The Basement', // game names stay English
+  'Full Moon', // game names stay English
+  'Silent Night', // game names stay English
   // Duel tab
   'Duelo · {game}',
   'Dale este código a tu rival: dilo en tu live o mándalo en un mensaje. Lo escribe en su pestaña Duelo.',

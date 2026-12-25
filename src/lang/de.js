@@ -47,9 +47,9 @@ MC.i18n.add('de', [
   'Etwas Dünnes kommt die Treppe herunter. Zuerst die Spinnen.',
   'Fledermäuse, dann Augen, die im Nebel aufleuchten. Dann der Werwolf.',
   'Krähen auf dem Dach und ein sehr dicker Weihnachtsmann, der gar nicht fröhlich ist.',
-  'Der Keller',
-  'Vollmond',
-  'Stille Nacht',
+  'The Basement', // game names stay English
+  'Full Moon', // game names stay English
+  'Silent Night', // game names stay English
   // Duel tab
   'Duell · {game}',
   'Gib diesen Code deinem Gegner: sag ihn im Live oder schick ihn in einer Nachricht. Er gibt ihn in seinem Duell-Tab ein.',

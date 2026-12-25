@@ -47,9 +47,9 @@ MC.i18n.add('pt', [
   'Algo magro desce a escada. Primeiro as aranhas.',
   'Morcegos, depois olhos acendendo na neblina. Depois o lobisomem.',
   'Corvos no telhado e um Papai Noel muito gordo que não tem nada de alegre.',
-  'O Porão',
-  'Lua Cheia',
-  'Noite Feliz',
+  'The Basement', // game names stay English
+  'Full Moon', // game names stay English
+  'Silent Night', // game names stay English
   // Duel tab
   'Duelo · {game}',
   'Passe este código para o seu oponente: fale na live ou mande numa mensagem. Ele digita na aba Duelo dele.',

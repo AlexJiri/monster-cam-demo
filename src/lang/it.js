@@ -47,9 +47,9 @@ MC.i18n.add('it', [
   'Qualcosa di magro scende le scale. Prima i ragni.',
   'Pipistrelli, poi occhi che si accendono nella nebbia. Poi il lupo mannaro.',
   'Corvi sul tetto e un Babbo Natale grassissimo che non ha niente di allegro.',
-  'La Cantina',
-  'Luna Piena',
-  'Notte Silenziosa',
+  'The Basement', // game names stay English
+  'Full Moon', // game names stay English
+  'Silent Night', // game names stay English
   // Duel tab
   'Duello · {game}',
   'Dai questo codice al tuo avversario: dillo nella live o mandalo in un messaggio. Lui lo scrive nella sua scheda Duello.',

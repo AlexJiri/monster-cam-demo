@@ -47,9 +47,9 @@ MC.i18n.add('fr', [
   'Quelque chose de maigre descend l’escalier. D’abord les araignées.',
   'Des chauves-souris, puis des yeux qui s’allument dans le brouillard. Puis le loup-garou.',
   'Des corbeaux sur le toit et un père Noël très gros qui n’a rien de joyeux.',
-  'La Cave',
-  'Pleine Lune',
-  'Douce Nuit',
+  'The Basement', // game names stay English
+  'Full Moon', // game names stay English
+  'Silent Night', // game names stay English
   // Duel tab
   'Duel · {game}',
   'Donne ce code à ton adversaire : dis-le dans ton live ou envoie-le par message. Il le tape dans son onglet Duel.',

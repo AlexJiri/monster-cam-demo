@@ -47,9 +47,9 @@ MC.i18n.add('ro', [
   'Ceva slab coboară scările. Întâi păianjenii.',
   'Lilieci, apoi ochi care se aprind în ceață. Apoi vârcolacul.',
   'Ciori pe acoperiș și un Moș Crăciun foarte gras care nu e deloc vesel.',
-  'Subsolul',
-  'Lună plină',
-  'Noapte liniștită',
+  'The Basement', // game names stay English
+  'Full Moon', // game names stay English
+  'Silent Night', // game names stay English
   // Duel tab
   'Duel · {game}',
   'Dă codul ăsta adversarului: spune-l în live sau trimite-l într-un mesaj. El îl scrie în tab-ul lui Duel.',
