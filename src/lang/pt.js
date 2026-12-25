@@ -477,4 +477,7 @@ MC.i18n.add('pt', [
   "novos seguidores, uma vez cada",
   "{n}× toques",
   "{a} → {b}",
+  "✨ Bônus de jogo novo",
+  "✨ Bônus de jogo novo até {date}",
+  "{a} rodadas grátis, em cada jogo. Comprou um jogo?",
 ]);

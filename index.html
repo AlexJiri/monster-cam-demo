@@ -131,6 +131,9 @@
   .tile.soon { opacity: 0.65; }
   .tag { position: absolute; top: 8px; left: 8px; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 10px; background: rgba(0, 0, 0, 0.7); color: #fff; }
   .tag.ok { color: var(--moss); }
+  .tag.bonus { background: rgba(40, 140, 70, 0.92); }
+  .tag.bonus2 { top: 34px; background: rgba(40, 140, 70, 0.92); font-weight: 700; }
+  .bonusTxt { color: var(--moss); font-weight: 700; }
   .tag.price { background: var(--lamp); color: #1b1200; }
   .tag.packs { left: auto; right: 8px; }
   .tile .tb { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
@@ -441,26 +444,26 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.18-b"></script>
-<script src="src/lang/ro.js?v=0.4.18-b"></script>
-<script src="src/lang/es.js?v=0.4.18-b"></script>
-<script src="src/lang/pt.js?v=0.4.18-b"></script>
-<script src="src/lang/de.js?v=0.4.18-b"></script>
-<script src="src/lang/fr.js?v=0.4.18-b"></script>
-<script src="src/lang/it.js?v=0.4.18-b"></script>
-<script src="src/lang/tr.js?v=0.4.18-b"></script>
+<script src="src/lang/en.js?v=0.4.18-c"></script>
+<script src="src/lang/ro.js?v=0.4.18-c"></script>
+<script src="src/lang/es.js?v=0.4.18-c"></script>
+<script src="src/lang/pt.js?v=0.4.18-c"></script>
+<script src="src/lang/de.js?v=0.4.18-c"></script>
+<script src="src/lang/fr.js?v=0.4.18-c"></script>
+<script src="src/lang/it.js?v=0.4.18-c"></script>
+<script src="src/lang/tr.js?v=0.4.18-c"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.18-b"></script>
-<script src="src/duel.js?v=0.4.18-b"></script>
-<script src="src/settings.js?v=0.4.18-b"></script>
-<script src="src/events.js?v=0.4.18-b"></script>
-<script src="src/face.js?v=0.4.18-b"></script>
-<script src="src/segment.js?v=0.4.18-b"></script>
-<script src="src/curses.js?v=0.4.18-b"></script>
-<script src="src/sfx.js?v=0.4.18-b"></script>
-<script src="src/mic.js?v=0.4.18-b"></script>
-<script src="src/lightson.js?v=0.4.18-b"></script>
-<script src="src/live.js?v=0.4.18-b"></script>
+<script src="src/edition.js?v=0.4.18-c"></script>
+<script src="src/duel.js?v=0.4.18-c"></script>
+<script src="src/settings.js?v=0.4.18-c"></script>
+<script src="src/events.js?v=0.4.18-c"></script>
+<script src="src/face.js?v=0.4.18-c"></script>
+<script src="src/segment.js?v=0.4.18-c"></script>
+<script src="src/curses.js?v=0.4.18-c"></script>
+<script src="src/sfx.js?v=0.4.18-c"></script>
+<script src="src/mic.js?v=0.4.18-c"></script>
+<script src="src/lightson.js?v=0.4.18-c"></script>
+<script src="src/live.js?v=0.4.18-c"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -565,9 +568,12 @@
   // "5 free rounds the first day with a game, then 3 a day" (the numbers set in the backoffice).
   function roundsRule() {
     const l = ED.rounds.limits(), per = l.cooldownH === 24 ? 'a day' : `every ${l.cooldownH} hours`;
+    if (!l.cooldownH) return `${l.firstDay} free rounds`; // they don't come back
     return l.firstDay !== l.rounds ? `${l.firstDay} free rounds the first ${l.cooldownH === 24 ? 'day' : `${l.cooldownH} hours`} with a game, then ${l.rounds} ${per}`
       : `${l.rounds} free rounds ${per}`;
   }
+  // "✨ New game bonus until 6 Jan": a new game's own free rounds (set in the backoffice), shown in green.
+  const bonusText = (b) => (b.until ? `✨ New game bonus until ${new Date(b.until).toLocaleDateString((MC.i18n && MC.i18n.lang) || [], { day: 'numeric', month: 'short' })}` : '✨ New game bonus');
   // The last line of the page: the game, full or free trial (rounds left), and the app's version.
   function renderEdition() {
     const v = `v${ED.VERSION}`, name = esc(ED.story.title);
@@ -576,7 +582,9 @@
     if (ED.isPaid()) { $('edition').innerHTML = `${name} · full version · ${v}${upd}`; $('keyRow').hidden = true; return; }
     if (ED.DEV) { $('edition').innerHTML = `${name} · developer copy, unlimited rounds · ${v}${upd}`; return; }
     const left = ED.rounds.left(), next = ED.rounds.nextAt();
+    const bonus = ED.rounds.bonus();
     $('edition').innerHTML = `${name} · free trial: ${left}/${ED.rounds.max} rounds left` + (next ? ` · next free round ${when(next)}` : '') +
+      (bonus ? ` · <span class="bonusTxt">${bonusText(bonus)}</span>` : '') +
       ' · <a href="#" data-key-open>🔑 Activate game</a>' + ` · ${v}${upd}`;
   }
   ED.checkVersion().then((r) => { update = r; renderEdition(); });
@@ -866,7 +874,8 @@
   const coverOf = (c) => { const own = cardOf(c.id).cover; return /^https:\/\//.test(own || '') ? own : c.cover || ED.COVERS[c.id] || ''; };
   function storyTile(st) {
     const owned = ED.owns(st.id), counter = ED.roundsOf(st.id), cover = coverOf(st);
-    const tag = owned ? '<span class="tag ok">✓ Owned</span>' : `<span class="tag">${roundsNote(counter)}</span>`;
+    const bonus = !owned && counter.bonus() && counter.left() > 0;
+    const tag = owned ? '<span class="tag ok">✓ Owned</span>' : `<span class="tag${bonus ? ' bonus' : ''}">${roundsNote(counter)}</span>${bonus ? `<span class="tag bonus2">${bonusText(counter.bonus())}</span>` : ''}`;
     return `<div class="tile game" data-lobby-game="${st.id}">
       <div class="cover"${cover ? ` style="background-image:url('${esc(cover)}')"` : ''}>${cover ? '' : `<span class="big">${st.icon}</span>`}${tag}</div>
       <div class="tb"><h3>${st.icon} ${esc(st.title)}</h3><p>${esc(st.blurb)}</p>

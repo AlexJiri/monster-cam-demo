@@ -477,4 +477,7 @@ MC.i18n.add('ro', [
   "urmăritori noi, o dată fiecare",
   "{n}× tap-uri",
   "{a} → {b}",
+  "✨ Bonus de joc nou",
+  "✨ Bonus de joc nou până pe {date}",
+  "{a} runde gratuite, la fiecare joc. Ai cumpărat un joc?",
 ]);

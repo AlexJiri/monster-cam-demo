@@ -479,4 +479,7 @@ MC.i18n.keys([
   "new followers, once each",
   "{n}× taps",
   "{a} → {b}",
+  "✨ New game bonus",
+  "✨ New game bonus until {date}",
+  "{a} free rounds, for every game. Bought a game?",
 ]);

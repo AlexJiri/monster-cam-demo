@@ -103,10 +103,11 @@
     const limits = () => {
       const c = catalog.items().find((i) => i.product === game || (!i.product && i.id === game));
       const n = (v, d) => (Number.isInteger(v) && v >= 0 ? v : d);
-      return c ? { rounds: n(c.rounds, max), firstDay: n(c.firstDay, firstDay), cooldownH: n(c.cooldownH, COOLDOWN_HOURS) || COOLDOWN_HOURS }
-        : { rounds: max, firstDay, cooldownH: COOLDOWN_HOURS };
+      // cooldownH 0: the free rounds never come back. own/until: a new game's own free rounds (its launch bonus).
+      return c ? { rounds: n(c.rounds, max), firstDay: n(c.firstDay, firstDay), cooldownH: n(c.cooldownH, COOLDOWN_HOURS), own: !!c.own, until: Number(c.until) || 0 }
+        : { rounds: max, firstDay, cooldownH: COOLDOWN_HOURS, own: false, until: 0 };
     };
-    const hold = () => limits().cooldownH * 3600e3;
+    const hold = () => (limits().cooldownH ? limits().cooldownH * 3600e3 : Infinity);
     const local = {
       list() {
         const since = Date.now() - hold();
@@ -114,16 +115,21 @@
       },
       max() { const f = store.get(storeKey + '-first'), l = limits(); return !f || Date.now() - f < hold() ? l.firstDay : l.rounds; },
       left() { return Math.max(0, this.max() - this.list().length); },
-      nextAt() { const l = this.list().sort((a, b) => a - b), m = this.max(); return l.length < m || !m ? 0 : l[l.length - m] + hold(); },
+      nextAt() { const l = this.list().sort((a, b) => a - b), m = this.max(); return l.length < m || !m || hold() === Infinity ? 0 : l[l.length - m] + hold(); },
       use() {
         const l = this.list(); l.push(Date.now()); store.set(storeKey, l);
         if (!store.get(storeKey + '-first')) store.set(storeKey + '-first', Date.now());
       },
     };
-    let online = null; // last answer from the server for the connected username: { user, left, nextAt, max }
+    let online = null; // last answer from the server for the connected username: { user, left, nextAt, max, own, until }
     return {
       id: game,
       limits,
+      // A new game's launch bonus: its own free rounds, not taken from the other games. { until } (0 = no end) or null.
+      bonus() {
+        const o = online && typeof online.own === 'boolean' ? online : limits();
+        return o.own && (!o.until || o.until > Date.now()) ? { until: o.until || 0 } : null;
+      },
       get max() { return online && online.max ? online.max : local.max(); },
       left() { return owns(game) ? Infinity : online ? online.left : local.left(); },
       // When the next free round becomes available (ms timestamp), or 0 if one is available now.
@@ -133,7 +139,7 @@
         const user = cleanUser(username);
         if (!user) { online = null; return; }
         const r = await call('/v1/rounds/status', { game, username: user });
-        online = r ? { user, left: r.left, nextAt: r.nextAt, max: r.max } : null;
+        online = r ? { user, left: r.left, nextAt: r.nextAt, max: r.max, own: r.own, until: r.until } : null;
       },
       // Use up a free round. Resolves to { allowed, left, nextAt }. Online for a connected username;
       // otherwise (or offline) the local count decides.
@@ -142,7 +148,7 @@
         const user = cleanUser(username);
         const r = user ? await call('/v1/rounds/use', { game, username: user }) : null;
         if (r) {
-          online = { user, left: r.left, nextAt: r.nextAt, max: r.max };
+          online = { user, left: r.left, nextAt: r.nextAt, max: r.max, own: r.own, until: r.until };
           if (r.allowed) local.use(); // keep the local count in step for offline use
           return { allowed: r.allowed, left: r.left, nextAt: r.nextAt };
         }

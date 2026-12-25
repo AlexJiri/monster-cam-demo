@@ -477,4 +477,7 @@ MC.i18n.add('tr', [
   "yeni takipçiler, her biri bir kez",
   "{n}× dokunuş",
   "{a} → {b}",
+  "✨ Yeni oyun bonusu",
+  "✨ {date} tarihine kadar yeni oyun bonusu",
+  "Her oyun için {a} ücretsiz tur. Bir oyun mu aldın?",
 ]);

@@ -477,4 +477,7 @@ MC.i18n.add('fr', [
   "nouveaux abonnés, une fois chacun",
   "{n}× taps",
   "{a} → {b}",
+  "✨ Bonus nouveau jeu",
+  "✨ Bonus nouveau jeu jusqu’au {date}",
+  "{a} manches gratuites, pour chaque jeu. Tu as acheté un jeu ?",
 ]);
