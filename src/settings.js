@@ -31,26 +31,19 @@
     stareSeconds: 3, // big gift: the monster looks straight into the camera
     shieldSeconds: 6, // helper gift: the monster is chained and can't catch the streamer
     likesForShield: 200, // old saves only: now a gift rule on TAPS (see gifts)
-    // Dares are written by the streamer: keep them harmless (TikTok removes lives with dangerous challenges).
-    loseDares: [
-      'Talk like a pirate for 1 minute',
-      'Do 10 squats on camera',
-      'Read the next 3 comments in a whisper',
-      'Wear something silly on your head for the next round',
-      'Sing the chorus of a song chat picks',
-    ],
-    winDares: [
-      'Chat: everyone types 🐔 in the comments',
-      'Chat: send 100 likes in 30 seconds',
-      'Chat: the top gifter picks the next monster',
-    ],
+    // Dares are optional and written by the streamer (Settings offers DARE_IDEAS). Keep them harmless: TikTok ends
+    // lives with dangerous challenges.
+    loseDares: [],
+    winDares: [],
+    daresVersion: 2,
     curses: {
       blink: { label: "Don't blink", icon: '👁️', seconds: 5, maxSeconds: 10 },
       smile: { label: "Don't smile", icon: '😐', seconds: 10, maxSeconds: 20 },
       move: { label: 'Freeze', icon: '🧊', seconds: 5, maxSeconds: 10 }, // all of it: no moving, sound, smile or blink
       sound: { label: 'Silence', icon: '🤫', seconds: 5, maxSeconds: 15 },
     },
-    // Which gift does what: `every` gifts of `gift` → `curse` (the effect, see EFFECTS below).
+    // Which gift does what: `every` gifts of `gift` → `curse` (the effect, see EFFECTS below), a curse lasting
+    // `seconds` (none: the curse's own time). Gifts with the same `row` were set together in Settings (one row, several gifts).
     // Kept short on purpose: viewers have to remember it. Gift names must match TikTok's exactly.
     gifts: [
       { gift: 'Rose', every: 1, curse: 'blink' },
@@ -89,6 +82,8 @@
           for (const k of ['monster', 'steps']) if (s.sound[k] === 1) s.sound[k] = DEFAULTS.sound[k];
           s.soundDefaults = DEFAULTS.soundDefaults;
         }
+        // Dares used to come filled in; now the streamer adds their own if they want any (once).
+        if (saved.daresVersion !== DEFAULTS.daresVersion) { s.loseDares = []; s.winDares = []; s.daresVersion = DEFAULTS.daresVersion; }
         delete s.tiers;
         delete s.anyGiftAdded;
         return s;
@@ -217,7 +212,7 @@
     move: '🧊 Curse: freeze',
     sound: '🤫 Curse: silence',
     all: '☠️ All curses',
-    sweep: '🔦 Hunter comes for you',
+    sweep: '🏃 The monster comes for you',
     stare: '👀 Monster stares at you',
     rampage: '💥 Breaks the chains + hunts',
     eat: '🩸 Eaten on the spot',
@@ -241,7 +236,13 @@
     if (!L) return;
     Object.assign(s, { lives: L.lives, reviveSeconds: L.reviveSeconds, maxCurses: L.maxCurses, shieldSeconds: L.shieldSeconds, patrolGap: [...L.patrolGap] });
     for (const [k, t] of Object.entries(curseTimes(L.curse))) Object.assign(s.curses[k], t);
+    s.gifts.forEach((g) => { delete g.seconds; }); // the level's curse times, on every gift
   }
+  // Ideas offered under the dares (the streamer picks, edits or ignores them).
+  const DARE_IDEAS = {
+    loseDares: ['Talk like a pirate for 1 minute', 'Do 10 squats on camera', 'Read the next 3 comments in a whisper', 'Wear something silly on your head for the next round', 'Sing the chorus of a song chat picks'],
+    winDares: ['Chat: everyone types 🐔 in the comments', 'Chat: send 100 likes in 30 seconds', 'Chat: the top gifter picks the next game'],
+  };
   // Which level the settings match, or null (changed by hand).
   function levelOf(s) {
     return Object.keys(LEVELS).find((name) => {
@@ -251,5 +252,5 @@
     }) || null;
   }
 
-  MC.settings = { load, save, defaults: () => clone(DEFAULTS), ruleFor, EFFECTS, GROUPS, CATALOG, giftInfo, TAPS, refreshCatalog, reportGift, giftPicture, LEVELS, applyLevel, levelOf };
+  MC.settings = { load, save, defaults: () => clone(DEFAULTS), ruleFor, EFFECTS, GROUPS, CATALOG, giftInfo, TAPS, refreshCatalog, reportGift, giftPicture, LEVELS, applyLevel, levelOf, DARE_IDEAS };
 })(window.MC = window.MC || {});

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  /* Settings & Test: three tabs (Gifts, Rules, Dares) and a Test round button always at hand. Dark by design. */
+  /* Settings & Test: three steps (Gifts → Rules → Dares) and a Test round button always at hand. Dark by design. */
   :root {
     --night: #0d0f14;
     --panel: #171a22;
@@ -118,42 +118,83 @@
   .log b { color: var(--text); font-weight: 500; }
   .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* Steps: 1 Gifts → 2 Rules → 3 Dares. A step opens once the ones before it are filled in. */
+  .steps button b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--line); font-size: 12px; }
+  .steps button.on b { background: #1b1400; color: var(--lamp); }
+  .steps button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .stepNav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .stepNav .grow { flex: 1; }
+  .stepNav .why { color: var(--lamp); font-size: 13px; }
+  /* Gift rows: [how many] × [gifts ▾ (several)] → [what it does] [lasts s] [✕] */
+  .rule { grid-template-columns: 64px 18px minmax(0, 1.4fr) 18px minmax(0, 1fr) 92px 36px; }
+  .ruleHead { color: var(--muted); font-size: 12px; margin: 6px 0 -2px; }
+  .rule .secs { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 13px; }
+  .rule .secs input { width: 56px; }
+  .rule.empty .pickBtn { border-color: var(--lamp); }
+  .pick { position: relative; min-width: 0; }
+  .pickBtn { width: 100%; text-align: left; background: var(--night); border-radius: 6px; padding: 4px 26px 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative; }
+  .pickBtn::after { content: '▾'; position: absolute; right: 8px; color: var(--muted); }
+  .pickBtn .ph { color: var(--lamp); }
+  .pickList { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); min-width: 240px; max-height: 320px; overflow: auto; background: var(--panel); border: 1px solid var(--muted); border-radius: 8px; padding: 6px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
+  .pickList[hidden] { display: none; }
+  .pickList label { display: flex; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+  .pickList label:hover { background: var(--night); }
+  .pickList label.used { opacity: 0.45; cursor: not-allowed; }
+  .pickList label small { margin-left: auto; color: var(--muted); white-space: nowrap; font-size: 12px; }
+  .rule .pickList input[type=checkbox] { width: auto; flex: none; }
+  .pickList .other { display: flex; gap: 6px; padding: 6px; border-top: 1px solid var(--line); margin-top: 4px; }
+  .pickList .other input { flex: 1; }
+  @media (max-width: 760px) {
+    .rule { grid-template-columns: 56px 14px minmax(0, 1fr) 36px; }
+    .rule .arrow { display: none; }
+    .rule select.eff { grid-column: 1 / 3; }
+    .rule .secs { grid-column: 3 / 4; }
+    .ruleHead { display: none; }
+  }
+  .ideas { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .ideas button { font-size: 13px; padding: 3px 10px; border-radius: 999px; color: var(--muted); }
+  .ideas button:hover { color: var(--text); }
+  .toast { color: var(--moss); font-size: 13px; }
+  .toast.warn { color: var(--lamp); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Settings</h1>
-    <span class="saved" id="saved"></span>
+    <span class="saved toast" id="saved" role="status"></span>
     <nav class="tabs" aria-label="Pages"><a href="index.html">🏠 Lobby</a><a href="index.html#play" class="play">▶ Play</a><a href="bench.html" class="on" aria-current="page">⚙️ Settings &amp; Test</a></nav>
   </header>
 
   <div class="bar">
-    <nav class="steps" aria-label="Settings">
-      <button data-step="gifts" id="step-gifts">🎁 Gifts</button>
-      <button data-step="rules" id="step-rules">🎮 Rules</button>
-      <button data-step="dares" id="step-dares">🎲 Dares</button>
+    <nav class="steps" aria-label="Settings steps">
+      <button data-step="gifts" id="step-gifts"><b>1</b> 🎁 Gifts</button>
+      <button data-step="rules" id="step-rules"><b>2</b> 🎮 Rules</button>
+      <button data-step="dares" id="step-dares"><b>3</b> 🎲 Dares</button>
     </nav>
     <button class="primary" id="testBtn" title="A 60-second round with fake viewers, with these settings">🧪 Test round</button>
   </div>
 
   <section class="panel" id="p-gifts" hidden>
-    <h2>Gifts <small>· keep it short: viewers have to remember it</small></h2>
+    <h2>Gifts <small class="hint">· keep it short: viewers have to remember it</small></h2>
     <h3>😈 Against the streamer <small class="hint">· curses, the monster, big gifts</small></h3>
+    <div class="rule ruleHead"><span>How many</span><span></span><span>Gifts (pick one or more)</span><span></span><span>What it does</span><span>Curse lasts</span><span></span></div>
     <div id="rulesBad"></div>
-    <button data-addrule="bad">+ Add gift</button>
+    <button data-addrule="bad">+ Add a row</button>
     <h3 class="goodTitle">🛡️ Help the streamer <small class="hint">· chain the monster, remove curses</small></h3>
     <div id="rulesGood"></div>
-    <button data-addrule="good">+ Add gift</button>
+    <button data-addrule="good">+ Add a row</button>
     <div class="row" style="margin-top:14px">
       <button id="defaultGifts">Default gifts</button>
       <label class="check"><input type="checkbox" id="showGuide"> Show this list to viewers on stream</label>
     </div>
-    <p class="hint">Each gift (and taps) can be used once. “Other gift”: type the name exactly as TikTok shows it; the bridge window prints each gift's name as it arrives.</p>
+    <p class="hint">Several gifts can share a row (same effect); each gift, and taps, can only be in one row. Not in the list? “✏️ Other gift” at the bottom of it: type the name exactly as TikTok shows it.</p>
+    <div class="stepNav"><span class="why" id="giftsWhy"></span><span class="grow"></span><button class="primary" data-next="rules" id="nextRules">Next: Rules ›</button></div>
   </section>
 
   <section class="panel" id="p-rules" hidden>
-    <h2>Rules <small>· the monster and the scene are picked in the game</small></h2>
+    <h2>Rules</h2>
     <div class="levels" role="group" aria-label="Difficulty">
       <button data-level="easy">😌 Easy<small>5 lives, short curses</small></button>
       <button data-level="normal">😈 Normal<small>3 lives</small></button>
@@ -161,54 +202,30 @@
       <span class="hint" id="levelNote"></span>
     </div>
     <div id="gameSliders"></div>
-    <div class="row" style="margin-top:6px">
-      <span class="hint" style="margin:0">While the light is on you, don't:</span>
+    <h3>👁️ While the monster is looking at you, you're caught if you:</h3>
+    <div class="row">
       <label class="check"><input type="checkbox" id="r-move"> move</label>
       <label class="check"><input type="checkbox" id="r-smile"> smile</label>
       <label class="check"><input type="checkbox" id="r-blink"> blink</label>
       <label class="check"><input type="checkbox" id="r-sound"> make a sound</label>
     </div>
-    <details class="adv" id="adv">
-      <summary>⚙️ Advanced</summary>
-      <div id="advSliders"></div>
-      <h3>Curse timers</h3>
-      <div id="curseTimes"></div>
-    </details>
-    <details class="adv" id="camCheck">
-      <summary>📷 Camera sensitivity</summary>
-      <p class="hint">Check that smiles, blinks, movement and sound are picked up, and how easily they get you caught.</p>
-      <div class="camGrid">
-        <div class="stage" id="stage">
-          <video id="video" playsinline muted></video>
-          <div class="empty" id="empty">Start the camera to test detection.<br>Everything runs on this computer; no video is sent anywhere.</div>
-          <div class="facebox" id="facebox"></div>
-          <div class="hud"><span></span><span class="status" id="status">Camera off</span></div>
-          <div class="notice" id="notice" aria-live="polite"></div>
-        </div>
-        <div>
-          <div class="row">
-            <button class="primary" id="startBtn">Start camera</button>
-            <button id="calBtn" disabled>Calibrate</button>
-          </div>
-          <p class="hint">Calibrate with a relaxed face and stay quiet for 3 seconds.</p>
-          <div class="meters" id="meters"></div>
-          <p class="hint">A bar turns red past its yellow line: that would get you caught. Move the line:</p>
-          <div id="sensSliders"></div>
-        </div>
-      </div>
-    </details>
-    <div class="row" style="margin-top:18px"><button id="restoreAll">Restore all defaults</button><span class="hint" style="margin:0">Everything is saved as you go.</span></div>
+    <p class="hint">🧊 Freeze, the gift curse, always forbids all four. How easily each one is picked up: ⚙️ Motion settings, under Camera in the game.</p>
+    <div id="advSliders" style="margin-top:12px"></div>
+    <div class="stepNav"><button data-next="gifts">‹ Back</button><button id="restoreAll">Restore all defaults</button><span class="grow"></span><button class="primary" data-next="dares">Next: Dares ›</button></div>
   </section>
 
   <section class="panel" id="p-dares" hidden>
-    <h2>Dares <small>· one is picked at random when the round ends</small></h2>
-    <h3>If the streamer loses</h3>
+    <h2>Dares <small class="hint">· optional: leave them empty for none. One is picked at random when the round ends.</small></h2>
+    <h3>💀 Dare if you lose</h3>
     <div id="loseDares" class="dares"></div>
-    <button data-adddare="loseDares">+ Add dare</button>
-    <h3>If the streamer wins (a dare for chat)</h3>
+    <button data-adddare="loseDares">+ Add a dare</button>
+    <div class="ideas" id="ideas-loseDares"></div>
+    <h3>🏆 Dare if you win <small class="hint">· a dare for chat</small></h3>
     <div id="winDares" class="dares"></div>
-    <button data-adddare="winDares">+ Add dare</button>
-    <p class="hint">Keep dares harmless: TikTok ends lives with dangerous challenges.</p>
+    <button data-adddare="winDares">+ Add a dare</button>
+    <div class="ideas" id="ideas-winDares"></div>
+    <p class="hint">Ideas: tap one to add it. Keep dares harmless: TikTok ends lives with dangerous challenges.</p>
+    <div class="stepNav"><button data-next="rules">‹ Back</button><span class="grow"></span><button id="testBtn2">🧪 Test round</button><a class="play" href="index.html#play"><button class="primary">▶ Play</button></a></div>
   </section>
 
   <section id="testBox" hidden>
@@ -216,44 +233,36 @@
     <p class="hint" id="fileNote" hidden>⚠️ This page is open as a file, so the test opens full page. Start the game with <b>start-bridge.bat</b> (http://127.0.0.1:8787) to test right here.</p>
     <iframe class="testFrame" id="testFrame" title="Test round" allow="camera; microphone; autoplay"></iframe>
   </section>
-
-  <section style="margin-top:16px">
-    <h2>Log</h2>
-    <div class="log" id="log" aria-live="polite"></div>
-  </section>
 </div>
 
-<script src="src/settings.js?v=0.4.16-w13q"></script>
-<script src="src/events.js?v=0.4.16-w13q"></script>
-<script src="src/face.js?v=0.4.16-w13q"></script>
-<script src="src/mic.js?v=0.4.16-w13q"></script>
+<script src="src/settings.js?v=0.4.17-a"></script>
+<script src="src/events.js?v=0.4.17-a"></script>
+<script src="src/face.js?v=0.4.17-a"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   let S = MC.settings.load();
-  const face = new MC.Face();
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  function log(html) { $('log').insertAdjacentHTML('afterbegin', `<div>${new Date().toLocaleTimeString()} · ${html}</div>`); }
-  function save() {
-    MC.settings.save(S);
-    $('saved').textContent = '✓ Saved';
-    clearTimeout(save.t);
-    save.t = setTimeout(() => { $('saved').textContent = ''; }, 1500);
+  // A short message next to the title (no log on this page).
+  function say(text, warn) {
+    $('saved').textContent = text; $('saved').classList.toggle('warn', !!warn);
+    clearTimeout(say.t); say.t = setTimeout(() => { $('saved').textContent = ''; }, warn ? 4000 : 1500);
   }
+  function save() { MC.settings.save(S); say('✓ Saved'); }
 
-  // ---------- Tabs ----------
+  // ---------- Steps: Gifts → Rules → Dares ----------
   const STEPS = ['gifts', 'rules', 'dares'];
   function go(step) {
+    if (step !== 'gifts' && giftsProblem()) step = 'gifts'; // the gifts come first
     STEPS.forEach((k) => {
       $('p-' + k).hidden = k !== step;
       $('step-' + k).classList.toggle('on', k === step);
       $('step-' + k).setAttribute('aria-pressed', k === step);
     });
     try { localStorage.setItem('monstercam-settings-step', step); } catch (e) {}
+    scrollTo({ top: 0 });
   }
   document.querySelectorAll('[data-step]').forEach((b) => b.onclick = () => go(b.dataset.step));
-  let lastStep = 'gifts';
-  try { lastStep = localStorage.getItem('monstercam-settings-step') || 'gifts'; } catch (e) {}
-  go(STEPS.includes(lastStep) ? lastStep : 'gifts');
+  document.querySelectorAll('[data-next]').forEach((b) => b.onclick = () => go(b.dataset.next));
 
   // ---------- Difficulty: one tap sets lives, curse times, chains and how often the monster comes ----------
   function renderLevel() {
@@ -261,102 +270,17 @@
     document.querySelectorAll('[data-level]').forEach((b) => b.classList.toggle('on', b.dataset.level === lv));
     $('levelNote').textContent = lv ? '' : 'Custom (changed by hand)';
   }
-  document.querySelectorAll('[data-level]').forEach((b) => b.onclick = () => {
-    MC.settings.applyLevel(S, b.dataset.level); save(); renderAll();
-    log(`Difficulty: ${b.textContent.replace(/[A-Z0-9].*$/, '').trim()} ${b.dataset.level}.`);
-  });
-
-  // ---------- Camera test ----------
-  const METERS = [
-    { key: 'smile', label: '😀 Smile', th: () => S.smileThreshold, max: 1 },
-    { key: 'blink', label: '👁️ Blink', th: () => S.blinkThreshold, max: 1 },
-    { key: 'move', label: '↔️ Movement', th: () => S.moveThreshold, max: 4 },
-    { key: 'sound', label: '🎤 Sound', th: () => S.soundThreshold, max: 1 },
-  ];
-  $('meters').innerHTML = METERS.map((m) => `<div class="meter"><span>${m.label}</span><div class="track"><div class="fill" id="f-${m.key}"></div><div class="mark" id="m-${m.key}"></div></div><span class="val" id="v-${m.key}">0.00</span></div>`).join('');
-  let calibrating = false, calibrated = false;
-  face.onFrame((st) => {
-    for (const m of METERS) {
-      const v = st[m.key];
-      $('f-' + m.key).style.width = Math.min(100, (v / m.max) * 100) + '%';
-      $('f-' + m.key).classList.toggle('hot', v > m.th());
-      $('m-' + m.key).style.left = Math.min(100, (m.th() / m.max) * 100) + '%';
-      $('v-' + m.key).textContent = v.toFixed(2);
-    }
-    if (!calibrating) $('status').textContent = ({ loading: 'Loading face model…', ready: st.face ? 'Face found' : 'No face in view', fake: 'Manual sliders' }[st.status] || 'Camera off') + (calibrated ? ' · calibrated ✓' : '');
-    const fb = $('facebox');
-    if (st.box && st.face && st.status === 'ready') {
-      // The video is mirrored, so mirror the box too.
-      Object.assign(fb.style, { display: 'block', left: (1 - st.box.x - st.box.w) * 100 + '%', top: st.box.y * 100 + '%', width: st.box.w * 100 + '%', height: st.box.h * 100 + '%' });
-    } else fb.style.display = 'none';
-  });
-  // ---------- Camera ----------
-  $('startBtn').onclick = async () => {
-    $('startBtn').disabled = true;
-    try {
-      $('status').textContent = 'Asking for the camera…';
-      await face.start($('video'));
-      $('empty').style.display = 'none';
-      $('calBtn').disabled = false;
-      log('📷 Camera and face model ready. Calibrate next.');
-      try { const mic = new MC.Mic(); await mic.start(); face.mic = mic; log('🎤 Microphone ready.'); }
-      catch (err) { log('🎤 No microphone access: the sound meter stays at 0.'); }
-    } catch (e) {
-      $('startBtn').disabled = false;
-      const msg = e && e.name === 'NotAllowedError' ? 'Camera permission was denied. Allow it in the browser and try again.'
-        : `Could not start: ${esc(e && e.message || e)}. The face model downloads from the internet, so check the connection.`;
-      $('empty').textContent = msg;
-      log('⚠️ ' + msg);
-    }
-  };
-  function notice(html, ms) {
-    $('notice').innerHTML = html;
-    $('notice').classList.add('on');
-    clearTimeout(notice.t);
-    if (ms) notice.t = setTimeout(() => $('notice').classList.remove('on'), ms);
-  }
-  $('calBtn').onclick = async () => {
-    $('calBtn').disabled = true;
-    calibrating = true;
-    $('status').textContent = 'Calibrating…';
-    log('🎯 Calibrating: keep a relaxed, neutral face for 3 seconds.');
-    // Visible countdown while the neutral face is recorded.
-    let n = 3;
-    notice(`Relaxed face, stay quiet<big>${n}</big>`);
-    const timer = setInterval(() => { n--; if (n > 0) notice(`Relaxed face, stay quiet<big>${n}</big>`); }, 1000);
-    const r = await face.calibrate(3000);
-    clearInterval(timer);
-    calibrating = false;
-    $('calBtn').disabled = false;
-    if (r.rejected) {
-      notice(r.rejected === 'smile' ? 'You were smiling 😏<br><small>Relax your face and calibrate again.</small>' : 'Eyes looked half closed<br><small>Open your eyes normally and calibrate again.</small>', 3500);
-      log(`⚠️ Calibration refused: ${r.rejected === 'smile' ? 'smile' : 'eyes'} too far from a neutral face. Previous calibration kept.`);
-    } else if (r.samples) {
-      calibrated = true;
-      if (r.noiseFloor != null) log(`🎤 Room noise measured: ${r.noiseFloor.toFixed(2)}`);
-      notice('Calibrated ✓', 1800);
-      log(`🎯 Calibrated (${r.samples} frames). Neutral smile ${r.smile.toFixed(2)}, eyes ${r.blink.toFixed(2)}.`);
-    } else {
-      notice('No face seen. Face the camera and try again.', 3000);
-      log('⚠️ No face seen during calibration. Face the camera and try again.');
-    }
-  };
+  document.querySelectorAll('[data-level]').forEach((b) => b.onclick = () => { MC.settings.applyLevel(S, b.dataset.level); save(); renderAll(); });
 
   // ---------- Sliders: [key, label, min, max, step, unit] ----------
-  const SENS = [
-    ['smileThreshold', 'Smile', 0.1, 0.9, 0.05, ''],
-    ['blinkThreshold', 'Blink', 0.2, 0.9, 0.05, ''],
-    ['moveThreshold', 'Movement', 0.3, 4, 0.1, ''],
-    ['soundThreshold', 'Sound', 0.05, 0.9, 0.05, ''],
-  ];
   const GAME = [
     ['lives', 'Lives', 1, 9, 1, ''],
     ['roundMinutes', 'Round length', 1, 10, 0.5, ' min'],
   ];
   const ADV = [
     ['reviveSeconds', 'Safe after losing a life', 0, 10, 1, ' s'],
-    ['maxCurses', 'Curses at once (there are 4)', 1, 4, 1, ''],
-    ['shieldSeconds', 'Chain lasts', 2, 20, 1, ' s'],
+    ['maxCurses', 'Curses at once (max 4)', 1, 4, 1, ''],
+    ['shieldSeconds', 'Monster chain lasts', 2, 20, 1, ' s'],
   ];
   // The round is stored in seconds and shown in minutes.
   const get = (k) => (k === 'roundMinutes' ? S.roundSeconds / 60 : S[k]);
@@ -367,112 +291,151 @@
     list.forEach(([k, , , , , unit]) => { const i = $('s-' + k); i.oninput = () => { set(k, +i.value); i.nextElementSibling.textContent = i.value + unit; save(); renderLevel(); }; });
   }
 
-  // ---------- Gifts: [count] × [gift] → [effect], in two lists: against / help ----------
+  // ---------- Gifts: rows of [count] × [gifts…] → [effect] [lasts], in two lists: against / help ----------
+  // S.gifts stays one entry per gift (what the game reads); the gifts of one row share `row`, `every`, `curse` and
+  // `seconds`. A row with no gift yet is one entry with an empty name (dropped before a test or a round).
   let CAT = [...MC.settings.CATALOG].sort((a, b) => a.coins - b.coins);
-  // Gifts the Monster Cam server learned since: added to the lists when it answers.
   MC.settings.refreshCatalog().then((ok) => { if (ok) { CAT = [...MC.settings.CATALOG].sort((a, b) => a.coins - b.coins); renderRules(); } });
   const TAPS = MC.settings.TAPS;
-  const OTHER = '__other__';
   const HELP = ['shield', 'cleanse'];
+  const TIMED = ['curse', 'blink', 'smile', 'move', 'sound', 'all']; // effects that last some seconds
   const isHelp = (g) => HELP.includes(g.curse);
-  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
-  // Effects offered in each list.
+  const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+  const info = (name) => MC.settings.giftInfo(name);
+  // Every entry gets a row (old saves: one row per gift).
+  function rowIds() {
+    let next = 1 + Math.max(0, ...S.gifts.map((g) => g.row || 0));
+    S.gifts.forEach((g) => { if (!g.row) g.row = next++; });
+    return [...new Set(S.gifts.map((g) => g.row))];
+  }
+  const rowOf = (id) => S.gifts.filter((g) => g.row === id);
+  const named = (id) => rowOf(id).filter((g) => g.gift);
+  const usedElsewhere = (name, id) => S.gifts.some((g) => g.row !== id && g.gift && same(g.gift, name));
+  // Seconds shown on a row: its own, or the curse's time (from the difficulty).
+  const secsOf = (g) => g.seconds || (S.curses[g.curse === 'curse' || g.curse === 'all' ? 'smile' : g.curse] || {}).seconds || 5;
   const effectOpts = (sel, help) => Object.entries(MC.settings.EFFECTS).filter(([k]) => HELP.includes(k) === help)
     .map(([k, label]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${label.replace(' (helps)', '')}</option>`).join('');
-  // Gifts already used by another rule are greyed out: a gift can't both curse and help.
-  const giftOpts = (name, i) => {
-    const used = (n) => S.gifts.some((g, j) => j !== i && same(g.gift, n));
-    const known = name === TAPS || CAT.some((g) => same(g.name, name));
-    return `<option value="${TAPS}" ${name === TAPS ? 'selected' : ''} ${used(TAPS) ? 'disabled' : ''}>❤️ Taps (likes)</option>` +
-      CAT.map((g) => `<option value="${esc(g.name)}" ${same(g.name, name) ? 'selected' : ''} ${used(g.name) ? 'disabled' : ''}>${g.icon} ${esc(g.name)} · ${g.coins.toLocaleString('en')}${used(g.name) ? ' (used)' : ''}</option>`).join('') +
-      `<option value="${OTHER}" ${known ? '' : 'selected'}>✏️ Other gift…</option>`;
-  };
-  function ruleRow(g, i) {
-    const known = g.gift === TAPS || CAT.some((c) => same(c.name, g.gift));
-    return `<div class="rule">
-      <input type="number" min="1" value="${g.every}" id="r-every-${i}" aria-label="How many" title="How many it takes">
+  const giftLabel = (n) => { const g = info(n); return `${g.icon} ${esc(n === TAPS ? 'Taps (likes)' : g.label || n)}`; };
+  function ruleRow(id) {
+    const head = rowOf(id)[0], names = named(id).map((g) => g.gift);
+    const timed = TIMED.includes(head.curse);
+    return `<div class="rule${names.length ? '' : ' empty'}" data-row="${id}">
+      <input type="number" min="1" value="${head.every}" data-every aria-label="How many" title="How many it takes">
       <span class="x">×</span>
-      <select id="r-gift-${i}" aria-label="Gift">${giftOpts(g.gift, i)}</select>
+      <div class="pick"><button class="pickBtn" data-pick aria-haspopup="listbox" aria-expanded="false">${names.length ? names.map(giftLabel).join(', ') : '<span class="ph">Pick gifts…</span>'}</button><div class="pickList" hidden></div></div>
       <span class="arrow">→</span>
-      <select id="r-eff-${i}" aria-label="Effect">${effectOpts(g.curse, isHelp(g))}</select>
-      <button data-delrule="${i}" aria-label="Remove">✕</button>
-      ${known ? '' : `<span></span><span></span><input type="text" class="other" id="r-name-${i}" value="${esc(g.gift)}" placeholder="Exact TikTok gift name" aria-label="Gift name">`}
+      <select class="eff" data-eff aria-label="What it does">${effectOpts(head.curse, isHelp(head))}</select>
+      <span class="secs">${timed ? `<input type="number" min="1" max="60" value="${secsOf(head)}" data-secs aria-label="Curse lasts (seconds)"> s` : '—'}</span>
+      <button data-delrow aria-label="Remove row">✕</button>
     </div>`;
   }
-  function renderRules() {
-    const rows = S.gifts.map((g, i) => ({ g, i }));
-    $('rulesBad').innerHTML = rows.filter(({ g }) => !isHelp(g)).map(({ g, i }) => ruleRow(g, i)).join('') || '<p class="hint">None.</p>';
-    $('rulesGood').innerHTML = rows.filter(({ g }) => isHelp(g)).map(({ g, i }) => ruleRow(g, i)).join('') || '<p class="hint">None: nothing can save the streamer.</p>';
-    S.gifts.forEach((g, i) => {
-      $('r-every-' + i).onchange = (e) => { g.every = Math.max(1, Math.round(+e.target.value) || 1); save(); };
-      $('r-eff-' + i).onchange = (e) => { g.curse = e.target.value; save(); };
-      $('r-gift-' + i).onchange = (e) => {
-        const v = e.target.value;
-        g.gift = v === OTHER ? '' : v;
-        if (v === TAPS && g.every < 10) g.every = 100; // taps come in hundreds
-        save(); renderRules();
-        if (v === OTHER) $('r-name-' + i).focus();
-      };
-      const n = $('r-name-' + i);
-      if (n) n.onchange = () => {
-        const v = n.value.trim();
-        // A typed name that's already used elsewhere is refused.
-        if (S.gifts.some((x, j) => j !== i && same(x.gift, v))) { n.value = g.gift; alertUsed(v); return; }
-        g.gift = v; save();
-      };
-    });
-    document.querySelectorAll('[data-delrule]').forEach((b) => b.onclick = () => { S.gifts.splice(+b.dataset.delrule, 1); save(); renderRules(); });
+  // The list of a row's dropdown: every gift with a tick box; gifts in another row can't be ticked.
+  function pickList(id) {
+    const mine = named(id).map((g) => g.gift);
+    const opts = [{ name: TAPS, coins: 0 }].concat(CAT).concat(mine.filter((n) => n !== TAPS && !CAT.some((c) => same(c.name, n))).map((n) => ({ name: n, coins: 0 })));
+    return opts.map((g) => {
+      const on = mine.some((n) => same(n, g.name)), used = usedElsewhere(g.name, id);
+      return `<label class="${used ? 'used' : ''}"><input type="checkbox" data-gift="${esc(g.name)}" ${on ? 'checked' : ''} ${used ? 'disabled' : ''}>${giftLabel(g.name)}<small>${used ? 'in another row' : g.name === TAPS ? 'taps' : g.coins ? g.coins.toLocaleString('en') + (g.coins === 1 ? ' coin' : ' coins') : ''}</small></label>`;
+    }).join('') + '<div class="other"><input type="text" placeholder="✏️ Other gift: exact TikTok name" data-othername aria-label="Other gift name"><button data-otheradd>Add</button></div>';
   }
-  const alertUsed = (v) => log(`⚠️ “${esc(v)}” is already used by another rule. Each gift can do one thing.`);
-  document.querySelectorAll('[data-addrule]').forEach((b) => b.onclick = () => {
-    // Offer the cheapest gift not used yet.
-    const free = CAT.find((c) => !S.gifts.some((g) => same(g.gift, c.name)));
-    S.gifts.push({ gift: free ? free.name : '', every: 1, curse: b.dataset.addrule === 'good' ? 'shield' : 'curse' });
-    save(); renderRules();
+  // Tick or untick a gift in a row. Taps go alone in their row (they count in hundreds).
+  function toggleGift(id, name, on) {
+    const head = rowOf(id)[0];
+    if (on) {
+      if (usedElsewhere(name, id)) { say(`⚠️ “${name}” is already in another row. Each gift can do one thing.`, true); return false; }
+      const tapsNow = name === TAPS || named(id).some((g) => g.gift === TAPS);
+      if (tapsNow) S.gifts = S.gifts.filter((g) => g.row !== id || g === head);
+      const base = { row: id, every: head.every, curse: head.curse, seconds: head.seconds };
+      if (name === TAPS && base.every < 10) base.every = 100; // taps come in hundreds
+      if (name !== TAPS && tapsNow && base.every >= 10) base.every = 1;
+      const empty = rowOf(id).find((g) => !g.gift) || (tapsNow ? rowOf(id)[0] : null);
+      if (empty) Object.assign(empty, base, { gift: name }); else S.gifts.push({ ...base, gift: name });
+      rowOf(id).forEach((g) => { g.every = base.every; });
+    } else {
+      const left = rowOf(id).filter((g) => !same(g.gift, name));
+      if (left.length) S.gifts = S.gifts.filter((g) => !(g.row === id && same(g.gift, name)));
+      else head.gift = ''; // the row stays, empty
+    }
+    if (!S.gifts.some((g) => g.seconds == null)) {} // nothing
+    rowOf(id).forEach((g) => { if (head.seconds) g.seconds = head.seconds; else delete g.seconds; });
+    save();
+    return true;
+  }
+  let openRow = null; // the row whose dropdown is open
+  function renderRules() {
+    const ids = rowIds();
+    $('rulesBad').innerHTML = ids.filter((id) => !isHelp(rowOf(id)[0])).map(ruleRow).join('') || '<p class="hint">None.</p>';
+    $('rulesGood').innerHTML = ids.filter((id) => isHelp(rowOf(id)[0])).map(ruleRow).join('') || '<p class="hint">None: nothing can save the streamer.</p>';
+    document.querySelectorAll('.rule[data-row]').forEach((el) => {
+      const id = +el.dataset.row;
+      el.querySelector('[data-every]').onchange = (e) => { const v = Math.max(1, Math.round(+e.target.value) || 1); rowOf(id).forEach((g) => { g.every = v; }); save(); };
+      el.querySelector('[data-eff]').onchange = (e) => { rowOf(id).forEach((g) => { g.curse = e.target.value; }); save(); renderRules(); };
+      const sec = el.querySelector('[data-secs]');
+      if (sec) sec.onchange = (e) => { const v = Math.max(1, Math.min(60, Math.round(+e.target.value) || 1)); rowOf(id).forEach((g) => { g.seconds = v; }); save(); renderLevel(); };
+      el.querySelector('[data-delrow]').onclick = () => { S.gifts = S.gifts.filter((g) => g.row !== id); save(); renderRules(); };
+      el.querySelector('[data-pick]').onclick = (e) => { e.stopPropagation(); openRow = openRow === id ? null : id; renderRules(); };
+    });
+    if (openRow != null) {
+      const el = document.querySelector(`.rule[data-row="${openRow}"]`);
+      if (!el) { openRow = null; } else {
+        const list = el.querySelector('.pickList');
+        list.innerHTML = pickList(openRow); list.hidden = false;
+        el.querySelector('[data-pick]').setAttribute('aria-expanded', 'true');
+        list.onclick = (e) => e.stopPropagation();
+        list.querySelectorAll('[data-gift]').forEach((c) => c.onchange = () => { if (!toggleGift(openRow, c.dataset.gift, c.checked)) c.checked = false; const keep = list.scrollTop; renderRules(); const l2 = document.querySelector(`.rule[data-row="${openRow}"] .pickList`); if (l2) l2.scrollTop = keep; });
+        const other = list.querySelector('[data-othername]');
+        const add = () => { const v = other.value.trim(); if (v && toggleGift(openRow, v, true)) renderRules(); };
+        list.querySelector('[data-otheradd]').onclick = add;
+        other.onkeydown = (e) => { if (e.key === 'Enter') add(); };
+      }
+    }
+    renderGiftsCheck();
+  }
+  // Click anywhere else (or Esc) closes the open dropdown.
+  document.addEventListener('click', () => { if (openRow != null) { openRow = null; renderRules(); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && openRow != null) { openRow = null; renderRules(); } });
+  document.querySelectorAll('[data-addrule]').forEach((b) => b.onclick = (e) => {
+    e.stopPropagation();
+    const id = 1 + Math.max(0, ...S.gifts.map((g) => g.row || 0));
+    S.gifts.push({ gift: '', every: 1, curse: b.dataset.addrule === 'good' ? 'shield' : 'curse', row: id });
+    openRow = id; save(); renderRules();
   });
   $('defaultGifts').onclick = () => { S.gifts = MC.settings.defaults().gifts; save(); renderAll(); };
+  // Next stays off until every row has at least one gift.
+  function giftsProblem() {
+    const ids = rowIds();
+    if (!ids.length) return 'Add at least one gift.';
+    if (ids.some((id) => !named(id).length)) return 'Pick at least one gift in every row (or remove the empty row).';
+    return '';
+  }
+  function renderGiftsCheck() {
+    const p = giftsProblem();
+    $('giftsWhy').textContent = p; $('nextRules').disabled = !!p;
+    $('step-rules').disabled = $('step-dares').disabled = !!p;
+  }
 
-  // ---------- Dares ----------
+  // ---------- Dares (optional) ----------
   function renderDares() {
     for (const key of ['loseDares', 'winDares']) {
-      $(key).innerHTML = S[key].map((d, i) => `<div class="row"><input type="text" value="${esc(d)}" data-dare="${key}" data-i="${i}" aria-label="Dare"><button data-deldare="${key}" data-i="${i}" aria-label="Remove">✕</button></div>`).join('');
+      $(key).innerHTML = S[key].map((d, i) => `<div class="row"><input type="text" value="${esc(d)}" data-dare="${key}" data-i="${i}" aria-label="Dare"><button data-deldare="${key}" data-i="${i}" aria-label="Remove">✕</button></div>`).join('') || '<p class="hint">None.</p>';
+      $('ideas-' + key).innerHTML = MC.settings.DARE_IDEAS[key].filter((d) => !S[key].includes(d)).map((d) => `<button data-idea="${key}" title="Add this dare">+ ${esc(d)}</button>`).join('');
     }
-    document.querySelectorAll('[data-dare]').forEach((inp) => inp.onchange = () => { S[inp.dataset.dare][+inp.dataset.i] = inp.value.trim(); save(); });
+    document.querySelectorAll('[data-dare]').forEach((inp) => inp.onchange = () => { S[inp.dataset.dare][+inp.dataset.i] = inp.value.trim(); save(); renderDares(); });
     document.querySelectorAll('[data-deldare]').forEach((b) => b.onclick = () => { S[b.dataset.deldare].splice(+b.dataset.i, 1); save(); renderDares(); });
+    document.querySelectorAll('[data-idea]').forEach((b) => b.onclick = () => { S[b.dataset.idea].push(b.textContent.replace(/^\+ /, '')); save(); renderDares(); });
   }
   document.querySelectorAll('[data-adddare]').forEach((b) => b.onclick = () => {
-    S[b.dataset.adddare].push('');
+    S[b.dataset.adddare] = S[b.dataset.adddare].filter(Boolean); S[b.dataset.adddare].push('');
     renderDares();
     const inputs = $(b.dataset.adddare).querySelectorAll('input');
     inputs[inputs.length - 1].focus();
   });
 
   // ---------- Everything ----------
-  function renderCurseTimes() {
-    $('curseTimes').innerHTML = `<p class="hint" style="margin:0 0 4px">Per gift = time each gift adds. Max = most time that can be on the clock at once.${'<br>'}Keep “Don't blink” short: holding the eyes open for long gets uncomfortable fast.</p>` + Object.entries(S.curses).map(([k, c]) =>
-      `<label class="field"><span>${c.icon} ${c.label} · per gift</span><input type="range" id="c-${k}" min="1" max="30" step="1" value="${c.seconds}"><output>${c.seconds} s</output></label>
-       <label class="field"><span>${c.icon} ${c.label} · max</span><input type="range" id="cm-${k}" min="3" max="${k === 'blink' ? 20 : 60}" step="1" value="${c.maxSeconds}"><output>${c.maxSeconds} s</output></label>`).join('');
-    Object.keys(S.curses).forEach((k) => {
-      const per = $('c-' + k), max = $('cm-' + k);
-      const sync = () => {
-        // Per-gift time can't exceed the max.
-        if (+per.value > +max.value) per.value = max.value;
-        S.curses[k].seconds = +per.value;
-        S.curses[k].maxSeconds = +max.value;
-        per.nextElementSibling.textContent = per.value + ' s';
-        max.nextElementSibling.textContent = max.value + ' s';
-        save(); renderLevel();
-      };
-      per.oninput = sync;
-      max.oninput = sync;
-    });
-  }
   function renderAll() {
-    sliders('sensSliders', SENS);
     sliders('gameSliders', GAME);
     sliders('advSliders', ADV);
     renderLevel();
-    renderCurseTimes();
     renderRules();
     renderDares();
     $('showGuide').checked = !!S.showGiftGuide;
@@ -484,17 +447,18 @@
     });
   }
   // Empty gift names and dares are dropped before testing or playing.
-  const tidy = () => { S.gifts = S.gifts.filter((g) => g.gift); S.loseDares = S.loseDares.filter(Boolean); S.winDares = S.winDares.filter(Boolean); save(); };
+  const tidy = () => { S.gifts = S.gifts.filter((g) => g.gift); S.loseDares = S.loseDares.filter(Boolean); S.winDares = S.winDares.filter(Boolean); MC.settings.save(S); };
   // The test round runs inside this tab (the Play page in test mode), with the settings just saved.
-  $('testBtn').onclick = async () => {
-    tidy();
+  async function testRound() {
+    if (giftsProblem()) { go('gifts'); say('⚠️ ' + giftsProblem(), true); return; }
+    tidy(); renderAll();
     // Opened as a file (file:///…): Chrome treats every file as a separate site, so a test round inside this page
     // can't get the camera. Run it full page instead (best: open the game through start-bridge.bat).
     if (location.protocol === 'file:') { location.href = 'index.html#preview'; return; }
     // Ask for the camera and microphone here, once; the test round reuses them.
     try { await MC.media.get('video'); }
     catch (e) {
-      log(`⚠️ ${e && e.name === 'NotAllowedError' ? 'The camera is blocked for this page. Click the icon left of the address bar, set Camera and Microphone to Allow, then reload.' : 'The camera could not start: ' + esc(e && e.message || e)}`);
+      say(`⚠️ ${e && e.name === 'NotAllowedError' ? 'The camera is blocked for this page: allow Camera and Microphone left of the address bar, then reload.' : 'The camera could not start.'}`, true);
       $('testBox').hidden = true;
       return;
     }
@@ -503,12 +467,17 @@
     $('testFrame').src = 'index.html?t=' + Date.now() + '#preview-embed'; // ?t: always the latest page, never a cached one
     $('testBtn').textContent = '🔁 Restart test round';
     $('testBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  }
+  $('testBtn').onclick = testRound;
+  $('testBtn2').onclick = testRound;
   window.addEventListener('pagehide', tidy);
-  $('restoreAll').onclick = () => { if (!confirm('Restore every setting to its default?')) return; S = MC.settings.defaults(); save(); renderAll(); log('All settings restored to defaults.'); };
+  document.querySelector('a.play').onclick = (e) => { if (giftsProblem()) { e.preventDefault(); go('gifts'); return; } tidy(); };
+  $('restoreAll').onclick = () => { if (!confirm('Restore every setting to its default?')) return; S = MC.settings.defaults(); save(); renderAll(); say('✓ All settings restored'); };
   renderAll();
+  let lastStep = 'gifts';
+  try { lastStep = localStorage.getItem('monstercam-settings-step') || 'gifts'; } catch (e) {}
+  go(STEPS.includes(lastStep) ? lastStep : 'gifts');
   $('fileNote').hidden = location.protocol !== 'file:';
-  log('Settings are saved as you change them. 🧪 Test round tries them out.');
 </script>
 </body>
 </html>

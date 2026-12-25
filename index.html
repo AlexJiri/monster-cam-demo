@@ -52,8 +52,11 @@
   .pickAbout { min-height: 1.4em; margin: 0 0 8px; }
   .pickAbout b { color: var(--text); font-weight: 500; }
   .pickAbout.need { color: var(--lamp); }
-  .chip[data-lobby-pick] { cursor: pointer; }
-  .chip[data-lobby-pick]:hover { border-color: var(--lamp); color: var(--text); }
+  button.chip { cursor: pointer; font: inherit; }
+  button.chip:hover { border-color: var(--lamp); color: var(--text); }
+  button.chip.on { border-color: var(--lamp); background: #2a2414; color: var(--text); font-weight: 700; }
+  ul.about { margin: 4px 0 10px; padding-left: 20px; color: #c3c7d1; font-size: 14px; }
+  ul.about li { margin: 3px 0; }
   details > summary { cursor: pointer; font-weight: 700; }
   /* Two pages: Play (this one, what goes on stream) and Settings & test. */
   .tabs { display: flex; gap: 6px; margin-left: auto; }
@@ -288,6 +291,20 @@
   input[type=text] { background: var(--night); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; width: 120px; }
   .log { height: 110px; overflow: auto; font-size: 13px; color: var(--muted); background: var(--night); border-radius: 8px; padding: 8px; margin-top: 8px; }
   .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  /* Motion settings (Camera): a live bar per signal with its threshold line, and the slider that moves the line. */
+  .motion { margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--night); }
+  .motion[hidden] { display: none; }
+  .mrow { display: grid; grid-template-columns: 92px minmax(0, 1fr) 40px; gap: 4px 8px; align-items: center; font-size: 13px; margin: 6px 0; }
+  .mrow .track { position: relative; height: 10px; background: #000; border-radius: 5px; overflow: hidden; border: 1px solid var(--line); }
+  .mrow .fill { height: 100%; width: 0; background: var(--moss); }
+  .mrow .fill.hot { background: var(--blood); }
+  .mrow .mark { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--lamp); }
+  .mrow input[type=range] { grid-column: 2 / 3; width: 100%; margin: 0; }
+  .mrow output { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+  .version { padding: 0 4px; }
+  /* Paused: a menu over the game (also on stream, so viewers know). */
+  .notice .pauseActs { display: grid; gap: 8px; margin-top: 12px; }
+  .notice .pauseActs button { font-size: 16px; padding: 8px 16px; }
   .hint a, .notice a { color: var(--lamp); }
   @media (prefers-reduced-motion: reduce) { .feed div { animation: none; } }
 </style>
@@ -299,7 +316,7 @@
     <div class="lobbyTop">
       <img src="src/icon-256.png" alt="" width="76" height="76">
       <div><h1>Monster Cam</h1><p>Horror games for TikTok LIVE. Your viewers control the monster.</p></div>
-      <button class="keyBtn" data-key-dlg title="Bought a game, pack or bundle? Enter its key here">🔑 <span class="long">Enter a key</span><span class="short">Key</span></button>
+      <button class="keyBtn" data-key-dlg title="Bought a game or a bundle? Enter its key here">🔑 <span class="long">Activate game</span><span class="short">Activate</span></button>
     </div>
     <div class="lobbyBody">
       <nav class="lnav" id="lnav" aria-label="Games"></nav>
@@ -328,7 +345,7 @@
 </div>
 <div class="wrap">
   <header>
-    <h1>Lights On</h1>
+    <h1 id="gameTitle">Monster Cam</h1>
     <nav class="tabs" aria-label="Pages"><a href="#" data-lobby-open>🏠 Lobby</a><a href="index.html" class="on" aria-current="page">▶ Play</a><a href="bench.html">⚙️ Settings &amp; Test</a></nav>
   </header>
   <div class="layout">
@@ -371,28 +388,27 @@
       <div class="row">
         <button class="primary" id="startBtn">Start camera</button>
         <button id="calBtn" disabled>Calibrate</button>
+        <button id="motionBtn" aria-expanded="false" aria-controls="motion" title="How easily a smile, a blink, a move or a sound gets you caught">⚙️ Motion settings</button>
       </div>
-    </section>
-    <section class="step" id="step3">
-      <h2><b>3</b> Play</h2>
-      <div class="duelBox" id="duelBox" hidden></div>
-      <div class="picker" id="pickMonster" role="group" aria-label="Monster"></div>
-      <div class="picker" id="pickScene" role="group" aria-label="Scene"></div>
-      <p class="hint pickAbout" id="pickAbout"></p>
-      <div class="row">
-        <button id="roundBtn" disabled>▶ Start round</button>
-        <button id="streamBtn" title="A clean window with only the game, to add in TikTok LIVE Studio">📺 Stream window</button>
+      <div class="motion" id="motion" hidden>
+        <p class="hint">A bar turns red past its yellow line: that would get you caught. Drag a slider to move its line.</p>
+        <div id="motionRows"></div>
+        <button id="motionReset">Default sensitivity</button>
       </div>
       <div class="row">
         <button data-snd-open title="Volume of each sound, applied right away">🔊 Sounds</button>
-        <label class="check" title="Brightness between flashlight sweeps">☀️ <input type="range" id="bright" min="0.03" max="1.5" step="0.01" aria-label="Brightness" style="width:110px"></label>
+        <label class="check" title="Brightness of the room">☀️ <input type="range" id="bright" min="0.03" max="1.5" step="0.01" aria-label="Brightness" style="width:110px"></label>
       </div>
-      <p class="hint" id="edition"></p>
-      <p class="hint" id="appUpdate" hidden></p>
-      <div class="keyForm" id="keyRow" hidden>
-        <div class="row"><input type="text" placeholder="MC-XXXX-XXXX-XXXX" aria-label="License key" autocomplete="off" spellcheck="false"><button class="primary" data-unlock>Unlock</button></div>
-        <p class="hint keyMsg">Paste the key from your itch.io download page or email.</p>
+    </section>
+    <section class="step" id="step3">
+      <h2><b>3</b> Round</h2>
+      <div class="duelBox" id="duelBox" hidden></div>
+      <div class="row">
+        <button id="roundBtn" disabled>▶ Start round</button>
+        <button id="pauseBtn" hidden title="Pause the round (Esc)">⏸ Pause</button>
+        <button id="streamBtn" title="A clean window with only the game, to add in TikTok LIVE Studio">📺 Stream window</button>
       </div>
+      <p class="hint" id="pauseHint" hidden>Esc pauses the round, here and in the stream window.</p>
     </section>
     <section id="testBox" hidden>
       <h2>🧪 Test viewers <small class="hint">· only on this computer</small></h2>
@@ -408,21 +424,29 @@
     <section>
       <div class="log" id="log" aria-live="polite"></div>
     </section>
+    <div class="version">
+      <p class="hint" id="edition"></p>
+      <p class="hint" id="appUpdate" hidden></p>
+      <div class="keyForm" id="keyRow" hidden>
+        <div class="row"><input type="text" placeholder="MC-XXXX-XXXX-XXXX" aria-label="License key" autocomplete="off" spellcheck="false"><button class="primary" data-unlock>Activate</button></div>
+        <p class="hint keyMsg">Paste the key from your itch.io download page or email.</p>
+      </div>
+    </div>
   </div>
   </div>
 </div>
 
-<script src="src/edition.js?v=0.4.16-w13q"></script>
-<script src="src/duel.js?v=0.4.16-w13q"></script>
-<script src="src/settings.js?v=0.4.16-w13q"></script>
-<script src="src/events.js?v=0.4.16-w13q"></script>
-<script src="src/face.js?v=0.4.16-w13q"></script>
-<script src="src/segment.js?v=0.4.16-w13q"></script>
-<script src="src/curses.js?v=0.4.16-w13q"></script>
-<script src="src/sfx.js?v=0.4.16-w13q"></script>
-<script src="src/mic.js?v=0.4.16-w13q"></script>
-<script src="src/lightson.js?v=0.4.16-w13q"></script>
-<script src="src/live.js?v=0.4.16-w13q"></script>
+<script src="src/edition.js?v=0.4.17-a"></script>
+<script src="src/duel.js?v=0.4.17-a"></script>
+<script src="src/settings.js?v=0.4.17-a"></script>
+<script src="src/events.js?v=0.4.17-a"></script>
+<script src="src/face.js?v=0.4.17-a"></script>
+<script src="src/segment.js?v=0.4.17-a"></script>
+<script src="src/curses.js?v=0.4.17-a"></script>
+<script src="src/sfx.js?v=0.4.17-a"></script>
+<script src="src/mic.js?v=0.4.17-a"></script>
+<script src="src/lightson.js?v=0.4.17-a"></script>
+<script src="src/live.js?v=0.4.17-a"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -493,7 +517,7 @@
   let reviveUntil = 0;
   function caught(why, by = null) {
     if (!round.running) return false;
-    const now = performance.now();
+    const now = MC.clock();
     if (now < reviveUntil || game.phase === 'eaten') return false; // still reviving: nothing can catch the streamer
     reviveUntil = now + S.reviveSeconds * 1000;
     curses.immuneUntil = Math.max(curses.immuneUntil, reviveUntil);
@@ -531,23 +555,16 @@
     return l.firstDay !== l.rounds ? `${l.firstDay} free rounds the first ${l.cooldownH === 24 ? 'day' : `${l.cooldownH} hours`} with a game, then ${l.rounds} ${per}`
       : `${l.rounds} free rounds ${per}`;
   }
+  // The last line of the page: the game, full or free trial (rounds left), and the app's version.
   function renderEdition() {
-    const v = `v${ED.VERSION}`;
+    const v = `v${ED.VERSION}`, name = esc(ED.story.title);
     if (update && update.required) { $('edition').innerHTML = `⛔ ${v} is no longer supported. <a href="${esc(update.download)}" target="_blank" rel="noopener">Download v${esc(update.latest)}</a>`; return; }
     const upd = update && update.available ? ` · <a href="${esc(update.download)}" target="_blank" rel="noopener">v${esc(update.latest)} available</a>` : '';
-    const pk = ED.packFor(S);
-    if (ED.isPaid()) {
-      const packText = pk && !ED.owns(pk.product) ? ` · 🎄 ${pk.rounds.left()}/${pk.rounds.max} ${esc(pk.name)} round today · <a href="#" data-key-dlg>Have a key?</a>` : '';
-      $('edition').innerHTML = `Full version ${v}${packText}${upd}`; $('keyRow').hidden = true; return;
-    }
-    if (ED.DEV) { $('edition').innerHTML = `Developer copy ${v}: unlimited rounds (the free version gets ${roundsRule()})`; return; }
-    const left = ED.rounds.left();
-    const next = ED.rounds.nextAt();
-    // The pack in use (Krampus or the winter scene picked) and not bought: its own free rounds.
-    const pack = ED.packFor(S);
-    const packText = pack && !ED.owns(pack.product) ? ` · 🎄 ${pack.rounds.left()}/${pack.rounds.max} ${esc(pack.name)} round today` : '';
-    $('edition').innerHTML = `Free version ${v}: ${left}/${ED.rounds.max} rounds left` +
-      (next ? ` · next free round ${when(next)}` : '') + packText + upd + ' · <a href="#" data-key-open>Have a key?</a>';
+    if (ED.isPaid()) { $('edition').innerHTML = `${name} · full version · ${v}${upd}`; $('keyRow').hidden = true; return; }
+    if (ED.DEV) { $('edition').innerHTML = `${name} · developer copy, unlimited rounds · ${v}${upd}`; return; }
+    const left = ED.rounds.left(), next = ED.rounds.nextAt();
+    $('edition').innerHTML = `${name} · free trial: ${left}/${ED.rounds.max} rounds left` + (next ? ` · next free round ${when(next)}` : '') +
+      ' · <a href="#" data-key-open>🔑 Activate game</a>' + ` · ${v}${upd}`;
   }
   ED.checkVersion().then((r) => { update = r; renderEdition(); });
   setInterval(renderEdition, 30000); // the cooldown runs out while the page is open
@@ -562,7 +579,7 @@
   }
   const KEY_FORM = '<div class="keyForm"><div class="row"><input type="text" placeholder="MC-XXXX-XXXX-XXXX" aria-label="License key" autocomplete="off" spellcheck="false"><button class="primary" data-unlock>Unlock</button></div><small class="keyMsg"></small></div>';
   function noRoundsLeft(nextAt) {
-    const game = ED.catalog.items().find((c) => c.id === ED.GAME) || { id: ED.GAME };
+    const game = ED.story;
     notice(`<button class="x" data-notice-close aria-label="Close" title="Close">✕</button>No free rounds left<br><small>${nextAt ? `Next free round ${when(nextAt)}.` : "This game has no free rounds right now."} The full version has unlimited rounds and no watermark.</small>` +
       `<div class="acts">${buyBtn(game, 'Buy the full version')}<a href="#" data-lobby-open>🏠 Lobby</a></div><small>Already bought it? Paste your key:</small>${KEY_FORM}`);
   }
@@ -608,7 +625,7 @@
       input.value = '';
       renderEdition();
       // The lobby shows it under My games.
-      if (!$('lobby').hidden) setTimeout(() => { lobbyView = { tab: 'mine' }; renderLobby(); }, 1300);
+      if (!$('lobby').hidden) setTimeout(() => { lobbyView = { tab: 'games' }; renderLobby(); }, 1300);
       if (form.closest('.notice')) setTimeout(hideNotice, 1300);
       if (form.closest('#keyDlg')) setTimeout(closeKeyDlg, 1300);
     } else msg.textContent = r.offline ? '⚠️ Could not reach the server. Check the internet and try again.'
@@ -651,7 +668,7 @@
       const opp = DU.opponent ? '@' + esc(DU.opponent) : 'your opponent';
       const status = !DU.link ? '📡 Reconnecting to the duel…'
         : DU.state === 'waiting' ? `Waiting for your opponent. Your code: <b class="code">${esc(MC.duel.code || '')}</b>`
-        : DU.state === 'paired' ? (DU.meReady ? `Waiting for ${opp} to press Ready…` : `Pick your monster and scene, then press ⚔️ Ready.${DU.themReady ? ` ${opp} is ready!` : ''}`)
+        : DU.state === 'paired' ? (DU.meReady ? `Waiting for ${opp} to press Ready…` : `Press ⚔️ Ready when you are.${DU.themReady ? ` ${opp} is ready!` : ''}`)
         : DU.state === 'countdown' ? 'Get ready…' : 'Duel on: your viewers\' gifts hit your opponent.';
       $('duelBox').innerHTML = `<div class="row"><b>⚔️ Duel vs ${opp}</b>${DU.oppMonster ? `<span class="hint" style="margin:0">${esc(DU.oppMonster)}</span>` : ''}<button data-duel-leave>Leave</button></div><p class="hint">${status}</p>`;
       const n = DU.oppLives, max = DU.oppMax || S.lives;
@@ -665,8 +682,7 @@
   function toggleReady() {
     if (!DU.meReady && !duelCanPlay()) { noRoundsLeft(ED.rounds.nextAt()); return; }
     DU.meReady = !DU.meReady;
-    const m = ED.CONTENT[S.monster] || {};
-    MC.duel.send(DU.meReady ? 'ready' : 'unready', { monster: `${m.icon || ''} ${m.name || ''}`.trim() });
+    MC.duel.send(DU.meReady ? 'ready' : 'unready', { monster: `${ED.story.icon} ${ED.story.title}`, game: ED.GAME });
     renderDuel();
     if (DU.meReady && DU.themReady && MC.duel.isHost) beginDuel();
   }
@@ -711,12 +727,14 @@
   MC.duel.on('joined', (d) => {
     DU.opponent = d.name; DU.state = 'paired';
     banner(`⚔️ @${esc(d.name)} joined your duel!`, true); MC.sfx.growl(0.6, 0.7);
-    log(`⚔️ @${esc(d.name)} joined the duel. Pick your monster and scene, then press Ready.`);
+    log(`⚔️ @${esc(d.name)} joined the duel. Press ⚔️ Ready when you are.`);
     renderDuel();
     if (!$('lobby').hidden) { renderLobby(); setTimeout(closeLobby, 1500); }
   });
   MC.duel.on('ready', (d) => {
     DU.themReady = true; DU.oppMonster = d.monster || '';
+    // A duel is between the same game: say so when the opponent picked another one.
+    if (d.game && d.game !== ED.GAME && ED.STORIES[d.game]) log(`⚠️ @${esc(DU.opponent)} is playing ${esc(ED.STORIES[d.game].title)}, you ${esc(ED.story.title)}. Pick the same game in the lobby's Duel tab.`);
     feed(`⚔️ @${esc(DU.opponent)} is ready${d.monster ? ` with ${esc(d.monster)}` : ''}`);
     renderDuel();
     if (DU.meReady && MC.duel.isHost && DU.state === 'paired') beginDuel();
@@ -765,7 +783,7 @@
         DU.opponent = await MC.duel.join(code, myName()); DU.state = 'paired';
         renderDuel(); closeLobby();
         banner(`⚔️ You joined @${esc(DU.opponent)}'s duel!`, true);
-        log(`⚔️ Joined @${esc(DU.opponent)}'s duel. Pick your monster and scene, then press Ready.`);
+        log(`⚔️ Joined @${esc(DU.opponent)}'s duel. Press ⚔️ Ready when you are.`);
       } catch (err) { msg.textContent = '⚠️ ' + err.message; }
       return;
     }
@@ -779,162 +797,95 @@
   // Back from Settings in the middle of a duel: reconnect to it.
   if (!PREVIEW && MC.duel.resume()) { DU.state = 'waiting'; log('⚔️ Reconnecting to your duel…'); }
 
-  // ---------- Monster and scene, picked next to Start round ----------
-  // Start round stays grey until both are picked (each time the game is opened from the lobby). The test round
-  // starts with the last ones picked. A pack's monster or scene not bought shows a lock: playable while it has a
-  // free try today, otherwise it offers Buy / the key.
-  const picked = { monster: PREVIEW, scene: PREVIEW };
+  // ---------- The game picked in the lobby ----------
+  // One game = one story: it brings its own monster and its own room (no picking). The page title, the result and the
+  // duel use its name.
   let camReady = false;
-  const packOf = (kind, id) => Object.values(ED.PACKS).find((p) => p[kind + 's'].includes(id)) || null;
-  const pickList = (kind) => {
-    const base = ED.GAMES[ED.GAME][kind + 's'];
-    return base.concat(...Object.values(ED.PACKS).filter((p) => p.game === ED.GAME).map((p) => p[kind + 's']));
-  };
+  function applyStory() {
+    const st = ED.story;
+    if (S.monster !== st.monster || S.scene !== st.scene) { S.monster = st.monster; S.scene = st.scene; save(); }
+    $('gameTitle').textContent = st.title;
+    document.title = `${st.title} – Monster Cam`;
+  }
   function updateRoundBtn() {
-    $('roundBtn').disabled = !round.running && (!camReady || !picked.monster || !picked.scene || DU.state === 'waiting' || DU.state === 'countdown');
+    $('roundBtn').disabled = !round.running && (!camReady || DU.state === 'waiting' || DU.state === 'countdown');
+    // Pause: only in a running round, never in a duel (the other streamer's round can't wait).
+    $('pauseBtn').hidden = !round.running || DU.state === 'running';
+    $('pauseHint').hidden = $('pauseBtn').hidden;
   }
-  function renderPicker() {
-    for (const kind of ['monster', 'scene']) {
-      const el = $(kind === 'monster' ? 'pickMonster' : 'pickScene');
-      el.classList.toggle('busy', round.running);
-      el.innerHTML = `<span class="lbl">${kind === 'monster' ? 'Monster' : 'Scene'}</span>` + pickList(kind).map((id) => {
-        const c = ED.CONTENT[id] || { icon: '❔', name: id };
-        const pack = packOf(kind, id), owned = !pack || ED.owns(pack.product), left = owned ? 1 : pack.rounds.left();
-        const on = picked[kind] && S[kind] === id;
-        const tip = `${c.name}${c.about ? ': ' + c.about : ''}${pack ? ` · ${pack.name}${owned ? '' : left > 0 ? ' (1 free try today)' : ' (buy to play)'}` : ''}`;
-        return `<button class="pk${on ? ' on' : ''}${left > 0 ? '' : ' out'}" data-pick="${kind}" data-id="${esc(id)}" title="${esc(tip)}" aria-pressed="${on}">
-          <span class="e">${c.icon}</span>${esc(c.short || c.name)}${owned ? '' : '<span class="lock">🔒</span>'}</button>`;
-      }).join('');
-    }
-    // One line about the monster picked, or what's still missing.
-    const m = picked.monster && ED.CONTENT[S.monster], pk = picked.monster && packOf('monster', S.monster);
-    const need = !picked.monster || !picked.scene;
-    $('pickAbout').classList.toggle('need', need);
-    $('pickAbout').innerHTML = need ? `👆 Pick a ${!picked.monster ? 'monster' : 'scene'}${!picked.monster && !picked.scene ? ' and a scene' : ''} to start.`
-      : m ? `<b>${m.icon} ${esc(m.name)}</b>: ${esc(m.about || '')}${pk && !ED.owns(pk.product) ? ` · 🎁 ${esc(pk.name)}: free try` : ''}` : '';
-    updateRoundBtn();
-  }
-  // Pick a monster or scene. Returns false when it can't be played now (pack not bought, today's try used).
-  function pickItem(kind, id) {
-    const pack = packOf(kind, id);
-    if (pack && !ED.owns(pack.product) && pack.rounds.left() <= 0) { closeLobby(); packUsedUp(pack); return false; }
-    S[kind] = id; picked[kind] = true;
-    // A monster that belongs to one scene (The Patient and Ward 13) picks it too; leaving it unpicks the other.
-    const other = kind === 'monster' ? 'scene' : 'monster', tie = (ED.CONTENT[id] || {})[other];
-    if (tie) { S[other] = tie; picked[other] = true; }
-    else if ((ED.CONTENT[S[other]] || {})[kind]) { S[other] = other === 'scene' ? 'none' : 'hunter'; picked[other] = false; }
-    save();
-    renderPicker(); renderEdition();
-    return true;
-  }
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-pick]');
-    if (b && !round.running) pickItem(b.dataset.pick, b.dataset.id);
-  });
-  renderPicker();
+  // (Old name, still called when a round starts or ends.)
+  function renderPicker() { updateRoundBtn(); }
+  applyStory();
 
   // ---------- Lobby ----------
-  // Opens first (not in the test inside Settings & Test). A menu on the left: My games (bought), Try free (games not
-  // bought yet, with their free rounds), All games (the store: games, packs, bundles, coming soon) and Duel.
-  // A game's card opens its page (what's in it, its packs). Cards come from the server's catalog (mc-catalog).
-  const LOBBY_TABS = [['mine', '🎮', 'My games'], ['free', '🆓', 'Try free'], ['all', '🛒', 'All games'], ['duel', '⚔️', 'Duel']];
-  let lobbyView = null; // { tab, game? }
+  // Opens first (not in the test inside Settings & Test). Two tabs: Games (every game: the ones owned first with
+  // ▶ Play, the others with a free trial and Buy; then what's coming) and Duel. Tapping a game, not one of its
+  // buttons, opens its page with the details. The games come with the app (edition.js); prices, Buy links and
+  // bundles from the server's catalog (mc-catalog).
+  const LOBBY_TABS = [['games', '🎮', 'Games'], ['duel', '⚔️', 'Duel']];
+  let lobbyView = { tab: 'games' };
   try { const t = localStorage.getItem('monstercam-lobby-tab'); if (LOBBY_TABS.some(([id]) => id === t)) lobbyView = { tab: t }; } catch (e) {}
   const cardsOf = (kind) => ED.catalog.items().filter((c) => c.kind === kind);
-  const ownedGames = () => cardsOf('game').filter((c) => ED.owns(c.id));
-  // Buy button: the store link from the catalog, or "the store opens soon" until there is one.
+  const cardOf = (id) => ED.catalog.items().find((c) => c.id === id) || {};
+  // Owned games first, otherwise in the app's order.
+  const storyList = () => ED.ORDER.map((id) => ED.STORIES[id]).sort((x, y) => ED.owns(y.id) - ED.owns(x.id));
+  // Buy: the store page from the catalog (coming back from it offers 🔑 Activate), or "opens soon" until there is one.
   function buyBtn(c, label = 'Buy') {
-    const text = `${label}${c.price ? ' · ' + esc(c.price) : ''}`;
+    const price = cardOf(c.id).price || c.price;
+    const text = `${label}${price ? ' · ' + esc(price) : ''}`;
     const link = ED.catalog.buyLink(c.id);
-    return link ? `<a class="buy" href="${esc(link)}" target="_blank" rel="noopener">🛒 ${text}</a>` : `<button class="buy" data-buy-soon>🛒 ${text}</button>`;
+    return link ? `<a class="buy" href="${esc(link)}" target="_blank" rel="noopener" data-buy="${esc(c.id)}">🛒 ${text}</a>` : `<button class="buy" data-buy-soon>🛒 ${text}</button>`;
   }
-  // Under every Buy: where the key goes once bought (gone once it's owned).
-  const keyLink = (c) => `<button class="keyLink" data-key-dlg="${esc(c.title)}">🔑 Bought it? Enter your key</button>`;
-  // kind ('monster' / 'scene'): on the game's page a tap picks it and opens the game.
-  const chips = (ids, cls = '', kind = '') => `<div class="chips">${ids.map((id) => {
-    const c = ED.CONTENT[id] || { icon: '', name: id };
-    return `<span class="chip ${cls}" title="${esc(c.about || (kind ? 'Play with it' : ''))}"${kind ? ` data-lobby-pick="${kind}:${esc(id)}" role="button" tabindex="0"` : ''}>${c.icon} ${esc(c.name)}</span>`;
-  }).join('')}</div>`;
-  // Free rounds of a game or pack not bought yet: "3/5 free rounds today" or when the next one comes.
-  function roundsNote(counter, what = 'free rounds today') {
+  // Under Buy: where the key goes once bought (gone once it's owned).
+  const keyLink = (c) => `<button class="keyLink" data-key-dlg="${esc(c.title)}">🔑 Bought it? Activate it</button>`;
+  // Free rounds of a game not bought yet: "3 free rounds left" or when the next one comes.
+  function roundsNote(counter) {
     const left = counter.left();
-    return left > 0 ? `🎁 ${left}/${counter.max} ${what}` : counter.nextAt() ? `Free rounds used · next ${when(counter.nextAt())}` : "No free rounds right now";
+    return left > 0 ? `🎁 ${left} free round${left === 1 ? '' : 's'} left` : counter.nextAt() ? `Free rounds used · next ${when(counter.nextAt())}` : 'No free rounds right now';
   }
-  function gameCard(c, page) {
-    const known = ED.GAMES[c.id]; // a game this version of the app has (a newer one needs an update)
-    const owned = ED.owns(c.id);
-    const counter = c.id === ED.GAME ? ED.rounds : null;
-    const left = counter ? counter.left() : 0;
-    const acts = !known ? '<span class="note">Update the app to play it.</span>'
-      : owned ? '<button class="primary" data-lobby-play>▶ Play</button>'
-      : `<button class="primary" data-lobby-play ${left > 0 ? '' : 'disabled'}>▶ Try free</button>${buyBtn(c)}`;
-    const inside = known && page ? `<p class="what">Monsters · tap one to play with it</p>${chips(known.monsters, '', 'monster')}<p class="what">Scenes</p>${chips(known.scenes, '', 'scene')}` : '';
-    return `<div class="card game"${page ? '' : ` data-lobby-game="${esc(c.id)}"`}>
-      ${owned ? '<span class="badge ok">✓ Owned</span>' : '<span class="badge lock">Free to try</span>'}
-      <h2><span class="ic">${esc(c.icon || '🎮')}</span>${esc(c.title)}</h2><p>${esc(c.blurb || '')}</p>${inside}
-      ${!owned && counter ? `<span class="note">${roundsNote(counter)} · watermark on stream</span>` : ''}
-      <div class="acts">${acts}${page ? '' : '<button data-lobby-game-open>More ›</button>'}</div>${owned || !known ? '' : keyLink(c)}</div>`;
+  // Owned: Play. Not owned: a free trial (while it has rounds) and Buy.
+  function playActs(st) {
+    if (ED.owns(st.id)) return `<button class="primary" data-lobby-play="${st.id}">▶ Play</button>`;
+    const left = ED.roundsOf(st.id).left();
+    return `<button class="primary" data-lobby-play="${st.id}" ${left > 0 ? '' : 'disabled'}>▶ Free trial</button>${buyBtn(st)}`;
   }
+  // A cover picture: the catalog's own (set on the server) or the one that comes with the app.
+  const coverOf = (c) => { const own = cardOf(c.id).cover; return /^https:\/\//.test(own || '') ? own : c.cover || ED.COVERS[c.id] || ''; };
+  function storyTile(st) {
+    const owned = ED.owns(st.id), counter = ED.roundsOf(st.id), cover = coverOf(st);
+    const tag = owned ? '<span class="tag ok">✓ Owned</span>' : `<span class="tag">${roundsNote(counter)}</span>`;
+    return `<div class="tile game" data-lobby-game="${st.id}">
+      <div class="cover"${cover ? ` style="background-image:url('${esc(cover)}')"` : ''}>${cover ? '' : `<span class="big">${st.icon}</span>`}${tag}</div>
+      <div class="tb"><h3>${st.icon} ${esc(st.title)}</h3><p>${esc(st.blurb)}</p>
+      ${owned ? '' : '<span class="note">Free trial: watermark on stream</span>'}
+      <div class="acts">${playActs(st)}</div></div></div>`;
+  }
+  const soonTile = (c) => `<div class="tile soon"><div class="cover"><span class="big">${c.icon}</span><span class="tag">Coming soon</span></div>
+    <div class="tb"><h3>${c.icon} ${esc(c.title)}</h3><p>${esc(c.blurb)}</p></div></div>`;
   // Founder Pass as one slim strip on top (gone once owned).
   const founderBanner = () => cardsOf('bundle').filter((c) => c.id === 'founder' && !ED.owns('founder')).map((c) =>
     `<div class="strip"><span class="ic">${esc(c.icon || '👑')}</span><div><b>${esc(c.title)}</b><p>${esc(c.blurb || '')}</p></div>${buyBtn(c)}${keyLink(c)}</div>`).join('');
-  const grid = (html) => (html ? `<div class="cards">${html}</div>` : '');
   const tiles = (html) => (html ? `<div class="tiles">${html}</div>` : '');
-  // A cover picture: the catalog's own (set on the server) or the one that comes with the app.
-  const coverOf = (c) => (/^https:\/\//.test(c.cover || '') ? c.cover : ED.COVERS[c.id] || '');
-  // The store's compact tile: cover, title, two lines of text, Owned / price, what to do. A game's tile opens its
-  // page (its packs are only listed there, so the store stays short however many there are).
-  function tile(c) {
-    const soon = c.kind === 'soon', pack = c.kind === 'pack' ? ED.PACKS[c.id] : null;
-    if (c.kind === 'pack' && !pack) return ''; // a pack this version of the app doesn't have yet
-    const known = c.kind === 'game' ? ED.GAMES[c.id] : null;
-    const owned = !soon && ED.owns(pack ? pack.product : c.id);
-    const counter = pack ? pack.rounds : c.id === ED.GAME ? ED.rounds : null;
-    const packsN = c.kind === 'game' ? cardsOf('pack').filter((p) => ED.PACKS[p.id] && ED.PACKS[p.id].game === c.id).length : 0;
-    const cover = coverOf(c);
-    const tag = soon ? '<span class="tag">Coming soon</span>' : owned ? '<span class="tag ok">✓ Owned</span>'
-      : c.kind === 'game' ? '<span class="tag">Free to try</span>' : `<span class="tag price">${c.price ? esc(c.price) : c.kind === 'pack' ? 'Pack' : 'Bundle'}</span>`;
-    let acts = '';
-    if (c.kind === 'game') {
-      acts = !known ? '<span class="note">Update the app to play it.</span>' : owned ? '<button class="primary" data-lobby-play>▶ Play</button>'
-        : `<button class="primary" data-lobby-play ${counter && counter.left() > 0 ? '' : 'disabled'}>▶ Try free</button>${buyBtn(c)}`;
-    } else if (pack) {
-      acts = `<button ${owned ? 'class="primary" ' : ''}data-lobby-pack="${esc(pack.id)}" ${owned || pack.rounds.left() > 0 ? '' : 'disabled'}>▶ ${owned ? 'Play' : 'Try'}</button>${owned ? '' : buyBtn(c)}`;
-    } else if (!soon && !owned) acts = buyBtn(c);
-    return `<div class="tile ${c.kind}"${c.kind === 'game' ? ` data-lobby-game="${esc(c.id)}"` : ''}>
-      <div class="cover"${cover ? ` style="background-image:url('${esc(cover)}')"` : ''}>${cover ? '' : `<span class="big">${esc(c.icon || '🎮')}</span>`}${tag}${packsN ? `<span class="tag packs">+${packsN} pack${packsN > 1 ? 's' : ''}</span>` : ''}</div>
-      <div class="tb"><h3>${esc(c.icon || '')} ${esc(c.title)}</h3><p>${esc(c.blurb || '')}</p>
-      ${!owned && counter && !soon ? `<span class="note">${roundsNote(counter, pack ? 'free try today' : 'free rounds today')}</span>` : ''}
-      ${acts ? `<div class="acts">${acts}</div>` : ''}${!soon && !owned && (known || pack || c.kind === 'bundle') ? keyLink(c) : ''}</div></div>`;
-  }
+  // What the viewers' gifts do, as the streamer set them (a short list for a game's page).
+  const giftSummary = () => {
+    const by = new Map();
+    for (const g of S.gifts) {
+      const eff = (MC.settings.EFFECTS[g.curse] || g.curse).replace(/ \(helps\)$/, '');
+      const gi = MC.settings.giftInfo(g.gift);
+      if (!by.has(eff)) by.set(eff, []);
+      by.get(eff).push(`${gi.icon} ${g.every > 1 ? g.every + '× ' : ''}${esc(gi.label || g.gift)}`);
+    }
+    return [...by].map(([eff, gifts]) => `<li>${gifts.join(', ')} → ${esc(eff)}</li>`).join('');
+  };
 
   const LOBBY_VIEWS = {
-    mine() {
-      const games = ownedGames(), packs = cardsOf('pack').filter((c) => ED.PACKS[c.id] && ED.owns(ED.PACKS[c.id].product));
-      if (!games.length && !packs.length) {
-        return `<div class="empty"><b>No games yet</b>The games and packs you buy show up here.<br>
-          <button class="primary" data-lobby-tab="free">🆓 Try a game for free</button> <button data-key-dlg>🔑 I have a key</button></div>`;
-      }
-      return tiles(games.concat(packs).map(tile).join(''));
+    games() {
+      return founderBanner() + `<h3 class="sec">Games</h3>${tiles(storyList().map(storyTile).join(''))}` +
+        `<h3 class="sec">Coming soon</h3>${tiles(ED.SOON.map(soonTile).join(''))}` +
+        `<p class="hint">${roundsRule()[0].toUpperCase() + roundsRule().slice(1)}, for every game. Bought a game? <a href="#" data-key-dlg>🔑 Activate it</a>.</p>`;
     },
-    free() {
-      const games = cardsOf('game').filter((c) => !ED.owns(c.id));
-      if (!games.length) return '<div class="empty"><b>You own every game 🎉</b>Thank you! New ones show up here first.</div>';
-      return `<p class="lead">${roundsRule()[0].toUpperCase() + roundsRule().slice(1)}. The free version shows a watermark on stream.</p>` +
-        tiles(games.map(tile).join(''));
-    },
-    // The store: games (their packs are on their page), bundles, then what's coming.
-    all() {
-      const bundles = cardsOf('bundle').filter((c) => c.id !== 'founder');
-      return founderBanner() +
-        `<h3 class="sec">Games</h3>${tiles(cardsOf('game').map(tile).join(''))}` +
-        (bundles.length ? `<h3 class="sec">Bundles</h3>${tiles(bundles.map(tile).join(''))}` : '') +
-        (cardsOf('soon').length ? `<h3 class="sec">Coming soon</h3>${tiles(cardsOf('soon').map(tile).join(''))}` : '');
-    },
-    // Duel: host (get a code) or join (type the opponent's code). Same game on both sides; the free version too, while
-    // it has a free round left (the duel round uses it).
     duel() {
-      const game = cardsOf('game').find((c) => c.id === ED.GAME) || { title: 'Lights On', icon: '🔦' };
+      const game = ED.story;
       const opp = DU.opponent ? '@' + esc(DU.opponent) : '';
       const head = `<h2><span class="ic">⚔️</span>Duel · ${esc(game.icon || '')} ${esc(game.title)}</h2>`;
       if (DU.state === 'waiting') {
@@ -942,7 +893,7 @@
           <p>Give this code to your opponent: say it on your live or send it in a message. They type it in their Duel tab.</p>
           <div class="duelCode">${esc(MC.duel.code || '')}</div>
           <div class="acts"><button data-duel-copy>📋 Copy code</button><button data-duel-leave>Cancel</button></div>
-          <span class="note">⏳ Waiting for your opponent… You can go to the game meanwhile: pick your monster and scene.</span>
+          <span class="note">⏳ Waiting for your opponent… You can go to the game meanwhile and start the camera.</span>
           <div class="acts"><button class="primary" data-duel-go>▶ To the game</button></div></div></div>`;
       }
       if (DU.state !== 'off') {
@@ -951,7 +902,8 @@
       }
       const can = duelCanPlay();
       return `<div class="cards"><div class="card duel">${head}
-        <p>Challenge another streamer playing the same game. Your viewers' gifts send the monster to your opponent, theirs send it to you. Each of you picks your own monster and scene. Lose all your lives and you lose; at the end of the time, more lives wins.</p>
+        <p>Challenge another streamer playing the same game. Your viewers' gifts send the monster to your opponent, theirs send it to you. Lose all your lives and you lose; at the end of the time, more lives wins.</p>
+        <p class="what">Game for the duel</p><div class="chips">${ED.ORDER.map((id) => { const st = ED.STORIES[id]; return `<button class="chip${id === ED.GAME ? ' on' : ''}" data-duel-game="${id}" aria-pressed="${id === ED.GAME}">${st.icon} ${esc(st.title)}</button>`; }).join('')}</div>
         <span class="note">${can ? (ED.owns(ED.GAME) || ED.DEV ? '✓ Unlimited duels with the full version.' : `Free version too: a duel round uses one of your free rounds (${ED.rounds.left()} left today).`) : '❌ No free rounds left today. A duel round uses one.'}</span>
         <h3 class="sec">Start a duel</h3>
         <div class="acts"><button class="primary" data-duel-host ${can ? '' : 'disabled'}>⚔️ Host a duel</button><span class="note">You get a code to give your opponent.</span></div>
@@ -961,25 +913,26 @@
         <span class="note">Tip: connect your TikTok LIVE first, so your opponent sees your username.</span>
       </div></div>`;
     },
-    // A game's own page: what's in it, its packs, play / try / buy.
+    // A game's own page: what happens in it, what the gifts do, play / free trial / buy.
     game(id) {
-      const c = cardsOf('game').find((x) => x.id === id);
-      if (!c) return LOBBY_VIEWS.all();
-      const packs = cardsOf('pack').filter((p) => ED.PACKS[p.id] && ED.PACKS[p.id].game === id);
-      const cover = coverOf(c);
-      return `<button class="back" data-lobby-back>‹ Back</button>${cover ? `<div class="hero" style="background-image:url('${esc(cover)}')"></div>` : ''}${grid(gameCard(c, true))}` +
-        (packs.length ? `<h3 class="sec">Packs for ${esc(c.title)}</h3>${tiles(packs.map(tile).join(''))}` : '') +
+      const st = ED.STORIES[id];
+      if (!st) return LOBBY_VIEWS.games();
+      const owned = ED.owns(id), cover = coverOf(st);
+      return `<button class="back" data-lobby-back>‹ Back</button>${cover ? `<div class="hero" style="background-image:url('${esc(cover)}')"></div>` : ''}
+        <div class="cards"><div class="card game">
+        ${owned ? '<span class="badge ok">✓ Owned</span>' : `<span class="badge lock">${roundsNote(ED.roundsOf(id))}</span>`}
+        <h2><span class="ic">${st.icon}</span>${esc(st.title)}</h2><p>${esc(st.blurb)}</p>
+        <p class="what">What happens</p><ul class="about">${st.about.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        <p class="what">What your viewers' gifts do <small>· change it in ⚙️ Settings</small></p><ul class="about">${giftSummary()}</ul>
+        ${owned ? '' : '<span class="note">The free trial shows a watermark on stream. The full game: unlimited rounds, no watermark.</span>'}
+        <div class="acts">${playActs(st)}</div>${owned ? '' : keyLink(st)}</div></div>` +
         (founderBanner() ? `<h3 class="sec">Get everything</h3>${founderBanner()}` : '');
     },
   };
   function renderLobby() {
-    if (!lobbyView) lobbyView = { tab: ownedGames().length ? 'mine' : 'free' };
-    const counts = { mine: ownedGames().length, free: cardsOf('game').filter((c) => !ED.owns(c.id)).length };
     $('lnav').innerHTML = LOBBY_TABS.map(([id, ic, name]) => `<button data-lobby-tab="${id}" class="${lobbyView.tab === id ? 'on' : ''}"${lobbyView.tab === id ? ' aria-current="page"' : ''}>
-      <span>${ic} ${name}</span>${counts[id] ? `<span class="n">${counts[id]}</span>` : ''}</button>`).join('');
-    $('lmain').innerHTML = lobbyView.game ? LOBBY_VIEWS.game(lobbyView.game) : LOBBY_VIEWS[lobbyView.tab]();
-    const on = $('lnav').querySelector('.on'); // phone: the tab row scrolls to the open tab
-    if (on && $('lnav').scrollWidth > $('lnav').clientWidth) $('lnav').scrollLeft = on.offsetLeft - 40;
+      <span>${ic} ${name}</span></button>`).join('');
+    $('lmain').innerHTML = lobbyView.game ? LOBBY_VIEWS.game(lobbyView.game) : (LOBBY_VIEWS[lobbyView.tab] || LOBBY_VIEWS.games)();
   }
   function lobbyGo(view) {
     lobbyView = view;
@@ -1049,42 +1002,76 @@
     if (e.target.closest('[data-notice-close]')) { hideNotice(); return; }
     const kd = e.target.closest('[data-key-dlg]');
     if (kd) { e.preventDefault(); openKeyDlg('', '', kd.dataset.keyDlg || ''); return; }
-    if (e.target.closest('[data-buy-soon]')) { ask('The store opens soon<small>Until then, play the free rounds. Once you buy, paste your key with 🔑 Activate key.</small>', 'OK'); return; }
+    if (e.target.closest('[data-buy-soon]')) { ask('The store opens soon<small>Until then, play the free rounds. Once you buy, paste your key with 🔑 Activate game.</small>', 'OK'); return; }
+    // Off to the store: coming back to the game opens Activate for what was being bought.
+    const by = e.target.closest('[data-buy]');
+    if (by) { const c = ED.STORIES[by.dataset.buy] || cardOf(by.dataset.buy); buying = { title: c.title || '', at: Date.now() }; }
+    const dg = e.target.closest('[data-duel-game]');
+    if (dg) { ED.setGame(dg.dataset.duelGame); applyStory(); renderEdition(); renderLobby(); return; }
     const tab = e.target.closest('[data-lobby-tab]');
     if (tab) { lobbyGo({ tab: tab.dataset.lobbyTab }); return; }
     if (e.target.closest('[data-lobby-back]')) { lobbyGo({ tab: lobbyView.tab }); return; }
     const gc = e.target.closest('[data-lobby-game]');
     if (gc && (e.target.closest('[data-lobby-game-open]') || !e.target.closest('a, button'))) { lobbyGo({ tab: lobbyView.tab, game: gc.dataset.lobbyGame }); return; }
-    if (e.target.closest('[data-lobby-play]')) {
-      // The game itself: the streamer picks a monster and a scene next to Start round.
-      picked.monster = picked.scene = false; renderPicker();
-      closeLobby(); return;
-    }
-    // A monster or scene tapped on the game's page: picked, the other one still to choose.
-    const lp = e.target.closest('[data-lobby-pick]');
+    const lp = e.target.closest('[data-lobby-play]');
     if (lp) {
-      const [kind, id] = lp.dataset.lobbyPick.split(':');
-      picked.monster = picked.scene = false;
-      if (!pickItem(kind, id)) return;
+      // The game itself, with its own monster and room.
+      ED.setGame(lp.dataset.lobbyPlay); applyStory(); renderEdition();
+      log(`${ED.story.icon} ${esc(ED.story.title)}${ED.owns(ED.GAME) ? '' : ' · free trial'}. Start the camera, calibrate, then start a round.`);
       closeLobby(); return;
-    }
-    const p = e.target.closest('[data-lobby-pack]');
-    if (p) {
-      // Play the pack: its monster and its scene, both picked (changeable next to Start round).
-      const pack = ED.PACKS[p.dataset.lobbyPack];
-      S.monster = pack.monsters[0]; S.scene = pack.scenes[0]; save();
-      picked.monster = picked.scene = true;
-      renderEdition(); renderPicker();
-      log(`${esc(pack.name)}: ${esc(ED.CONTENT[S.monster].name)} in the ${esc(ED.CONTENT[S.scene].name)} scene. Change them next to Start round.`);
-      closeLobby();
     }
   });
-  addEventListener('keydown', (e) => {
+  // Back from the store (the tab or the app gets the focus again): Activate opens for what was being bought.
+  let buying = null;
+  function backFromStore() {
+    if (!buying || Date.now() - buying.at < 1500 || $('lobby').hidden && round.running) return;
+    const what = buying.title; buying = null;
+    if ($('lobby').hidden) openLobby();
+    openKeyDlg('', `Welcome back! Bought ${what}? Paste the key from your purchase (the store shows it right after you pay and emails it to you).`, what);
+  }
+  addEventListener('focus', backFromStore);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) backFromStore(); });
+
+  // ---------- Pause (⏸ or Esc, here or in the stream window; never in a duel) ----------
+  // The game's clock stops (lightson.js MC.clock): the monster, the round timer and the curses all wait. Gifts sent
+  // meanwhile wait too and work on Resume. The menu shows on the stage, so viewers on stream see "Paused" as well.
+  let pausedGifts = [];
+  const canPause = () => round.running && DU.state !== 'running' && !game.finale && !calibrating;
+  function pauseRound() {
+    if (!canPause() || MC.pause.on) return;
+    MC.pause.on = true; MC.pause.at = performance.now();
+    $('pauseBtn').textContent = '▶ Resume';
+    notice(`<big>⏸ Paused</big><small>The monster waits. Gifts sent now work when the round goes on.</small>
+      <div class="pauseActs"><button class="primary" id="pResume">▶ Resume</button><button id="pMotion">⚙️ Motion settings</button><button id="pSound">🔊 Sounds</button><button id="pLobby">🏠 Back to lobby</button></div>`);
+    // Direct handlers: in the stream window the stage is in another document.
+    $('pResume').onclick = resumeRound;
+    $('pMotion').onclick = () => { openMotion(true); window.focus(); $('motion').scrollIntoView({ block: 'center' }); };
+    $('pSound').onclick = (e) => { e.stopPropagation(); window.focus(); sndOpen(true); };
+    $('pLobby').onclick = () => { window.focus(); openLobby(); };
+    log('⏸ Round paused.');
+  }
+  function resumeRound() {
+    if (!MC.pause.on) return;
+    MC.pause.ms += performance.now() - MC.pause.at; MC.pause.on = false;
+    $('pauseBtn').textContent = '⏸ Pause';
+    hideNotice();
+    log('▶ Round goes on.');
+    const waiting = pausedGifts; pausedGifts = [];
+    waiting.forEach((g) => applyEffect(...g));
+  }
+  // A round that ends while paused (stopped, lobby) is no longer paused.
+  function clearPause() { if (MC.pause.on) { MC.pause.ms += performance.now() - MC.pause.at; MC.pause.on = false; } pausedGifts = []; $('pauseBtn').textContent = '⏸ Pause'; }
+  const togglePause = () => (MC.pause.on ? resumeRound() : pauseRound());
+  $('pauseBtn').onclick = togglePause;
+  function escKey(e) {
     if (e.key !== 'Escape') return;
     if (ask.end) ask.end(false);
     else if (!$('keyDlg').hidden) closeKeyDlg();
-    else if ($('sndPop').hidden && !$('lobby').hidden) closeLobby(); // an open Sounds panel closes first
-  });
+    else if (!$('sndPop').hidden) return; // the Sounds panel closes itself first
+    else if (!$('lobby').hidden) closeLobby();
+    else if (round.running) togglePause();
+  }
+  addEventListener('keydown', escKey);
   // #play (the Play tab on Settings & Test, "Play for real" after a test) goes straight to the game.
   if (!PREVIEW) {
     if (location.hash !== '#play') openLobby();
@@ -1126,9 +1113,9 @@
     // No calibrating mid-round: it would cover the game with its messages.
     calWasOn = !$('calBtn').disabled; $('calBtn').disabled = true;
     reviveUntil = 0;
-    round.ends = performance.now() + (PREVIEW ? PREVIEW_SECONDS : DU.state === 'running' ? DU.seconds : S.roundSeconds) * 1000;
+    round.ends = MC.clock() + (PREVIEW ? PREVIEW_SECONDS : DU.state === 'running' ? DU.seconds : S.roundSeconds) * 1000;
     if (DU.state === 'running') MC.duel.send('lives', { lives, max: S.lives });
-    game.start(performance.now());
+    game.start(MC.clock());
     $('timer').hidden = false;
     $('roundBtn').textContent = '■ Stop round';
     hideNotice();
@@ -1136,9 +1123,10 @@
   }
   // Round over (won, lost or stopped): clear everything that was active on screen.
   function clearRound() {
+    clearPause();
     round.running = false;
     if (calWasOn) { $('calBtn').disabled = false; calWasOn = false; }
-    game.stop(performance.now());
+    game.stop(MC.clock());
     game.shieldUntil = 0;
     curses.clear();
     $('curses').innerHTML = '';
@@ -1159,7 +1147,7 @@
     // The finale first (lights out, jump scare, then devoured or spared; lightson.js), then the result.
     // Eaten: the monster's head also takes the streamer's place.
     if (!won) game.finalHead = true;
-    game.startFinale(performance.now(), won);
+    game.startFinale(MC.clock(), won);
     // Lights out: the HUD on the stage goes dark too, so the jump scare comes out of real darkness.
     STAGE.classList.add('lightsOut');
     setTimeout(() => STAGE.classList.remove('lightsOut'), game.FINALE_BLACK);
@@ -1174,7 +1162,7 @@
     const eater = last && last.by ? `${esc(last.by)} fed ${streamerTag()} to the monster!` : `${esc(monsterName())} got ${streamerTag()}!`;
     // Group repeat catchers ("Ion ×2"); skip the line when one catcher did everything (already named above).
     const counts = {};
-    catches.forEach((c) => { const k = c.by || 'the hunter'; counts[k] = (counts[k] || 0) + 1; });
+    catches.forEach((c) => { const k = c.by || monsterName(); counts[k] = (counts[k] || 0) + 1; });
     const names = Object.keys(counts);
     const who = names.length > 1 ? names.map((k) => esc(k) + (counts[k] > 1 ? ` ×${counts[k]}` : '')).join(', ') : '';
     const saved = savers.length ? `<span class="catches">🛡️ Saved by: ${savers.map(esc).join(', ')}</span>` : '';
@@ -1209,8 +1197,8 @@
 
   // ---------- Frame loop ----------
   face.onFrame((st) => {
-    const now = performance.now();
-    if (round.running && !calibrating) {
+    const now = MC.clock();
+    if (round.running && !calibrating && !MC.pause.on) {
       // Tension: the last minute builds up (monster comes back sooner, heartbeat in the last half minute).
       game.intensity = Math.max(0, Math.min(1, 1 - (round.ends - now) / 60000));
       game.update(now, st);
@@ -1242,8 +1230,39 @@
     $('curses').innerHTML = curses.active.map((c) => {
       const cfg = S.curses[c.type], wait = now < c.starts;
       const left = Math.max(0, c.ends - Math.max(now, c.starts));
-      return `<div class="curse${wait ? ' wait' : ''}">${cfg.icon} ${cfg.label} ${wait ? '– get ready' : (left / 1000).toFixed(1) + ' s'}<small>${CURSE_RULE[c.type] || ''}</small><div class="bar"><i style="width:${wait ? 100 : Math.min(100, (left / (cfg.maxSeconds * 1000)) * 100)}%"></i></div></div>`;
+      return `<div class="curse${wait ? ' wait' : ''}">${cfg.icon} ${cfg.label} ${wait ? '– get ready' : (left / 1000).toFixed(1) + ' s'}<small>${CURSE_RULE[c.type] || ''}</small><div class="bar"><i style="width:${wait ? 100 : Math.min(100, (left / ((c.max || cfg.maxSeconds) * 1000)) * 100)}%"></i></div></div>`;
     }).join('');
+  });
+
+  // ---------- Motion settings (under Camera): how easily each signal gets the streamer caught ----------
+  // A live bar per signal with its threshold line; the slider under it moves the line (saved at once, also mid-round).
+  const MOTION = [
+    ['smile', 'smileThreshold', '😀 Smile', 0.1, 0.9, 0.05, 1],
+    ['blink', 'blinkThreshold', '👁️ Blink', 0.2, 0.9, 0.05, 1],
+    ['move', 'moveThreshold', '↔️ Movement', 0.3, 4, 0.1, 4],
+    ['sound', 'soundThreshold', '🎤 Sound', 0.05, 0.9, 0.05, 1],
+  ];
+  function renderMotion() {
+    $('motionRows').innerHTML = MOTION.map(([k, key, label, min, max, step]) => `<div class="mrow"><span>${label}</span>
+      <div class="track"><div class="fill" id="mf-${k}"></div><div class="mark" id="mm-${k}"></div></div><output id="mv-${k}">${S[key]}</output>
+      <span></span><input type="range" id="ms-${k}" min="${min}" max="${max}" step="${step}" value="${S[key]}" aria-label="${label} sensitivity"></div>`).join('');
+    MOTION.forEach(([k, key]) => { $('ms-' + k).oninput = (e) => { S[key] = +e.target.value; $('mv-' + k).textContent = e.target.value; save(); }; });
+  }
+  function openMotion(open) {
+    $('motion').hidden = !open; $('motionBtn').setAttribute('aria-expanded', String(open));
+    if (open) renderMotion();
+  }
+  $('motionBtn').onclick = () => openMotion($('motion').hidden);
+  $('motionReset').onclick = () => { const d = MC.settings.defaults(); MOTION.forEach(([, key]) => { S[key] = d[key]; }); save(); renderMotion(); };
+  face.onFrame((st) => {
+    if ($('motion').hidden) return;
+    for (const [k, key, , , , , full] of MOTION) {
+      const v = st[k] || 0, f = $('mf-' + k);
+      if (!f) return;
+      f.style.width = Math.min(100, (v / full) * 100) + '%';
+      f.classList.toggle('hot', v > S[key]);
+      $('mm-' + k).style.left = Math.min(100, (S[key] / full) * 100) + '%';
+    }
   });
 
   // ---------- Camera / calibration ----------
@@ -1251,7 +1270,7 @@
     $('calBtn').disabled = false;
     camReady = true; updateRoundBtn();
     $('startBtn').disabled = true;
-    notice('Calibrate with a relaxed face, pick a monster and a scene, then start a round.');
+    notice('Calibrate with a relaxed face, then start a round.');
   }
   $('startBtn').onclick = async () => {
     MC.sfx.unlock(); MC.sfx.setVolume(S.volume);
@@ -1341,13 +1360,15 @@
     MC.bus.emit({ type: 'gift', user: viewer(), gift: g.gift, count: 1, diamonds: g.coins });
   });
 
-  const EFFECT_TEXT = { sweep: 'sent the hunter', stare: 'made it look at you', all: 'cursed you with everything', rampage: 'broke the chains and sent the hunter', eat: 'fed you to the monster' };
+  const EFFECT_TEXT = { sweep: 'sent the monster after you', stare: 'made it look at you', all: 'cursed you with everything', rampage: 'broke the chains and sent the monster', eat: 'fed you to the monster' };
   const CURSE_TYPES = ['blink', 'smile', 'move', 'sound'];
   // What a gift (or a full taps bar) does. `users`: who sent it (the top tappers for taps).
   const TAPS = MC.settings.TAPS;
   const tapsRule = () => S.gifts.find((g) => g.gift === TAPS && g.every > 0) || null;
-  function applyEffect(effect, users, what, fromDuel = false) {
-    const now = performance.now();
+  function applyEffect(effect, users, what, fromDuel = false, seconds = 0) {
+    // Paused: the gift waits and works the moment the round goes on (nobody's gift is lost).
+    if (MC.pause.on && round.running) { pausedGifts.push([effect, users, what, fromDuel, seconds]); feed(`⏸ <b>${users.map(esc).join(', ')}</b>: ${esc(what)} waits for the pause to end`); return; }
+    const now = MC.clock();
     const names = users.map(esc);
     const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}` : names[0];
     // Duel: what would hurt the streamer goes to the opponent instead (chains and cleanses stay here).
@@ -1391,11 +1412,11 @@
     }
     else if (effect === 'sweep' || effect === 'stare') {
       game.gift(effect, now, by);
-      banner(effect === 'sweep' ? `🔦 ${who} sent the hunter after you!` : `👁️ ${who} made it look at you!`);
+      banner(effect === 'sweep' ? `🏃 ${who} sent the monster after you!` : `👁️ ${who} made it look at you!`);
     }
     else {
       picked = effect === 'curse' ? pick(CURSE_TYPES) : effect;
-      if (picked === 'all') CURSE_TYPES.forEach((t) => curses.add(t, by, now)); else curses.add(picked, by, now);
+      if (picked === 'all') CURSE_TYPES.forEach((t) => curses.add(t, by, now, seconds)); else curses.add(picked, by, now, seconds);
     }
     const text = EFFECT_TEXT[effect] || `cursed you: ${S.curses[picked].label}`;
     if (picked === 'sound' && !face.mic && !face.fake) log('🎤 Silence curse sent, but the microphone is off.');
@@ -1415,7 +1436,7 @@
         const top = Object.entries(likers).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([u]) => u);
         likes -= rule.every;
         likers = {};
-        applyEffect(rule.curse, top, `${rule.every} taps`);
+        applyEffect(rule.curse, top, `${rule.every} taps`, false, rule.seconds);
       }
       renderLikes();
       return;
@@ -1427,7 +1448,7 @@
     giftCount[e.gift] = (giftCount[e.gift] || 0) + (e.count || 1);
     if (!rule || giftCount[e.gift] % Math.max(1, rule.every)) { feed(`🎁 ${esc(e.user)}: ${esc(e.gift)}`); return; }
     if (!round.running) { feed(`🎁 ${esc(e.user)}: ${esc(e.gift)}`); log(`🎁 ${esc(e.gift)} from ${esc(e.user)}: no effect between rounds. Start a round to play.`); return; }
-    applyEffect(rule.curse, [e.user], e.gift);
+    applyEffect(rule.curse, [e.user], e.gift, false, rule.seconds);
   });
 
   function renderLikes() {
@@ -1513,6 +1534,7 @@
     $('stageCol').classList.add('streamed');
     $('streamBtn').textContent = '📺 Show stream window';
     w.addEventListener('pagehide', bringStageBack);
+    w.addEventListener('keydown', escKey); // Esc pauses from the stream window too
     log('📺 Stream window open: in TikTok LIVE Studio add a Window capture of "Monster Cam – Stream".');
   };
   window.addEventListener('beforeunload', () => { if (streamWin) streamWin.close(); });

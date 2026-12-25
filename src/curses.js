@@ -13,15 +13,17 @@
       this.immuneUntil = 0;
     }
 
-    add(type, by, now = performance.now()) {
-      if (type === 'all') { TYPES.forEach((t) => this.add(t, by, now)); return; }
+    // `seconds`: how long this gift's curse lasts (set on its row in Settings); the curse's own time otherwise.
+    add(type, by, now = performance.now(), seconds) {
+      if (type === 'all') { TYPES.forEach((t) => this.add(t, by, now, seconds)); return; }
       const cfg = this.s.curses[type];
       if (!cfg) return;
+      const secs = seconds > 0 ? seconds : cfg.seconds;
       const cur = this.active.find((c) => c.type === type);
       if (cur) {
         // Every gift adds time, but at most `maxSeconds` can be left on the clock at once.
-        const cap = Math.max(now, cur.starts) + cfg.maxSeconds * 1000;
-        cur.ends = Math.min(cur.ends + cfg.seconds * 1000, cap);
+        const cap = Math.max(now, cur.starts) + Math.max(cfg.maxSeconds, secs) * 1000;
+        cur.ends = Math.min(cur.ends + secs * 1000, cap);
         cur.capped = cur.ends >= cap;
         cur.bumped = now;
         // Everyone who fed this curse shares the credit if it catches the streamer.
@@ -29,9 +31,9 @@
         cur.by = cur.users.join(' + ');
       } else if (this.active.length < this.s.maxCurses) {
         const starts = now + this.s.graceMs;
-        this.active.push({ type, starts, ends: starts + cfg.seconds * 1000, by, users: [by] });
+        this.active.push({ type, starts, ends: starts + secs * 1000, by, users: [by], max: Math.max(cfg.maxSeconds, secs) });
       } else {
-        this.queue.push({ type, by });
+        this.queue.push({ type, by, seconds });
       }
       this.onChange();
     }
@@ -42,7 +44,7 @@
       this.active = this.active.filter((c) => c.ends > now);
       while (this.queue.length && this.active.length < this.s.maxCurses) {
         const next = this.queue.shift();
-        this.add(next.type, next.by, now);
+        this.add(next.type, next.by, now, next.seconds);
       }
       if (this.active.length !== before) this.onChange();
       if (now < this.immuneUntil) return;

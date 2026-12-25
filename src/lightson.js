@@ -6,6 +6,9 @@
 // A big gift makes the monster stare straight into the camera: the whole frame is lit.
 (function (MC) {
   const TAU = Math.PI * 2;
+  // The game's clock: real time minus the time spent paused, frozen while paused (the page pauses and resumes).
+  MC.pause = { on: false, at: 0, ms: 0 };
+  MC.clock = () => (MC.pause.on ? MC.pause.at : performance.now()) - MC.pause.ms;
   // End-of-round finale (ms): lights out, jump scare, then devoured (lost) or the monster pulls back (won).
   const PORTAL_IDLE = 0.45; // Void portal size (0..1) while open but nothing is coming out of it
   const FIN = { black: 2300, jump: 650, devour: 3500, retreat: 900 };
@@ -174,7 +177,7 @@
       const part = want && free(want) ? want : parts.filter(free)[Math.floor(Math.random() * parts.filter(free).length)] || 'shoulder';
       // Eyes, ears and shoulders come in pairs: take the side not bitten yet.
       const side = this.bites.some((b) => b.part === part && b.side === -1) ? 1 : -1;
-      this.bites.push({ part, side, seed: Math.random() * 10, t: performance.now() });
+      this.bites.push({ part, side, seed: Math.random() * 10, t: MC.clock() });
     }
     // Round over: the monster's light goes at once. What the round left on the streamer (bites, zombie green,
     // slime trail, the monster's head) stays through the finale, then goes too (clearTraces, from draw).
@@ -682,7 +685,7 @@
     // (top: below the HUD pills; scale: bigger text on a small stage, e.g. a phone). The box fits its content.
     setGuide(page, layout) {
       const key = page ? JSON.stringify(page) : '';
-      if (key !== this.guideKey) { this.guideKey = key; this.guideAt = performance.now(); } // fade in a new page
+      if (key !== this.guideKey) { this.guideKey = key; this.guideAt = MC.clock(); } // fade in a new page
       this.guide = page; this.guideLayout = layout || {};
     }
 

@@ -5,7 +5,8 @@
 // count in this browser as the fallback when offline or not connected to TikTok. Offline never blocks the game.
 (function (MC) {
   const VERSION = '0.3.2';
-  const GAME = 'lightson'; // id of this game on the server (a bundle key unlocks every game)
+  const GAME = 'lightson'; // the first game's id on the server (its packs and old saves use it)
+  const CURRENT = 'monstercam-game'; // the game picked in the lobby
   // Old-style full build (prepare.js with EDITION=paid). The normal build is free until a key is entered.
   const PAID = false;
   // Developer copy (game served by `npm start` / start-bridge.bat from the source folder): unlimited rounds.
@@ -68,14 +69,14 @@
   const license = {
     keys,
     // The first saved key (the game's own when there is one).
-    get() { const l = keys(); return (l.find((k) => k.product === GAME) || l[0] || {}).key || null; },
+    get() { const l = keys(); return (l.find((k) => k.product === current()) || l[0] || {}).key || null; },
     // Check a typed key (any product) and save it when valid. Resolves to { valid, product?, blocked?, offline? }.
     async activate(key, username) {
       const r = await call('/v1/key/check', { game: 'any', key, username: cleanUser(username) });
       if (!r) return { valid: false, offline: true };
       if (r.valid) {
         const k = String(key).trim().toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^MC(\w{4})(\w{4})(\w{4})$/, 'MC-$1-$2-$3');
-        store.set(LICENSES, keys().filter((x) => x.key !== k).concat({ key: k, product: r.product || GAME, at: Date.now() }));
+        store.set(LICENSES, keys().filter((x) => x.key !== k).concat({ key: k, product: r.product || current(), at: Date.now() }));
       }
       return r;
     },
@@ -90,8 +91,8 @@
   };
   // Owns a game, pack or bundle (a bundle key counts for what it unlocks).
   const owns = (id) => PAID || DEV || keys().some((k) => unlocks(k.product, id));
-  // The full version of this game: no round limit, no watermark.
-  const isPaid = () => PAID || keys().some((k) => unlocks(k.product, GAME));
+  // The full version of the game being played: no round limit, no watermark.
+  const isPaid = () => PAID || keys().some((k) => unlocks(k.product, current()));
 
   // ---------- Free rounds ----------
   // A counter of free rounds for a game or pack (`id`, the server's name for it too): `max` per COOLDOWN_HOURS
@@ -152,7 +153,46 @@
       },
     };
   }
-  const rounds = counter(GAME, FREE_ROUNDS, KEY, FIRST_DAY_ROUNDS);
+  // ---------- The games ----------
+  // One game = one story: its own monster, its own painted room, its own sounds. Each is bought on its own (or with a
+  // bundle) and has its own free rounds. `monster` / `scene`: what the game runs (lightson.js).
+  const STORIES = {
+    ward13: {
+      id: 'ward13', title: 'Ward 13', icon: '🏥', monster: 'patient', scene: 'ward13', cover: 'src/scenes/ward13/bg.jpg',
+      blurb: 'A night shift in a ward nobody leaves. The patients sit up when you stop looking, orderlies wheel in new ones, rats come for the rest.',
+      about: [
+        'The patients sit up in their beds and stare. Hold still while they watch you.',
+        'Orderlies wheel new patients in on a stretcher, and the one on it can grab you on the way past.',
+        'Rats run behind you before something comes. When both beds are full they eat a patient.',
+        "Viewers' gifts curse you, send a patient after you with their name on it, or lock the ward to save you.",
+      ],
+    },
+    lightson: {
+      id: 'lightson', title: 'Lights On', icon: '🔦', monster: 'hunter', scene: 'none', cover: 'src/covers/lightson.jpg',
+      blurb: 'A hunter walks through your own room with a lantern. Freeze when the light finds you.',
+      about: [
+        'The hunter crosses your room with a lantern. While its light is on you, hold still.',
+        'It turns round, peeks in from the edge, sometimes stops and stares straight at you.',
+        "Viewers' gifts curse you, send the hunter after you or chain it up to save you.",
+      ],
+    },
+  };
+  // Games on the way: shown in the lobby, not playable yet.
+  const SOON = [
+    { id: 'basement', title: 'The Basement', icon: '🕳️', blurb: 'Something thin comes down the stairs. Spiders first.' },
+    { id: 'fullmoon', title: 'Full Moon', icon: '🌕', blurb: 'Bats, then eyes lighting up in the fog. Then the werewolf.' },
+    { id: 'silentnight', title: 'Silent Night', icon: '🎄', blurb: 'Crows on the roof and a very fat Santa who is not jolly.' },
+  ];
+  const ORDER = ['ward13', 'lightson'];
+  // Free rounds per game (Lights On keeps its old local count).
+  const counters = {
+    lightson: counter(GAME, FREE_ROUNDS, KEY, FIRST_DAY_ROUNDS),
+    ward13: counter('ward13', FREE_ROUNDS, KEY + '-ward13', FIRST_DAY_ROUNDS),
+  };
+  const roundsOf = (id) => counters[id] || counters[GAME];
+  function current() { const id = store.get(CURRENT); return STORIES[id] ? id : ORDER[0]; }
+  // Pick the game to play (the lobby). Returns its story.
+  function setGame(id) { if (STORIES[id]) store.set(CURRENT, id); return STORIES[current()]; }
 
   // ---------- What's in the game ----------
   // Each game has its own monsters and scenes (they don't carry over to other games). Packs add more, sold apart.
@@ -230,7 +270,7 @@
       } catch (e) { return false; }
     },
     // Where to buy the full version ('' until the store page exists). Only https links are used.
-    buyLink(id = GAME) { const c = this.items().find((i) => i.id === id); return c && /^https:\/\//.test(c.buy || '') ? c.buy : ''; },
+    buyLink(id = current()) { const c = this.items().find((i) => i.id === id); return c && /^https:\/\//.test(c.buy || '') ? c.buy : ''; },
   };
 
   // Resolves to { required, available, download } or null when offline (offline never blocks the game).
@@ -261,7 +301,10 @@
   }
 
   MC.edition = {
-    VERSION, GAME, DEV, FREE_ROUNDS, FIRST_DAY_ROUNDS, COOLDOWN_HOURS, get PAID() { return isPaid(); }, isPaid, owns, license, rounds, server,
+    VERSION, DEV, FREE_ROUNDS, FIRST_DAY_ROUNDS, COOLDOWN_HOURS, get PAID() { return isPaid(); }, isPaid, owns, license, server,
+    // The game being played and its free rounds.
+    get GAME() { return current(); }, get rounds() { return roundsOf(current()); }, get story() { return STORIES[current()]; },
+    STORIES, SOON, ORDER, roundsOf, setGame,
     CONTENT, GAMES, PACKS, COVERS, packFor, productOf, productName, catalog, checkVersion, watermark,
   };
 })(window.MC = window.MC || {});
