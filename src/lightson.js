@@ -34,7 +34,7 @@
   const WARD = {
     bedLying: { box: [0.0442, 0.0902, 0.9599, 0.9632], ar: 543 / 724, eye: [0.172, 0.177] },
     bedSitting: { box: [0.0746, 0.0203, 0.9282, 0.9926], ar: 543 / 724, eye: [0.4742, 0.1056] },
-    stretcher: { box: [0.1602, 0.2781, 0.8287, 0.7587], ar: 543 / 724, eye: [0.345, 0.385] },
+    stretcher: { box: [0.1602, 0.2781, 0.8287, 0.7587], ar: 543 / 724, eye: [0.373, 0.371] },
     grabFace: { box: [0.2106, 0.0353, 0.7641, 0.9663], ar: 652 / 869, eye: [0.336, 0.318] },
     grabHand: { box: [0.2428, 0, 0.7296, 0.9831], ar: 652 / 869 },
     rat: { box: [0.0115, 0.2791, 0.98, 0.7025], ar: 326 / 434 },
@@ -692,12 +692,12 @@
     drawGuide(now, W, H) {
       const g = this.guide;
       if (!g || !g.lines.length) return;
-      const ctx = this.ctx, k = (this.guideLayout.scale || 1) * 0.8; // a bit smaller, it covered too much of the room
+      const ctx = this.ctx, k = (this.guideLayout.scale || 1) * 0.64; // small and see-through: it must not hide the room (or the monster in the bed on the right)
       const pad = 12 * k, fs = 21 * k, fsSmall = 17 * k, gap = 8 * k;
       const fontTitle = `700 ${fs}px Rubik, system-ui, sans-serif`;
       const fontGift = `500 ${fs}px Rubik, system-ui, sans-serif`;
       const fontEffect = `400 ${fsSmall}px Rubik, system-ui, sans-serif`;
-      const boxMax = W * 0.34, inner = boxMax - pad * 2;
+      const boxMax = W * 0.27, inner = boxMax - pad * 2;
       // Wrap a line into rows that fit `w` (gift lists break after a comma when they can).
       const wrap = (text, font, w) => {
         ctx.font = font;
@@ -742,9 +742,9 @@
       const x = W - bw - 12 * k, y = this.guideLayout.top || 64, maxH = H - y - 12 * k;
 
       ctx.save();
-      ctx.globalAlpha = Math.min(1, (now - (this.guideAt || 0)) / 400);
+      ctx.globalAlpha = 0.82 * Math.min(1, (now - (this.guideAt || 0)) / 400);
       ctx.beginPath(); ctx.roundRect(x, y, bw, Math.min(bh, maxH), 10 * k);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.32)'; ctx.fill();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.18)'; ctx.fill();
       ctx.clip(); // a very long page is cut at the bottom of the stage
       ctx.textBaseline = 'top';
       ctx.shadowColor = 'rgba(0, 0, 0, 0.95)'; ctx.shadowBlur = 4 * k; ctx.shadowOffsetY = k;
@@ -757,7 +757,7 @@
           const ih = it.gifts.length * lhG + it.effect.length * lhE;
           ctx.save(); ctx.shadowColor = 'transparent';
           ctx.beginPath(); ctx.roundRect(x + pad * 0.45, ty - 3 * k, bw - pad * 0.9, ih + 6 * k, 7 * k);
-          ctx.fillStyle = it.kind === 'good' ? 'rgba(40, 170, 80, 0.16)' : 'rgba(200, 30, 30, 0.14)'; ctx.fill();
+          ctx.fillStyle = it.kind === 'good' ? 'rgba(40, 170, 80, 0.1)' : 'rgba(200, 30, 30, 0.08)'; ctx.fill();
           ctx.lineWidth = 1.2 * k; ctx.strokeStyle = it.kind === 'good' ? 'rgba(90, 220, 130, 0.55)' : 'rgba(255, 85, 75, 0.45)'; ctx.stroke();
           ctx.restore();
         }
