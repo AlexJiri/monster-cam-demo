@@ -5,7 +5,7 @@
 // count in this browser as the fallback when offline or not connected to TikTok. Offline never blocks the game.
 (function (MC) {
   const VERSION = '0.3.2';
-  const GAME = 'lightson'; // the first game's id on the server (its packs and old saves use it)
+  const GAME = 'lightson'; // old saves (one key, before the lobby) were for this id; the server's default game
   const CURRENT = 'monstercam-game'; // the game picked in the lobby
   // Old-style full build (prepare.js with EDITION=paid). The normal build is free until a key is entered.
   const PAID = false;
@@ -173,29 +173,18 @@
         "Viewers' gifts curse you, send a patient after you with their name on it, or lock the ward to save you.",
       ],
     },
-    lightson: {
-      id: 'lightson', title: 'Lights On', icon: '🔦', monster: 'hunter', scene: 'none', cover: 'src/covers/lightson.jpg',
-      blurb: 'A hunter walks through your own room with a lantern. Freeze when the light finds you.',
-      about: [
-        'The hunter crosses your room with a lantern. While its light is on you, hold still.',
-        'It turns round, peeks in from the edge, sometimes stops and stares straight at you.',
-        "Viewers' gifts curse you, send the hunter after you or chain it up to save you.",
-      ],
-    },
   };
   // Games on the way: shown in the lobby, not playable yet.
   const SOON = [
     { id: 'basement', title: 'The Basement', icon: '🕳️', blurb: 'Something thin comes down the stairs. Spiders first.' },
     { id: 'fullmoon', title: 'Full Moon', icon: '🌕', blurb: 'Bats, then eyes lighting up in the fog. Then the werewolf.' },
-    { id: 'silentnight', title: 'Silent Night', icon: '🎄', blurb: 'Crows on the roof and a very fat Santa who is not jolly.' },
   ];
-  const ORDER = ['ward13', 'lightson'];
-  // Free rounds per game (Lights On keeps its old local count).
+  const ORDER = ['ward13'];
+  // Free rounds per game.
   const counters = {
-    lightson: counter(GAME, FREE_ROUNDS, KEY, FIRST_DAY_ROUNDS),
     ward13: counter('ward13', FREE_ROUNDS, KEY + '-ward13', FIRST_DAY_ROUNDS),
   };
-  const roundsOf = (id) => counters[id] || counters[GAME];
+  const roundsOf = (id) => counters[id] || counters[ORDER[0]];
   function current() { const id = store.get(CURRENT); return STORIES[id] ? id : ORDER[0]; }
   // Pick the game to play (the lobby). Returns its story.
   function setGame(id) { if (STORIES[id]) store.set(CURRENT, id); return STORIES[current()]; }
@@ -218,26 +207,14 @@
     winter: { icon: '❄️', name: 'Winter night' },
     ward13: { icon: '🩸', name: 'Ward 13', monster: 'patient' },
   };
-  const GAMES = {
-    lightson: { monsters: ['hunter', 'void', 'zombie', 'patient'], scenes: ['none', 'basement', 'forest', 'hospital', 'ward13'], packs: ['xmas'], duel: true },
-  };
 
   // Cover pictures for the store (a catalog card's own `cover` link, set on the server, comes first).
-  const COVERS = { lightson: 'src/covers/lightson.jpg', xmas: 'src/covers/xmas.jpg' };
+  const COVERS = {};
 
   // ---------- Packs ----------
   // Extra monsters and scenes for one game, sold apart (`product`: what their keys unlock). Until bought, a pack
   // can be tried for a round a day (counted apart from the game's free rounds, and on top of them).
-  const PACKS = {
-    xmas: {
-      id: 'xmas', // its card in the lobby catalog
-      product: `${GAME}-xmas`,
-      game: GAME,
-      name: 'Christmas Pack',
-      monsters: ['krampus', 'santa', 'rudolf'], scenes: ['winter'],
-      rounds: counter(`${GAME}-xmas`, 1, 'monstercam-xmas-rounds'), // 1 free round a day
-    },
-  };
+  const PACKS = {}; // none for now (the Christmas Pack went with Lights On)
   // A catalog card's product id (what a key for it is saved as).
   const productOf = (cardId) => (PACKS[cardId] ? PACKS[cardId].product : cardId);
   // A product's name for messages ("✅ Unlocked: Christmas Pack").
@@ -255,12 +232,8 @@
   const CATALOG_KEY = 'monstercam-catalog';
   const DEFAULT_CATALOG = [
     { id: 'founder', kind: 'bundle', title: 'Founder Pass', icon: '👑', blurb: 'Every game and every pack, today and every one that comes out later. Only for a limited time.' },
-    { id: 'lightson', kind: 'game', title: 'Lights On', icon: '🔦', blurb: 'A monster hunts the room with a lantern. Viewers send gifts to curse you, send it after you or chain it up. Freeze when the light finds you.' },
-    { id: 'xmas', kind: 'pack', product: 'lightson-xmas', title: 'Christmas Pack', icon: '🎄', blurb: 'Krampus, an evil Santa who hits you with his gift sack and Rudolf with a glowing red nose. Winter night with snow, string lights and monster reindeer by a rusty sleigh.' },
+    { id: 'ward13', kind: 'game', title: 'Ward 13', icon: '🏥' },
     { id: 'all', kind: 'bundle', title: 'All Games Bundle', icon: '🎮', blurb: 'Every Monster Cam game out today, for less than buying them one by one.' },
-    { id: 'freeze', kind: 'soon', title: 'Freeze', icon: '🧊', blurb: 'Reach the finish without moving while the monster watches.' },
-    { id: 'swarm', kind: 'soon', title: 'Swarm', icon: '🦇', blurb: 'Every viewer becomes a little monster.' },
-    { id: 'duel', kind: 'soon', title: 'Monster Duel', icon: '⚔️', blurb: 'TikTok LIVE battles: gifts send the monster to your opponent.' },
   ];
   const catalog = {
     items() { const c = store.get(CATALOG_KEY); return Array.isArray(c) && c.length ? c : DEFAULT_CATALOG; },
@@ -311,6 +284,6 @@
     // The game being played and its free rounds.
     get GAME() { return current(); }, get rounds() { return roundsOf(current()); }, get story() { return STORIES[current()]; },
     STORIES, SOON, ORDER, roundsOf, setGame,
-    CONTENT, GAMES, PACKS, COVERS, packFor, productOf, productName, catalog, checkVersion, watermark,
+    CONTENT, PACKS, COVERS, packFor, productOf, productName, catalog, checkVersion, watermark,
   };
 })(window.MC = window.MC || {});
