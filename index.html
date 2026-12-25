@@ -410,17 +410,17 @@
   </div>
 </div>
 
-<script src="src/edition.js?v=0.4.16-w13h"></script>
-<script src="src/duel.js?v=0.4.16-w13h"></script>
-<script src="src/settings.js?v=0.4.16-w13h"></script>
-<script src="src/events.js?v=0.4.16-w13h"></script>
-<script src="src/face.js?v=0.4.16-w13h"></script>
-<script src="src/segment.js?v=0.4.16-w13h"></script>
-<script src="src/curses.js?v=0.4.16-w13h"></script>
-<script src="src/sfx.js?v=0.4.16-w13h"></script>
-<script src="src/mic.js?v=0.4.16-w13h"></script>
-<script src="src/lightson.js?v=0.4.16-w13h"></script>
-<script src="src/live.js?v=0.4.16-w13h"></script>
+<script src="src/edition.js?v=0.4.16-w13i"></script>
+<script src="src/duel.js?v=0.4.16-w13i"></script>
+<script src="src/settings.js?v=0.4.16-w13i"></script>
+<script src="src/events.js?v=0.4.16-w13i"></script>
+<script src="src/face.js?v=0.4.16-w13i"></script>
+<script src="src/segment.js?v=0.4.16-w13i"></script>
+<script src="src/curses.js?v=0.4.16-w13i"></script>
+<script src="src/sfx.js?v=0.4.16-w13i"></script>
+<script src="src/mic.js?v=0.4.16-w13i"></script>
+<script src="src/lightson.js?v=0.4.16-w13i"></script>
+<script src="src/live.js?v=0.4.16-w13i"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1229,6 +1229,9 @@
     game.draw(now, video, st);
     ED.watermark(ctx2d);
     $('lit').classList.toggle('on', round.running && game.lit && game.phase !== 'eaten');
+    // Only the hunter carries a torch; the others just see you.
+    const litText = S.monster === 'hunter' ? '🔦 The light is on you. Freeze!' : "👁️ You're being watched. Careful!";
+    if ($('lit').textContent !== litText) $('lit').textContent = litText;
     if (!calibrating) $('status').textContent = ({ loading: 'Loading face model…', ready: st.face ? 'Face found' : 'No face in view', fake: 'Manual sliders' }[st.status] || 'Camera off') + (face.mic || face.fake ? (st.sound > S.soundThreshold ? ' · 🔊' : ' · 🎤') : '');
     $('curses').innerHTML = curses.active.map((c) => {
       const cfg = S.curses[c.type], wait = now < c.starts;

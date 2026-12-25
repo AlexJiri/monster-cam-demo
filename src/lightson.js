@@ -796,7 +796,7 @@
         const e = (T - FIN.black * 0.45) / 500;
         if (e > 0 && e < 1) {
           const open = Math.sin(e * Math.PI), ex = W * (fx < W / 2 ? 0.72 : 0.28), ey = H * 0.3;
-          ctx.save(); ctx.fillStyle = '#ffe36b'; ctx.shadowColor = '#ff4a2a'; ctx.shadowBlur = 20;
+          ctx.save(); ctx.fillStyle = this.s.monster === 'patient' ? '#ff3a2a' : '#ffe36b'; ctx.shadowColor = '#ff4a2a'; ctx.shadowBlur = 20;
           for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(ex + side * W * 0.03, ey, W * 0.016, W * 0.01 * open + 0.5, side * 0.2, 0, TAU); ctx.fill(); }
           ctx.restore();
         }
@@ -806,6 +806,8 @@
       // 2. Jump scare: the light comes back with the monster right in the camera.
       const J = T - FIN.black;
       if (!this.finaleJumped) { this.finaleJumped = true; MC.sfx.caught(); MC.sfx.growl(1.2, 1); }
+      const lunge = this.s.monster === 'patient' && this.photos('ward13')['walker-3'];
+      if (lunge && lunge.complete && lunge.naturalWidth) return this.drawWardFinale(J, lunge, fx, fy, fw, W, H, ease);
       if (J < FIN.jump) {
         const k = ease(J / FIN.jump);
         ctx.save();
@@ -863,6 +865,60 @@
       }
     }
 
+    // Ward 13's ending, from the photos: the patient lunges at the camera, claws out, over the streamer's face.
+    // Won: it backs off into the dark. Lost: it falls on them, a bite at a time, then DEVOURED.
+    drawWardFinale(J, im, fx, fy, fw, W, H, ease) {
+      const ctx = this.ctx, A = WARD.walker, HEADW = 0.096; // its head is this wide in its picture
+      const draw = (scale, dx, dy, alpha) => {
+        const iw = (fw * 1.15 * scale) / HEADW, ih = iw * A.ar;
+        ctx.save(); ctx.globalAlpha = alpha;
+        ctx.drawImage(im, fx + dx - 0.48 * iw, fy + dy - 0.12 * ih, iw, ih);
+        ctx.restore();
+      };
+      if (J < FIN.jump) {
+        const k = ease(J / FIN.jump), sh = (1 - k * 0.5) * 22;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.6)'; ctx.fillRect(0, 0, W, H);
+        draw(1.5 - 0.35 * k, rand(-sh, sh), rand(-sh, sh), 1);
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * (1 - J / FIN.jump) ** 2})`; ctx.fillRect(0, 0, W, H);
+        return;
+      }
+      if (this.finaleWon) {
+        const k = ease((J - FIN.jump) / FIN.retreat);
+        ctx.fillStyle = `rgba(0, 0, 0, ${0.6 * (1 - k)})`; ctx.fillRect(0, 0, W, H);
+        draw(1.15 * (1 - 0.8 * k), 0, -k * H * 0.15, 1 - k);
+        return;
+      }
+      const t = J - FIN.jump, CH = 420, N = 5, chewStart = CH * N, end = FIN.devour;
+      const shut = t < chewStart ? 1 - Math.abs(Math.cos(((t % CH) / CH) * Math.PI)) : 0;
+      const i = Math.floor(t / CH);
+      if (t < chewStart && shut > 0.9 && i > this.finaleChomp) { this.finaleChomp = i; MC.sfx.thud(0.6); MC.sfx.growl(0.3, 0.8); }
+      const fade = t > end - 450 ? (end - t) / 450 : 1, sh = shut > 0.85 ? 14 : 0;
+      ctx.fillStyle = `rgba(0, 0, 0, ${0.7 * fade})`; ctx.fillRect(0, 0, W, H);
+      draw(1.15 + 0.12 * shut + (t > chewStart ? 0.1 : 0), rand(-sh, sh), rand(-sh, sh) + shut * fw * 0.15, fade);
+      if (shut > 0.6) { ctx.fillStyle = `rgba(200, 15, 25, ${0.45 * (shut - 0.6) / 0.4 * fade})`; ctx.fillRect(0, 0, W, H); }
+      if (t > chewStart) {
+        const k = ease((t - chewStart) / 350);
+        ctx.save(); ctx.globalAlpha = k * fade; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `${Math.round(H * 0.14 * (1.4 - 0.4 * k))}px Creepster, cursive`;
+        ctx.lineWidth = H * 0.012; ctx.strokeStyle = '#000'; ctx.fillStyle = '#e0393e';
+        ctx.strokeText('DEVOURED', W / 2, H * 0.2); ctx.fillText('DEVOURED', W / 2, H * 0.2);
+        ctx.restore();
+      }
+    }
+    // Lost in Ward 13: the streamer's face is now the patient's, stitched skull and red eyes, chewing a little.
+    drawWardHead(now, p, W, H) {
+      const im = this.photos('ward13')['walker-3'];
+      if (!im || !im.complete || !im.naturalWidth) return false;
+      const cx = p ? p.cx : W / 2, cy = p ? (p.eyesY + p.mouthY) / 2 : H * 0.45, fw = p ? Math.max(p.w, p.h * 0.75) : H * 0.3;
+      const [sx0, sy0, sx1, sy1] = [0.428, 0.012, 0.532, 0.25]; // its head in the picture
+      const sw = (sx1 - sx0) * im.naturalWidth, shh = (sy1 - sy0) * im.naturalHeight, dw = fw * 1.25, dh = dw * shh / sw;
+      const ctx = this.ctx, chew = Math.abs(Math.sin(now / 160)) * dh * 0.015;
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(cx, cy - dh * 0.08, dw * 0.5, dh * 0.56, 0, 0, TAU); ctx.clip();
+      ctx.drawImage(im, sx0 * im.naturalWidth, sy0 * im.naturalHeight, sw, shh, cx - dw / 2, cy - dh * 0.58 + chew, dw, dh);
+      ctx.restore();
+      return true;
+    }
     // The monster's head filling the screen: mouth centre (mx, my) with radii mrx/mry cut out (the streamer's face
     // shows through it), head radius s, eyes glowing brighter with `shut` (0..1, the moment of a bite).
     drawBigHead(mx, my, mrx, mry, s, shut) {
@@ -926,6 +982,7 @@
     // End of a lost round: the monster's head where the streamer's head was.
     drawMonsterHead(now, face, W, H) {
       const p = this.facePoints(face, W, H);
+      if (this.s.monster === 'patient' && this.drawWardHead(now, p, W, H)) return;
       const cx = p ? p.cx : W / 2, cy = p ? (p.eyesY + p.mouthY) / 2 : H * 0.45;
       const s = p ? Math.max(p.w, p.h * 0.8) * 0.75 : H * 0.25; // head radius
       const ctx = this.ctx, chew = Math.abs(Math.sin(now / 160)) * s * 0.06, mon = this.s.monster, K = mon === 'krampus';
@@ -999,20 +1056,23 @@
       for (const [type, y, rx, ry] of p ? [['blink', p.eyesY, p.w * 0.42, p.h * 0.12], ['smile', p.mouthY, p.w * 0.28, p.h * 0.1]] : []) {
         const c = has(type);
         if (!c) continue;
-        // Warning period: dashed and faint; active: solid and pulsing.
-        ctx.strokeStyle = `rgba(255, 60, 60, ${c.on ? 0.55 + 0.4 * pulse : 0.45})`;
-        ctx.lineWidth = c.on ? 4 : 2;
-        ctx.setLineDash(c.on ? [] : [8, 8]);
-        ctx.shadowColor = '#ff3030'; ctx.shadowBlur = c.on ? 24 * pulse : 6;
+        // Warning period: dashed and faint; active: solid, pulsing softly (a hint, not a frame round the face).
+        ctx.strokeStyle = `rgba(255, 60, 60, ${c.on ? 0.3 + 0.25 * pulse : 0.25})`;
+        ctx.lineWidth = c.on ? 2 : 1.5;
+        ctx.setLineDash(c.on ? [] : [6, 8]);
+        ctx.shadowColor = '#ff3030'; ctx.shadowBlur = c.on ? 10 * pulse : 3;
         ctx.beginPath(); ctx.ellipse(p.cx, y, rx, ry, 0, 0, TAU); ctx.stroke();
       }
       ctx.setLineDash([]);
       const quiet = has('sound') || has('move');
       if (quiet) {
-        // Big monster ears at both edges, cupped towards the streamer: it's listening. Louder = bigger.
+        // Monster ears peeking in at both edges, cupped towards the streamer: it's listening. Louder = bigger.
+        // Small and see-through, so they don't hide the room.
         const loud = Math.min(1, (this.lastSound || 0) / Math.max(0.05, this.s.soundThreshold));
         const k = (quiet.on ? 1 : 0.7) * (1 + 0.35 * loud + 0.04 * Math.sin(now / 300));
-        for (const side of [-1, 1]) this.drawEar(side < 0 ? 0 : W, H * 0.5, H * 0.22 * k, side, loud);
+        ctx.globalAlpha = 0.55 + 0.35 * loud;
+        for (const side of [-1, 1]) this.drawEar(side < 0 ? -H * 0.03 : W + H * 0.03, H * 0.5, H * 0.12 * k, side, loud);
+        ctx.globalAlpha = 1;
       }
       const frost = has('move');
       if (frost) {
@@ -1665,7 +1725,7 @@
       if (st) {
         const frame = st.moving && Math.floor(now / 300) % 2 ? 2 : 1;
         const pick = (base) => (frame === 2 && ok(img[base + '-2']) ? img[base + '-2'] : img[base]);
-        let im = st.empty && ok(img['stretcher-empty']) ? pick('stretcher-empty') : pick('stretcher');
+        let im = st.empty && !st.leg.drop && ok(img['stretcher-empty']) ? pick('stretcher-empty') : pick('stretcher');
         // Without a picture of the empty stretcher the orderlies just fade away once they've put the patient in.
         const alpha = st.alpha * (st.empty && !ok(img['stretcher-empty']) ? Math.max(0, 1 - (st.leg.drop ? (st.p - 0.4) * 2 : 1)) : 1);
         if (ok(im) && alpha > 0) {
@@ -1673,6 +1733,11 @@
           c.save(); this.cartClip(c, W, H, this.cart.bed, st); c.globalAlpha = alpha;
           if (st.f < 0) { c.translate(2 * r.cx, 0); c.scale(-1, 1); }
           c.drawImage(im, r.x, r.y + bob, r.w, r.h);
+          // Putting the patient in: it fades off the stretcher while it fades into the bed (never two of it).
+          if (st.leg.drop && ok(img['stretcher-empty'])) {
+            const x = Math.max(0, Math.min(1, (st.t - 450) / 500));
+            if (x > 0) { c.globalAlpha = alpha * x; c.drawImage(pick('stretcher-empty'), r.x, r.y + bob, r.w, r.h); }
+          }
           c.restore();
           // The left bed is in the picture too (empty): put it back over the stretcher, which is behind it.
           if (this.cart.bed === 0 && ok(img['bed-lying'])) c.drawImage(this.bedFront(img, L, W, H), 0, 0);
@@ -1729,6 +1794,11 @@
       const cv = this.bedFrontCv = document.createElement('canvas'); cv.width = W; cv.height = H;
       const c = cv.getContext('2d'), b = L.beds[0].lie;
       c.drawImage(img['bed-lying'], b.x, b.y, b.w, b.h);
+      // The empty bed painted in the room picture sits a little higher than the sprite: its outline too.
+      c.beginPath();
+      [[0, 0.45], [0.075, 0.455], [0.088, 0.52], [0.19, 0.54], [0.2, 0.528], [0.293, 0.528], [0.298, 0.815], [0.22, 0.845], [0, 0.865]]
+        .forEach(([x, y], i) => (i ? c.lineTo(x * W, y * H) : c.moveTo(x * W, y * H)));
+      c.closePath(); c.fill();
       c.globalCompositeOperation = 'source-in'; c.drawImage(img.bg, 0, 0, W, H);
       return cv;
     }
