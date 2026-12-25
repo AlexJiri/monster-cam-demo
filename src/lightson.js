@@ -253,7 +253,7 @@
               const plan = this.makeVoidPlan(hunting);
               this.portals = plan.portals; this.voidPlan = plan.emerges;
               MC.sfx.growl(warnMs / 1000, 0.35); // a low rumble from somewhere in the room
-            } else if (s.monster === 'patient') { MC.sfx.squeaks(s.warnSeconds); this.spawnRats(s.warnSeconds * 1000, now); MC.sfx.approach(s.warnSeconds); }
+            } else if (s.monster === 'patient') { MC.sfx.squeaks(s.warnSeconds); this.spawnRats(s.warnSeconds * 1000, now); } // the rats are its warning, no footsteps
             else MC.sfx.approach(s.warnSeconds);
             if (hunting) MC.sfx.growl(warnMs / 1000, 0.6);
             this.set('warn', now, { dir, end: now + warnMs, swing: rand(0, TAU), by, hunting });
@@ -1656,9 +1656,9 @@
       const n = Math.round(8 + 6 * (this.intensity || 0)), left = this.ward.beds[0].in;
       for (let i = 0; i < n; i++) {
         const at = now + rand(0, ms * 0.8), y = rand(0.7, 0.84), s = lerp(0.62, 0.85, (y - 0.7) / 0.14);
-        if (Math.random() < 0.5 && now >= this.shieldUntil) this.addRat(at, [1.12, y + rand(-0.02, 0.02), s], rand(1400, 2100), false, [rand(0.265, 0.33), 0.615, 0.3]);
-        else if (left && Math.random() < 0.35) this.addRat(at, [rand(0.08, 0.2), rand(0.6, 0.66), 0.6], rand(1400, 2000), true, [1.12, y, s]);
-        else this.addRat(at, [-0.12, y + rand(-0.02, 0.02), s], rand(1400, 2100), false, [1.12, y, s]);
+        if (Math.random() < 0.5 && now >= this.shieldUntil) this.addRat(at, [1.12, y + rand(-0.02, 0.02), s], rand(1750, 2600), false, [rand(0.265, 0.33), 0.615, 0.3]);
+        else if (left && Math.random() < 0.35) this.addRat(at, [rand(0.08, 0.2), rand(0.6, 0.66), 0.6], rand(1750, 2500), true, [1.12, y, s]);
+        else this.addRat(at, [-0.12, y + rand(-0.02, 0.02), s], rand(1750, 2600), false, [1.12, y, s]);
       }
     }
     // From the door by default; every ward rat stays behind the streamer.
@@ -1690,7 +1690,7 @@
         this.nextAt = Math.max(this.nextAt, now + 4500); // let it be seen before the next attack
         MC.sfx.squeaks(3); setTimeout(() => MC.sfx.squeaks(2.5, 0.8), 2600);
         const target = old === 1 ? () => [rand(0.88, 1.0), 0.6, 0.55] : () => [rand(0.05, 0.22), 0.64, 0.65];
-        for (let i = 0; i < 10; i++) this.addRat(now + i * 110, target(), rand(1100, 1500), true);
+        for (let i = 0; i < 10; i++) this.addRat(now + i * 110, target(), rand(1400, 1900), true);
       }
     }
     // One rat of the feast: across the top of the heap, or (scatter) off the bed to the floor and away.
@@ -1727,7 +1727,7 @@
         if ((r.back || s < 0.7) !== !!far) continue;
         const x = lerp(r.x0, r.x1, q) * W, y = lerp(r.y0, r.y1, q) * H - Math.abs(Math.sin(p * 14 + r.ph)) * 5 * s;
         const f = r.x1 >= r.x0 ? 1 : -1, tilt = Math.max(-0.55, Math.min(0.55, Math.atan2((r.y1 - r.y0) * H, Math.abs(r.x1 - r.x0) * W + 1)));
-        const im = frames[Math.floor(now / 70 + r.ph) % 2], w = W * 0.12 * s, h = w * WARD.rat.ar;
+        const im = frames[Math.floor(now / 85 + r.ph) % 2], w = W * 0.12 * s, h = w * WARD.rat.ar;
         ctx.save(); ctx.translate(x, y); ctx.scale(f, 1); ctx.rotate(tilt);
         if (r.fade) ctx.globalAlpha = Math.min(1, p * 6, (1 - p) * 4);
         ctx.drawImage(im, -w / 2, -WARD.rat.box[3] * h, w, h);
