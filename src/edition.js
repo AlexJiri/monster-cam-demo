@@ -291,7 +291,7 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     // Bottom centre: the corners hold the feed and the curses.
-    const text = 'Monster Cam · free version';
+    const text = MC.i18n ? MC.i18n.t('Monster Cam · free version') : 'Monster Cam · free version';
     const tw = ctx.measureText(text).width;
     ctx.fillStyle = 'rgba(0,0,0,0.55)';
     ctx.fillRect(w / 2 - tw / 2 - 10, h - 44, tw + 20, 32);

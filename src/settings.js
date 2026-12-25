@@ -193,7 +193,10 @@
 
   // Likes (taps) work like a gift: `every` taps fill the bar and trigger the effect.
   const TAPS = '__taps__';
+  // New followers work like a gift too: each viewer counts once per round (no unfollow / follow farming).
+  const FOLLOW = '__follow__';
   const giftInfo = (name) => (name === TAPS ? { name, label: 'taps', coins: 0, icon: '❤️' }
+    : name === FOLLOW ? { name, label: 'Follow', coins: 0, icon: '➕' }
     : CATALOG.find((g) => g.name.toLowerCase() === String(name).toLowerCase()) || { name, coins: 0, icon: '🎁' });
 
   // Effects grouped (helpers last).
@@ -252,5 +255,5 @@
     }) || null;
   }
 
-  MC.settings = { load, save, defaults: () => clone(DEFAULTS), ruleFor, EFFECTS, GROUPS, CATALOG, giftInfo, TAPS, refreshCatalog, reportGift, giftPicture, LEVELS, applyLevel, levelOf, DARE_IDEAS };
+  MC.settings = { load, save, defaults: () => clone(DEFAULTS), ruleFor, EFFECTS, GROUPS, CATALOG, giftInfo, TAPS, FOLLOW, refreshCatalog, reportGift, giftPicture, LEVELS, applyLevel, levelOf, DARE_IDEAS };
 })(window.MC = window.MC || {});

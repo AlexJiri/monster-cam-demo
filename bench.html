@@ -235,9 +235,19 @@
   </section>
 </div>
 
-<script src="src/settings.js?v=0.4.17-d"></script>
-<script src="src/events.js?v=0.4.17-d"></script>
-<script src="src/face.js?v=0.4.17-d"></script>
+<script src="src/i18n.js"></script>
+<script src="src/lang/en.js?v=0.4.18-a"></script>
+<script src="src/lang/ro.js?v=0.4.18-a"></script>
+<script src="src/lang/es.js?v=0.4.18-a"></script>
+<script src="src/lang/pt.js?v=0.4.18-a"></script>
+<script src="src/lang/de.js?v=0.4.18-a"></script>
+<script src="src/lang/fr.js?v=0.4.18-a"></script>
+<script src="src/lang/it.js?v=0.4.18-a"></script>
+<script src="src/lang/tr.js?v=0.4.18-a"></script>
+<script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs"));</script>
+<script src="src/settings.js?v=0.4.18-a"></script>
+<script src="src/events.js?v=0.4.18-a"></script>
+<script src="src/face.js?v=0.4.18-a"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   let S = MC.settings.load();
@@ -296,7 +306,7 @@
   // `seconds`. A row with no gift yet is one entry with an empty name (dropped before a test or a round).
   let CAT = [...MC.settings.CATALOG].sort((a, b) => a.coins - b.coins);
   MC.settings.refreshCatalog().then((ok) => { if (ok) { CAT = [...MC.settings.CATALOG].sort((a, b) => a.coins - b.coins); renderRules(); } });
-  const TAPS = MC.settings.TAPS;
+  const TAPS = MC.settings.TAPS, FOLLOW = MC.settings.FOLLOW;
   const HELP = ['shield', 'cleanse'];
   const TIMED = ['curse', 'blink', 'smile', 'move', 'sound', 'all']; // effects that last some seconds
   const isHelp = (g) => HELP.includes(g.curse);
@@ -332,10 +342,10 @@
   // The list of a row's dropdown: every gift with a tick box; gifts in another row can't be ticked.
   function pickList(id) {
     const mine = named(id).map((g) => g.gift);
-    const opts = [{ name: TAPS, coins: 0 }].concat(CAT).concat(mine.filter((n) => n !== TAPS && !CAT.some((c) => same(c.name, n))).map((n) => ({ name: n, coins: 0 })));
+    const opts = [{ name: TAPS, coins: 0 }, { name: FOLLOW, coins: 0 }].concat(CAT).concat(mine.filter((n) => n !== TAPS && n !== FOLLOW && !CAT.some((c) => same(c.name, n))).map((n) => ({ name: n, coins: 0 })));
     return opts.map((g) => {
       const on = mine.some((n) => same(n, g.name)), used = usedElsewhere(g.name, id);
-      return `<label class="${used ? 'used' : ''}"><input type="checkbox" data-gift="${esc(g.name)}" ${on ? 'checked' : ''} ${used ? 'disabled' : ''}>${giftLabel(g.name)}<small>${used ? 'in another row' : g.name === TAPS ? 'taps' : g.coins ? g.coins.toLocaleString('en') + (g.coins === 1 ? ' coin' : ' coins') : ''}</small></label>`;
+      return `<label class="${used ? 'used' : ''}"><input type="checkbox" data-gift="${esc(g.name)}" ${on ? 'checked' : ''} ${used ? 'disabled' : ''}>${giftLabel(g.name)}<small>${used ? 'in another row' : g.name === TAPS ? 'taps' : g.name === FOLLOW ? 'new followers, once each' : g.coins ? g.coins.toLocaleString('en') + (g.coins === 1 ? ' coin' : ' coins') : ''}</small></label>`;
     }).join('') + '<div class="other"><input type="text" placeholder="✏️ Other gift: exact TikTok name" data-othername aria-label="Other gift name"><button data-otheradd>Add</button></div>';
   }
   // Tick or untick a gift in a row. Taps go alone in their row (they count in hundreds).
@@ -418,7 +428,7 @@
   function renderDares() {
     for (const key of ['loseDares', 'winDares']) {
       $(key).innerHTML = S[key].map((d, i) => `<div class="row"><input type="text" value="${esc(d)}" data-dare="${key}" data-i="${i}" aria-label="Dare"><button data-deldare="${key}" data-i="${i}" aria-label="Remove">✕</button></div>`).join('') || '<p class="hint">None.</p>';
-      $('ideas-' + key).innerHTML = MC.settings.DARE_IDEAS[key].filter((d) => !S[key].includes(d)).map((d) => `<button data-idea="${key}" title="Add this dare">+ ${esc(d)}</button>`).join('');
+      $('ideas-' + key).innerHTML = MC.settings.DARE_IDEAS[key].filter((d) => !S[key].includes(d) && !S[key].includes(MC.i18n.t(d))).map((d) => `<button data-idea="${key}" title="Add this dare">+ ${esc(d)}</button>`).join('');
     }
     document.querySelectorAll('[data-dare]').forEach((inp) => inp.onchange = () => { S[inp.dataset.dare][+inp.dataset.i] = inp.value.trim(); save(); renderDares(); });
     document.querySelectorAll('[data-deldare]').forEach((b) => b.onclick = () => { S[b.dataset.deldare].splice(+b.dataset.i, 1); save(); renderDares(); });

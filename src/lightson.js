@@ -730,10 +730,11 @@
         if (row.length) rows.push({ items: row, w: rw });
         return rows;
       };
-      const items = g.lines.map((l) => ({ kind: l.kind, gifts: giftRows(l.gifts, inner - 8 * k), effect: wrap('→ ' + l.effect, fontEffect, inner - 8 * k) }));
+      const T = (x) => (MC.i18n ? MC.i18n.t(x) : x), title = T(g.title);
+      const items = g.lines.map((l) => ({ kind: l.kind, gifts: giftRows(l.gifts, inner - 8 * k), effect: wrap('→ ' + T(l.effect), fontEffect, inner - 8 * k) }));
       // Box size from the longest row.
       let w = 0;
-      ctx.font = fontTitle; w = Math.max(w, ctx.measureText(g.title).width);
+      ctx.font = fontTitle; w = Math.max(w, ctx.measureText(title).width);
       items.forEach((it) => it.gifts.forEach((r) => { w = Math.max(w, r.w); }));
       ctx.font = fontEffect; items.forEach((it) => it.effect.forEach((r) => { w = Math.max(w, ctx.measureText(r).width); }));
       const bw = Math.min(boxMax, w + pad * 2 + 8 * k); // room for the green / red frames
@@ -749,7 +750,7 @@
       ctx.textBaseline = 'top';
       ctx.shadowColor = 'rgba(0, 0, 0, 0.95)'; ctx.shadowBlur = 4 * k; ctx.shadowOffsetY = k;
       let ty = y + pad;
-      ctx.font = fontTitle; ctx.fillStyle = '#f2c14e'; ctx.fillText(g.title, x + pad, ty);
+      ctx.font = fontTitle; ctx.fillStyle = '#f2c14e'; ctx.fillText(title, x + pad, ty);
       ty += lhG + 4 * k;
       for (const it of items) {
         // Helps the streamer: a faint green frame; works against them: a faint red one.
@@ -877,7 +878,7 @@
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.font = `${Math.round(H * 0.14 * (1.4 - 0.4 * k))}px Creepster, cursive`;
         ctx.lineWidth = H * 0.012; ctx.strokeStyle = '#000'; ctx.fillStyle = '#e0393e';
-        ctx.strokeText('DEVOURED', W / 2, H * 0.2); ctx.fillText('DEVOURED', W / 2, H * 0.2);
+        { const dv = MC.i18n ? MC.i18n.t('DEVOURED') : 'DEVOURED'; ctx.strokeText(dv, W / 2, H * 0.2); ctx.fillText(dv, W / 2, H * 0.2); }
         ctx.restore();
       }
     }
@@ -918,7 +919,7 @@
         ctx.save(); ctx.globalAlpha = k * fade; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.font = `${Math.round(H * 0.14 * (1.4 - 0.4 * k))}px Creepster, cursive`;
         ctx.lineWidth = H * 0.012; ctx.strokeStyle = '#000'; ctx.fillStyle = '#e0393e';
-        ctx.strokeText('DEVOURED', W / 2, H * 0.2); ctx.fillText('DEVOURED', W / 2, H * 0.2);
+        { const dv = MC.i18n ? MC.i18n.t('DEVOURED') : 'DEVOURED'; ctx.strokeText(dv, W / 2, H * 0.2); ctx.fillText(dv, W / 2, H * 0.2); }
         ctx.restore();
       }
     }
