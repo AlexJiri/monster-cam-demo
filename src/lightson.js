@@ -411,6 +411,10 @@
       let lit = false;
       if (this.phase === 'stare') lit = true;
       else if (box) lit = this.beams().some((b) => this.inBeam(box, b));
+      // A gaze or beam that swings over the edge of the face flickers in and out: keep it on the face
+      // through short gaps, so the reaction time doesn't start over and the rules really apply.
+      if (lit) this.litLast = now;
+      else if (this.lit && box && now - (this.litLast || 0) < 400) lit = true;
       if (lit && !this.lit) this.litSince = now;
       this.lit = lit;
       if (!lit || now - this.litSince < 350) return; // short reaction time when the light lands
