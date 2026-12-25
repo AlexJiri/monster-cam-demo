@@ -485,4 +485,8 @@ MC.i18n.keys([
   "Use TikTok's gift list instead",
   "📋 Copy for TikTok",
   "Our list is drawn in the game, so every viewer sees it on stream (a long list changes page by itself). TikTok's list is opened by viewers from the gift button on their phone, and they can scroll it. To use it: copy ours, then paste it into TikTok LIVE's gift actions (TikTok takes up to 6). While TikTok's list is on, ours is hidden from the stream.",
+  "{a} free rounds the first {n} days with a game, then {b} every {n} days, for every game. Bought a game?",
+  "{a} free rounds every {n} days, for every game. Bought a game?",
+  "{a} free rounds the first {n} hours with a game, then {b} every {n} hours, for every game. Bought a game?",
+  "{a} free rounds every {n} hours, for every game. Bought a game?",
 ]);

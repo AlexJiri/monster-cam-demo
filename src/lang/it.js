@@ -483,4 +483,8 @@ MC.i18n.add('it', [
   "Usa invece la lista regali di TikTok",
   "📋 Copia per TikTok",
   "La nostra lista è disegnata nel gioco, quindi ogni spettatore la vede in live (una lista lunga cambia pagina da sola). La lista di TikTok gli spettatori la aprono dal pulsante regali sul telefono e possono scorrerla. Per usarla: copia la nostra e incollala nelle azioni dei regali di TikTok LIVE (TikTok ne accetta fino a 6). Finché la lista di TikTok è attiva, la nostra non appare in live.",
+  "{a} round gratis i primi {n} giorni con un gioco, poi {b} ogni {n} giorni, per ogni gioco. Hai comprato un gioco?",
+  "{a} round gratis ogni {n} giorni, per ogni gioco. Hai comprato un gioco?",
+  "{a} round gratis le prime {n} ore con un gioco, poi {b} ogni {n} ore, per ogni gioco. Hai comprato un gioco?",
+  "{a} round gratis ogni {n} ore, per ogni gioco. Hai comprato un gioco?",
 ]);

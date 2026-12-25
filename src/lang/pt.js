@@ -483,4 +483,8 @@ MC.i18n.add('pt', [
   "Usar a lista de presentes do TikTok",
   "📋 Copiar para o TikTok",
   "A nossa lista é desenhada no jogo, então todo espectador a vê na live (uma lista longa troca de página sozinha). A lista do TikTok os espectadores abrem pelo botão de presentes no celular e podem rolar por ela. Para usá-la: copie a nossa e cole nas ações de presentes do TikTok LIVE (o TikTok aceita até 6). Enquanto a lista do TikTok estiver ligada, a nossa não aparece na live.",
+  "{a} rodadas grátis nos primeiros {n} dias com um jogo, depois {b} a cada {n} dias, em cada jogo. Comprou um jogo?",
+  "{a} rodadas grátis a cada {n} dias, em cada jogo. Comprou um jogo?",
+  "{a} rodadas grátis nas primeiras {n} horas com um jogo, depois {b} a cada {n} horas, em cada jogo. Comprou um jogo?",
+  "{a} rodadas grátis a cada {n} horas, em cada jogo. Comprou um jogo?",
 ]);

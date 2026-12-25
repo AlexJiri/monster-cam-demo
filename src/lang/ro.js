@@ -483,4 +483,8 @@ MC.i18n.add('ro', [
   "Folosesc lista de cadouri a TikTok",
   "📋 Copiază pentru TikTok",
   "Lista noastră e desenată în joc, deci o vede orice viewer pe live (o listă lungă își schimbă singură pagina). Lista TikTok o deschid viewerii de la butonul de cadouri de pe telefon și pot da scroll prin ea. Ca s-o folosești: copiezi lista noastră și o lipești la acțiunile pentru cadouri din TikTok LIVE (TikTok primește maxim 6). Cât timp e bifată lista TikTok, a noastră nu mai apare pe live.",
+  "{a} runde gratuite în primele {n} zile cu un joc, apoi {b} la fiecare {n} zile, la fiecare joc. Ai cumpărat un joc?",
+  "{a} runde gratuite la fiecare {n} zile, la fiecare joc. Ai cumpărat un joc?",
+  "{a} runde gratuite în primele {n} ore cu un joc, apoi {b} la fiecare {n} ore, la fiecare joc. Ai cumpărat un joc?",
+  "{a} runde gratuite la fiecare {n} ore, la fiecare joc. Ai cumpărat un joc?",
 ]);

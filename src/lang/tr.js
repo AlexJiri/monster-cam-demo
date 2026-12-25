@@ -483,4 +483,8 @@ MC.i18n.add('tr', [
   "Bunun yerine TikTok hediye listesini kullan",
   "📋 TikTok için kopyala",
   "Bizim listemiz oyunun içinde çizilir, yani yayında her izleyici görür (uzun bir liste kendi kendine sayfa değiştirir). TikTok listesini izleyiciler telefonlarındaki hediye düğmesinden açar ve kaydırabilir. Kullanmak için: bizimkini kopyala, sonra TikTok LIVE hediye eylemlerine yapıştır (TikTok en fazla 6 alır). TikTok listesi açıkken bizimki yayında gizlenir.",
+  "Bir oyunla ilk {n} gün {a} ücretsiz tur, sonra her {n} günde {b}, her oyun için. Bir oyun mu aldın?",
+  "Her {n} günde {a} ücretsiz tur, her oyun için. Bir oyun mu aldın?",
+  "Bir oyunla ilk {n} saat {a} ücretsiz tur, sonra her {n} saatte {b}, her oyun için. Bir oyun mu aldın?",
+  "Her {n} saatte {a} ücretsiz tur, her oyun için. Bir oyun mu aldın?",
 ]);

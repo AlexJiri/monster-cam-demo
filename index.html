@@ -448,26 +448,26 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.18-f"></script>
-<script src="src/lang/ro.js?v=0.4.18-f"></script>
-<script src="src/lang/es.js?v=0.4.18-f"></script>
-<script src="src/lang/pt.js?v=0.4.18-f"></script>
-<script src="src/lang/de.js?v=0.4.18-f"></script>
-<script src="src/lang/fr.js?v=0.4.18-f"></script>
-<script src="src/lang/it.js?v=0.4.18-f"></script>
-<script src="src/lang/tr.js?v=0.4.18-f"></script>
+<script src="src/lang/en.js?v=0.4.18-g"></script>
+<script src="src/lang/ro.js?v=0.4.18-g"></script>
+<script src="src/lang/es.js?v=0.4.18-g"></script>
+<script src="src/lang/pt.js?v=0.4.18-g"></script>
+<script src="src/lang/de.js?v=0.4.18-g"></script>
+<script src="src/lang/fr.js?v=0.4.18-g"></script>
+<script src="src/lang/it.js?v=0.4.18-g"></script>
+<script src="src/lang/tr.js?v=0.4.18-g"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.18-f"></script>
-<script src="src/duel.js?v=0.4.18-f"></script>
-<script src="src/settings.js?v=0.4.18-f"></script>
-<script src="src/events.js?v=0.4.18-f"></script>
-<script src="src/face.js?v=0.4.18-f"></script>
-<script src="src/segment.js?v=0.4.18-f"></script>
-<script src="src/curses.js?v=0.4.18-f"></script>
-<script src="src/sfx.js?v=0.4.18-f"></script>
-<script src="src/mic.js?v=0.4.18-f"></script>
-<script src="src/lightson.js?v=0.4.18-f"></script>
-<script src="src/live.js?v=0.4.18-f"></script>
+<script src="src/edition.js?v=0.4.18-g"></script>
+<script src="src/duel.js?v=0.4.18-g"></script>
+<script src="src/settings.js?v=0.4.18-g"></script>
+<script src="src/events.js?v=0.4.18-g"></script>
+<script src="src/face.js?v=0.4.18-g"></script>
+<script src="src/segment.js?v=0.4.18-g"></script>
+<script src="src/curses.js?v=0.4.18-g"></script>
+<script src="src/sfx.js?v=0.4.18-g"></script>
+<script src="src/mic.js?v=0.4.18-g"></script>
+<script src="src/lightson.js?v=0.4.18-g"></script>
+<script src="src/live.js?v=0.4.18-g"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -571,10 +571,13 @@
   }
   // "5 free rounds the first day with a game, then 3 a day" (the numbers set in the backoffice).
   function roundsRule() {
-    const l = ED.rounds.limits(), per = l.cooldownH === 24 ? 'a day' : `every ${l.cooldownH} hours`;
-    if (!l.cooldownH) return `${l.firstDay} free rounds`; // they don't come back
-    return l.firstDay !== l.rounds ? `${l.firstDay} free rounds the first ${l.cooldownH === 24 ? 'day' : `${l.cooldownH} hours`} with a game, then ${l.rounds} ${per}`
-      : `${l.rounds} free rounds ${per}`;
+    const l = ED.rounds.limits(), h = l.cooldownH;
+    if (!h) return `${l.firstDay} free rounds`; // they don't come back
+    if (h === 24) return l.firstDay !== l.rounds ? `${l.firstDay} free rounds the first day with a game, then ${l.rounds} a day` : `${l.rounds} free rounds a day`;
+    // 168 hours reads "7 days".
+    const [n, unit] = h % 24 === 0 ? [h / 24, 'days'] : [h, 'hours'];
+    return l.firstDay !== l.rounds ? `${l.firstDay} free rounds the first ${n} ${unit} with a game, then ${l.rounds} every ${n} ${unit}`
+      : `${l.rounds} free rounds every ${n} ${unit}`;
   }
   // "✨ New game bonus until 6 Jan": a new game's own free rounds (set in the backoffice), shown in green.
   const bonusText = (b) => (b.until ? `✨ New game bonus until ${new Date(b.until).toLocaleDateString((MC.i18n && MC.i18n.lang) || [], { day: 'numeric', month: 'short' })}` : '✨ New game bonus');
@@ -863,10 +866,10 @@
   }
   // Under Buy: where the key goes once bought (gone once it's owned).
   const keyLink = (c) => `<button class="keyLink" data-key-dlg="${esc(c.title)}">🔑 Bought it? Activate it</button>`;
-  // Free rounds of a game not bought yet: "3 free rounds left" or when the next one comes.
+  // Free rounds of a game not bought yet: "3/5 free rounds left" or when the next one comes.
   function roundsNote(counter) {
     const left = counter.left();
-    return left > 0 ? `🎁 ${left} free round${left === 1 ? '' : 's'} left` : counter.nextAt() ? `Free rounds used · next ${when(counter.nextAt())}` : 'No free rounds right now';
+    return left > 0 ? `🎁 ${left}/${counter.max} free rounds left` : counter.nextAt() ? `Free rounds used · next ${when(counter.nextAt())}` : 'No free rounds right now';
   }
   // Owned: Play. Not owned: a free trial (while it has rounds) and Buy.
   function playActs(st) {

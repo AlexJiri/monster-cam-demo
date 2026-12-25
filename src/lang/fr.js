@@ -483,4 +483,8 @@ MC.i18n.add('fr', [
   "Utiliser plutôt la liste de cadeaux de TikTok",
   "📋 Copier pour TikTok",
   "Notre liste est dessinée dans le jeu, donc chaque spectateur la voit en live (une longue liste change de page toute seule). La liste de TikTok, les spectateurs l’ouvrent depuis le bouton cadeaux sur leur téléphone et peuvent la faire défiler. Pour l’utiliser : copie la nôtre, puis colle-la dans les actions de cadeaux de TikTok LIVE (TikTok en prend jusqu’à 6). Tant que la liste TikTok est activée, la nôtre est cachée du live.",
+  "{a} manches gratuites les {n} premiers jours avec un jeu, puis {b} tous les {n} jours, pour chaque jeu. Tu as acheté un jeu ?",
+  "{a} manches gratuites tous les {n} jours, pour chaque jeu. Tu as acheté un jeu ?",
+  "{a} manches gratuites les {n} premières heures avec un jeu, puis {b} toutes les {n} heures, pour chaque jeu. Tu as acheté un jeu ?",
+  "{a} manches gratuites toutes les {n} heures, pour chaque jeu. Tu as acheté un jeu ?",
 ]);

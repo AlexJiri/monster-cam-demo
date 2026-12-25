@@ -483,4 +483,8 @@ MC.i18n.add('es', [
   "Usar la lista de regalos de TikTok",
   "📋 Copiar para TikTok",
   "Nuestra lista se dibuja en el juego, así que todos los espectadores la ven en el directo (una lista larga cambia de página sola). La lista de TikTok la abren los espectadores desde el botón de regalos en su móvil y pueden desplazarse por ella. Para usarla: copia la nuestra y pégala en las acciones de regalos de TikTok LIVE (TikTok admite hasta 6). Mientras la lista de TikTok esté activa, la nuestra no sale en el directo.",
+  "{a} rondas gratis los primeros {n} días con un juego, luego {b} cada {n} días, en cada juego. ¿Compraste un juego?",
+  "{a} rondas gratis cada {n} días, en cada juego. ¿Compraste un juego?",
+  "{a} rondas gratis las primeras {n} horas con un juego, luego {b} cada {n} horas, en cada juego. ¿Compraste un juego?",
+  "{a} rondas gratis cada {n} horas, en cada juego. ¿Compraste un juego?",
 ]);
