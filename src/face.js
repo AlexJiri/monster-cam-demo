@@ -36,7 +36,7 @@
 
   class Face {
     constructor() {
-      this.state = { status: 'off', face: false, smile: 0, blink: 0, move: 0, sound: 0, box: null, raw: { smile: 0, blink: 0 } };
+      this.state = { status: 'off', face: false, smile: 0, blink: 0, move: 0, sound: 0, box: null, raw: { smile: 0, blink: 0, ear: 0 } };
       this.mic = null; // optional MC.Mic; its level becomes state.sound
       this.base = { smile: 0, blink: 0 };
       this.listeners = [];
@@ -123,8 +123,20 @@
 
       s.raw.smile = (score(cats, 'mouthSmileLeft') + score(cats, 'mouthSmileRight')) / 2;
       s.raw.blink = (score(cats, 'eyeBlinkLeft') + score(cats, 'eyeBlinkRight')) / 2;
+      // How open the eyes are from the eyelids themselves (lid gap / eye width), a second opinion:
+      // the blink score alone stays low for some faces and cameras (looking down, glasses).
+      const d = (a, b) => Math.hypot(pts[a].x - pts[b].x, pts[a].y - pts[b].y);
+      s.raw.ear = (d(159, 145) / (d(33, 133) || 1) + d(386, 374) / (d(362, 263) || 1)) / 2;
       s.smile = clamp((s.raw.smile - this.base.smile) / (1 - this.base.smile));
-      s.blink = clamp((s.raw.blink - this.base.blink) / (1 - this.base.blink));
+      const scoreBlink = clamp((s.raw.blink - this.base.blink) / (1 - this.base.blink));
+      // The open eye, learnt on the fly too (calibration is optional): follows wide-open frames
+      // quickly and forgets slowly, so a blink never drags it down.
+      const e = s.raw.ear, a = this.openEar || e;
+      this.openEar = e > a ? a * 0.8 + e * 0.2 : a * 0.998 + e * 0.002;
+      const open = this.base.ear || this.openEar;
+      // Lids closing: 0 at the open eye, 1 once the gap is down to 30% of it.
+      const lidBlink = open ? clamp((1 - e / open) / 0.7) : 0;
+      s.blink = Math.max(scoreBlink, lidBlink);
 
       // Head movement: how fast the nose tip moves (smoothed), in % of the frame per frame.
       const nose = pts[1];
@@ -173,6 +185,7 @@
           }
           this.base.smile = smile;
           this.base.blink = blink;
+          if (open.length && open[0].ear) this.base.ear = avg(open, 'ear');
           resolve({ ...this.base, samples: samples.length, noiseFloor });
         }, ms);
       });
