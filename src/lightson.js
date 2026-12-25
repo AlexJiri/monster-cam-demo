@@ -689,12 +689,12 @@
     drawGuide(now, W, H) {
       const g = this.guide;
       if (!g || !g.lines.length) return;
-      const ctx = this.ctx, k = this.guideLayout.scale || 1;
+      const ctx = this.ctx, k = (this.guideLayout.scale || 1) * 0.8; // a bit smaller, it covered too much of the room
       const pad = 12 * k, fs = 21 * k, fsSmall = 17 * k, gap = 8 * k;
       const fontTitle = `700 ${fs}px Rubik, system-ui, sans-serif`;
       const fontGift = `500 ${fs}px Rubik, system-ui, sans-serif`;
       const fontEffect = `400 ${fsSmall}px Rubik, system-ui, sans-serif`;
-      const boxMax = W * 0.4, inner = boxMax - pad * 2;
+      const boxMax = W * 0.34, inner = boxMax - pad * 2;
       // Wrap a line into rows that fit `w` (gift lists break after a comma when they can).
       const wrap = (text, font, w) => {
         ctx.font = font;
