@@ -25,7 +25,7 @@
   const HEAD = { patient: '#39423f', hunter: '#120d16', krampus: KRAMPUS_FUR, santa: '#3d0c10', rudolf: '#2a1d14', zombie: '#26322a' };
   const SANTA_RED = '#5a0d12', SANTA_FUR = '#d9d4c8', ZOMBIE_SKIN = '#2f3d2f';
   // Photo scenes: painted pictures behind the streamer (see drawPhotoScene).
-  const PHOTO = { ward13: { dir: 'src/scenes/ward13/', files: ['bg.jpg', 'bed-lying.webp', 'bed-sitting.webp', 'stretcher.webp', 'grab-face.webp', 'grab-hand.webp', 'rat-1.webp', 'rat-2.webp', 'rats-feast.webp', 'stretcher-2.webp', 'stretcher-empty.webp', 'stretcher-empty-2.webp', 'bg-locked.jpg', 'bed-strapped.webp', 'rats-feast-2.webp', 'rats-feast-3.webp', 'walker-1.webp', 'walker-2.webp', 'walker-3.webp', 'cross.webp'] } };
+  const PHOTO = { ward13: { dir: 'src/scenes/ward13/', files: ['bg.jpg', 'bed-lying.webp', 'bed-sitting.webp', 'stretcher.webp', 'grab-face.webp', 'grab-hand.webp', 'rat-1.webp', 'rat-2.webp', 'rats-feast.webp', 'stretcher-2.webp', 'stretcher-empty.webp', 'stretcher-empty-2.webp', 'bg-locked.jpg', 'bed-strapped.webp', 'rats-feast-2.webp', 'rats-feast-3.webp', 'walker-1.webp', 'walker-2.webp', 'walker-3.webp', 'cross.webp', 'bg-empty.jpg', 'bg-locked-empty.jpg', 'bed-empty.webp'] } };
   // Ward 13's pictures: the drawn part of each (left, top, right, bottom as fractions of the picture), its height /
   // width, and where its eyes are.
   const WARD = {
@@ -1493,10 +1493,8 @@
       }
       // left bed: out of the door, stop in it, then forward into the ward (towards the camera) and along the far
       // side of the bed, so the bed hides the wheels; then back into the corridor
-      const near = { fl0: 0.7, fl1: 0.7, sc0: 1.14, sc1: 1.14 };
       return { bed, t0: now, legs: [leg(rand(1500, 1900), 0.46, 0.24, -1), leg(stare, 0.24, 0.24, -1, { stare: true }),
-        leg(rand(1500, 1900), 0.24, 0.16, -1, { fl1: 0.7, sc1: 1.14 }), leg(1700, 0.16, 0.16, -1, { drop: true, ...near }),
-        leg(2800, 0.16, 0.46, 1, { empty: true, out: true, fl0: 0.7, sc0: 1.14 })] };
+        leg(1700, 0.24, 0.24, -1, { drop: true }), leg(2400, 0.24, 0.46, 1, { empty: true, out: true })] };
     }
     // Where the stretcher is now: { cx, f, moving, empty, alpha, leg }, or null when there is none.
     cartNow(now) {
@@ -1717,9 +1715,12 @@
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       const c = cv.getContext('2d'), L = this.wardLayout(W, H), pose = this.wardPose || { sit: 0, bed: 0 };
       c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-      c.drawImage(img.bg, 0, 0, W, H);
-      const lk = this.lockK(now);
-      if (lk > 0 && ok(img['bg-locked'])) { c.globalAlpha = lk; c.drawImage(img['bg-locked'], 0, 0, W, H); c.globalAlpha = 1; }
+      // With the room photographed without its beds (and an empty bed of its own), every bed is a sprite: no
+      // bed painted in the room to show double, and an eaten patient leaves its bed behind.
+      const clean = ok(img['bg-empty']) && ok(img['bg-locked-empty']) && ok(img['bed-empty']);
+      c.drawImage(clean ? img['bg-empty'] : img.bg, 0, 0, W, H);
+      const lk = this.lockK(now), locked = clean ? img['bg-locked-empty'] : img['bg-locked'];
+      if (lk > 0 && ok(locked)) { c.globalAlpha = lk; c.drawImage(locked, 0, 0, W, H); c.globalAlpha = 1; }
       // The stretcher with the orderlies walking (two frames of their steps, when there are two pictures).
       const st = this.cartNow(now);
       if (st) {
@@ -1740,7 +1741,7 @@
           }
           c.restore();
           // The left bed is in the picture too (empty): put it back over the stretcher, which is behind it.
-          if (this.cart.bed === 0 && ok(img['bed-lying'])) c.drawImage(this.bedFront(img, L, W, H), 0, 0);
+          if (this.cart.bed === 0 && ok(img['bed-lying']) && !clean) c.drawImage(this.bedFront(img, L, W, H), 0, 0);
         }
       }
       const wk = pose.walker, drawWalker = () => {
@@ -1752,6 +1753,10 @@
       // lockdown they are strapped down, and the one that wants to get up pulls at the straps.
       L.beds.forEach((b, i) => {
         const bed = this.ward.beds[i];
+        if (clean) { // the bed itself, under whoever lies in it
+          c.save(); if (b.mirror != null) { c.translate(2 * b.mirror, 0); c.scale(-1, 1); }
+          c.drawImage(img['bed-empty'], b.lie.x, b.lie.y, b.lie.w, b.lie.h); c.restore();
+        }
         if (!bed.in) return;
         const gone = this.feast && this.feast.bed === i && now - this.feast.t0 > 4500 ? Math.min(1, (now - this.feast.t0 - 4500) / 1500) : 0;
         const arrive = bed.inAt ? Math.min(1, (now - bed.inAt) / 500) : 1;
@@ -1796,7 +1801,7 @@
       c.drawImage(img['bed-lying'], b.x, b.y, b.w, b.h);
       // The empty bed painted in the room picture sits a little higher than the sprite: its outline too.
       c.beginPath();
-      [[0, 0.45], [0.075, 0.455], [0.088, 0.52], [0.19, 0.54], [0.2, 0.528], [0.293, 0.528], [0.298, 0.815], [0.22, 0.845], [0, 0.865]]
+      [[0, 0.45], [0.075, 0.455], [0.088, 0.52], [0.19, 0.54], [0.2, 0.528], [0.293, 0.528], [0.298, 0.815], [0.2, 0.83], [0.19, 0.6], [0, 0.59]]
         .forEach(([x, y], i) => (i ? c.lineTo(x * W, y * H) : c.moveTo(x * W, y * H)));
       c.closePath(); c.fill();
       c.globalCompositeOperation = 'source-in'; c.drawImage(img.bg, 0, 0, W, H);
