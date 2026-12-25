@@ -54,7 +54,7 @@
   }
   // Play a recorded sound if there is one: returns how long it lasts (s), or false when there isn't one (the caller
   // makes it procedurally).
-  function sample(name, group, volume = 1, { pan, rate = vary(1, 0.06), busyMs } = {}) {
+  function sample(name, group, volume = 1, { pan, rate = vary(1, 0.06), busyMs, maxSec } = {}) {
     const list = samples[name];
     if (!ctx || !list || !list.length) return false;
     const buf = list[Math.floor(Math.random() * list.length)];
@@ -62,9 +62,15 @@
     src.buffer = buf; src.playbackRate.value = rate;
     g.gain.value = vary(volume, 0.1);
     src.connect(g).connect(out(group, pan));
-    src.start();
-    busy(busyMs != null ? busyMs : (buf.duration / rate) * 1000 + 150);
-    return buf.duration / rate;
+    if (maxSec && buf.duration > maxSec) {
+      // Only the start of a longer recording, faded out at the end.
+      const t = ctx.currentTime;
+      g.gain.setValueAtTime(g.gain.value, t + maxSec * 0.7); g.gain.linearRampToValueAtTime(0, t + maxSec);
+      src.start(t, 0, maxSec);
+    } else src.start();
+    const len = Math.min(buf.duration, maxSec || Infinity) / rate;
+    busy(busyMs != null ? busyMs : len * 1000 + 150);
+    return len;
   }
   // Output for a group, panned a little left or right (`pan` -1..1, default: a small random amount).
   function out(group, pan = (Math.random() * 2 - 1) * 0.3) {
@@ -267,11 +273,13 @@
     for (let i = 0; i < steps; i++) setTimeout(() => footstep(0.35 + (0.65 * i) / steps, side * 0.7 * (1 - i / steps)), i * vary(450, 0.06));
   }
 
-  // One soft heartbeat thump. Deliberately not marked as "busy": it's quiet and very low, and marking it
+  // One heartbeat. The recording is a whole lub-dub (only its first one is used), so the soft "dub"
+  // call is skipped when it's loaded; without it, a synthesized thump for each. Deliberately not marked as "busy": it's quiet and very low, and marking it
   // would deafen the microphone for the whole last half minute. Echo cancellation keeps it out of the mic.
-  function heartbeat(volume = 0.4) {
+  function heartbeat(volume = 0.4, dub = false) {
     if (!ctx) return;
-    if (sample('heartbeat', 'tension', volume * 2, { pan: 0, rate: 1, busyMs: 250 })) return;
+    if (dub && samples.heartbeat && samples.heartbeat.length) return;
+    if (sample('heartbeat', 'tension', volume * 2, { pan: 0, rate: 1, busyMs: 250, maxSec: 0.75 })) return;
     busy(250); // the microphone ignores it too (it was the one game sound it could hear)
     const t = ctx.currentTime;
     const o = ctx.createOscillator(), g = ctx.createGain();
