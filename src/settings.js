@@ -23,6 +23,7 @@
     scene: 'none', // atmosphere over the camera: none | basement | forest | hospital | winter (Christmas Pack)
     lightRules: { move: true, smile: true, blink: false, sound: true },
     showGiftGuide: true, // on stream: which gift curses, hunts, eats or helps
+    tiktokList: false, // the streamer uses TikTok's own gift list instead (ours is hidden from the stream)
     patrolGap: [4, 9], // seconds of darkness between flashlight sweeps (random in this range)
     sweepSeconds: 5, // how long one sweep across the room takes
     warnSeconds: 1.5, // footsteps before the light arrives

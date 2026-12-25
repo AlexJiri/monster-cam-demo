@@ -480,4 +480,7 @@ MC.i18n.add('ro', [
   "✨ Bonus de joc nou",
   "✨ Bonus de joc nou până pe {date}",
   "{a} runde gratuite, la fiecare joc. Ai cumpărat un joc?",
+  "Folosesc lista de cadouri a TikTok",
+  "📋 Copiază pentru TikTok",
+  "Lista noastră e desenată în joc, deci o vede orice viewer pe live (o listă lungă își schimbă singură pagina). Lista TikTok o deschid viewerii de la butonul de cadouri de pe telefon și pot da scroll prin ea. Ca s-o folosești: copiezi lista noastră și o lipești la acțiunile pentru cadouri din TikTok LIVE (TikTok primește maxim 6). Cât timp e bifată lista TikTok, a noastră nu mai apare pe live.",
 ]);

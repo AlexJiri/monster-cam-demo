@@ -188,7 +188,10 @@
     <div class="row" style="margin-top:14px">
       <button id="defaultGifts">Default gifts</button>
       <label class="check"><input type="checkbox" id="showGuide"> Show this list to viewers on stream</label>
+      <label class="check"><input type="checkbox" id="useTikTok"> Use TikTok's gift list instead</label>
+      <button id="copyTikTok" hidden>📋 Copy for TikTok</button>
     </div>
+    <p class="hint">Our list is drawn in the game, so every viewer sees it on stream (a long list changes page by itself). TikTok's list is opened by viewers from the gift button on their phone, and they can scroll it. To use it: copy ours, then paste it into TikTok LIVE's gift actions (TikTok takes up to 6). While TikTok's list is on, ours is hidden from the stream.</p>
     <p class="hint">Several gifts can share a row (same effect); each gift, and taps, can only be in one row. Not in the list? “✏️ Other gift” at the bottom of it: type the name exactly as TikTok shows it.</p>
     <div class="stepNav"><span class="why" id="giftsWhy"></span><span class="grow"></span><button class="primary" data-next="rules" id="nextRules">Next: Rules ›</button></div>
   </section>
@@ -236,18 +239,18 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.18-d"></script>
-<script src="src/lang/ro.js?v=0.4.18-d"></script>
-<script src="src/lang/es.js?v=0.4.18-d"></script>
-<script src="src/lang/pt.js?v=0.4.18-d"></script>
-<script src="src/lang/de.js?v=0.4.18-d"></script>
-<script src="src/lang/fr.js?v=0.4.18-d"></script>
-<script src="src/lang/it.js?v=0.4.18-d"></script>
-<script src="src/lang/tr.js?v=0.4.18-d"></script>
+<script src="src/lang/en.js?v=0.4.18-e"></script>
+<script src="src/lang/ro.js?v=0.4.18-e"></script>
+<script src="src/lang/es.js?v=0.4.18-e"></script>
+<script src="src/lang/pt.js?v=0.4.18-e"></script>
+<script src="src/lang/de.js?v=0.4.18-e"></script>
+<script src="src/lang/fr.js?v=0.4.18-e"></script>
+<script src="src/lang/it.js?v=0.4.18-e"></script>
+<script src="src/lang/tr.js?v=0.4.18-e"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs"));</script>
-<script src="src/settings.js?v=0.4.18-d"></script>
-<script src="src/events.js?v=0.4.18-d"></script>
-<script src="src/face.js?v=0.4.18-d"></script>
+<script src="src/settings.js?v=0.4.18-e"></script>
+<script src="src/events.js?v=0.4.18-e"></script>
+<script src="src/face.js?v=0.4.18-e"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   let S = MC.settings.load();
@@ -441,6 +444,20 @@
     inputs[inputs.length - 1].focus();
   });
 
+  // "Rose, Doughnut → 👁️ Curse: don't blink", one line per effect, in the streamer's language (gift names as TikTok has them).
+  $('copyTikTok').onclick = async (e) => {
+    const T = (x) => (MC.i18n ? MC.i18n.t(x) : x), by = new Map();
+    for (const g of S.gifts) {
+      const eff = T(MC.settings.EFFECTS[g.curse] || g.curse), gi = MC.settings.giftInfo(g.gift);
+      if (!by.has(eff)) by.set(eff, []);
+      by.get(eff).push(`${g.every > 1 ? g.every + '× ' : ''}${T(gi.label || g.gift)}`);
+    }
+    const text = [...by].map(([eff, gifts]) => `${gifts.join(', ')} → ${eff}`).join('\n');
+    try { await navigator.clipboard.writeText(text); } catch (err) { return; }
+    const b = e.currentTarget; b.textContent = '📋 Copied';
+    setTimeout(() => { b.textContent = '📋 Copy for TikTok'; }, 2000);
+  };
+
   // ---------- Everything ----------
   function renderAll() {
     sliders('gameSliders', GAME);
@@ -450,6 +467,11 @@
     renderDares();
     $('showGuide').checked = !!S.showGiftGuide;
     $('showGuide').onchange = () => { S.showGiftGuide = $('showGuide').checked; save(); };
+    // TikTok's own gift list (viewers scroll it on their phone): ours goes off the stream, Copy gives the text for it.
+    const syncTikTok = () => { $('showGuide').disabled = !!S.tiktokList; $('copyTikTok').hidden = !S.tiktokList; };
+    $('useTikTok').checked = !!S.tiktokList;
+    $('useTikTok').onchange = () => { S.tiktokList = $('useTikTok').checked; save(); syncTikTok(); };
+    syncTikTok();
     ['move', 'smile', 'blink', 'sound'].forEach((k) => {
       const c = $('r-' + k);
       c.checked = !!S.lightRules[k];

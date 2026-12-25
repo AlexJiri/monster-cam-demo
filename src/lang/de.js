@@ -480,4 +480,7 @@ MC.i18n.add('de', [
   "✨ Bonus für neues Spiel",
   "✨ Bonus für neues Spiel bis {date}",
   "{a} Gratisrunden, bei jedem Spiel. Ein Spiel gekauft?",
+  "Stattdessen die Geschenkliste von TikTok nutzen",
+  "📋 Für TikTok kopieren",
+  "Unsere Liste wird im Spiel gezeichnet, also sieht sie jeder Zuschauer im Stream (eine lange Liste blättert von selbst um). Die Liste von TikTok öffnen die Zuschauer über den Geschenk-Button auf dem Handy und können darin scrollen. So nutzt du sie: unsere kopieren und bei den Geschenk-Aktionen von TikTok LIVE einfügen (TikTok nimmt bis zu 6). Solange die TikTok-Liste an ist, wird unsere im Stream ausgeblendet.",
 ]);

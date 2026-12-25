@@ -480,4 +480,7 @@ MC.i18n.add('fr', [
   "✨ Bonus nouveau jeu",
   "✨ Bonus nouveau jeu jusqu’au {date}",
   "{a} manches gratuites, pour chaque jeu. Tu as acheté un jeu ?",
+  "Utiliser plutôt la liste de cadeaux de TikTok",
+  "📋 Copier pour TikTok",
+  "Notre liste est dessinée dans le jeu, donc chaque spectateur la voit en live (une longue liste change de page toute seule). La liste de TikTok, les spectateurs l’ouvrent depuis le bouton cadeaux sur leur téléphone et peuvent la faire défiler. Pour l’utiliser : copie la nôtre, puis colle-la dans les actions de cadeaux de TikTok LIVE (TikTok en prend jusqu’à 6). Tant que la liste TikTok est activée, la nôtre est cachée du live.",
 ]);

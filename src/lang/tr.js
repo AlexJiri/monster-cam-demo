@@ -480,4 +480,7 @@ MC.i18n.add('tr', [
   "✨ Yeni oyun bonusu",
   "✨ {date} tarihine kadar yeni oyun bonusu",
   "Her oyun için {a} ücretsiz tur. Bir oyun mu aldın?",
+  "Bunun yerine TikTok hediye listesini kullan",
+  "📋 TikTok için kopyala",
+  "Bizim listemiz oyunun içinde çizilir, yani yayında her izleyici görür (uzun bir liste kendi kendine sayfa değiştirir). TikTok listesini izleyiciler telefonlarındaki hediye düğmesinden açar ve kaydırabilir. Kullanmak için: bizimkini kopyala, sonra TikTok LIVE hediye eylemlerine yapıştır (TikTok en fazla 6 alır). TikTok listesi açıkken bizimki yayında gizlenir.",
 ]);
