@@ -1,8 +1,5 @@
 {
-  "caught": ["caught.mp3"],
   "groan": ["groan.mp3"],
-  "growl": ["growl.mp3"],
-  "heartbeat": ["heartbeat.mp3"],
   "siren": ["siren.mp3"],
   "squeaks": ["squeaks.mp3"],
   "wheel": ["wheel.mp3"]

@@ -2,11 +2,16 @@
 
 The game plays a recorded sound when this folder has one, and makes it procedurally otherwise, so any sound can be added on its own. Several files for one sound are fine: a random one plays each time, a little faster or slower each time.
 
+## Folders
+
+- `common/`: sounds every game uses (caught, growl, heartbeat).
+- `<game id>/` (`ward13/`, `basement/`, `fullmoon/`…): that game's own. A file here wins over a common one with the same name, so a game can have its own growl or scream. No game name in the file names: the folder says it.
+
 ## How to add one
 
 1. Download a file (mp3, ogg or wav; keep it short and trim the silence at the start).
-2. Put it here, named after the sound: `click-1.mp3`, `click-2.mp3`, …
-3. List it in `sounds.json`:
+2. Put it in the right folder, named after the sound: `click-1.mp3`, `click-2.mp3`, …
+3. List it in that folder's `sounds.json`:
 
 ```json
 {

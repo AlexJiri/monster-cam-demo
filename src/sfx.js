@@ -1,4 +1,5 @@
-// Sound effects (Web Audio). Recorded sounds from src/sounds (listed in src/sounds/sounds.json, free CC0 files)
+// Sound effects (Web Audio). Recorded sounds from src/sounds/common (every game) and src/sounds/<game> (that game's own,
+// it wins over a common one with the same name), each folder listed in its sounds.json (free CC0 / Pixabay files)
 // play when there is one for that sound; every other sound is made procedurally here, so nothing is ever silent.
 // The browser only allows audio after a click, so call MC.sfx.unlock() from a button handler.
 // Sounds come in groups, each with its own volume (the streamer's sound mixer in the game panel):
@@ -26,20 +27,34 @@
   }
 
   // ---------- Recorded sounds ----------
-  // src/sounds/sounds.json: { "click": ["click-1.mp3", "click-2.mp3"], "hoho": [...], ... }. Several files per sound
-  // = a random one each time. Each play also varies a little (speed, loudness, left/right).
-  const samples = {}; // name -> [AudioBuffer]
-  async function loadSamples() {
-    let list = {};
-    try { list = await fetch('src/sounds/sounds.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})); } catch (e) { return; }
-    for (const [name, files] of Object.entries(list)) {
-      for (const f of [].concat(files)) {
-        try {
-          const buf = await fetch('src/sounds/' + encodeURIComponent(f)).then((r) => r.arrayBuffer());
-          (samples[name] = samples[name] || []).push(trimStart(await ctx.decodeAudioData(buf)));
-        } catch (e) { /* a missing or broken file: that sound stays procedural */ }
+  // src/sounds/<folder>/sounds.json: { "click": ["click-1.mp3", "click-2.mp3"], ... }. Several files per sound = a random
+  // one each time. Each play also varies a little (speed, loudness, left/right). Folders: 'common' and one per game.
+  const banks = {}; // folder -> { name -> [AudioBuffer] } (a promise while it loads)
+  const gameId = () => (MC.edition && MC.edition.GAME) || '';
+  function loadBank(folder) {
+    if (banks[folder] || !ctx) return;
+    const bank = {};
+    banks[folder] = bank;
+    (async () => {
+      let list = {};
+      try { list = await fetch(`src/sounds/${folder}/sounds.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})); } catch (e) { return; }
+      for (const [name, files] of Object.entries(list)) {
+        for (const file of [].concat(files)) {
+          try {
+            const buf = await fetch(`src/sounds/${folder}/${encodeURIComponent(file)}`).then((r) => r.arrayBuffer());
+            (bank[name] = bank[name] || []).push(trimStart(await ctx.decodeAudioData(buf)));
+          } catch (e) { /* a missing or broken file: that sound stays procedural */ }
+        }
       }
-    }
+    })();
+  }
+  function loadSamples() { loadBank('common'); if (gameId()) loadBank(gameId()); }
+  // The recordings of a sound for the game being played: its own, else the common ones (null = none).
+  function recorded(name) {
+    const game = gameId();
+    if (game) loadBank(game); // a game picked after the sounds first loaded
+    const own = banks[game] && banks[game][name], list = own && own.length ? own : banks.common && banks.common[name];
+    return list && list.length ? list : null;
   }
   // Downloaded files often start with a bit of silence: cut it (keeping 10 ms), so the sound lands on time.
   function trimStart(buf) {
@@ -55,8 +70,8 @@
   // Play a recorded sound if there is one: returns how long it lasts (s), or false when there isn't one (the caller
   // makes it procedurally).
   function sample(name, group, volume = 1, { pan, rate = vary(1, 0.06), busyMs, maxSec } = {}) {
-    const list = samples[name];
-    if (!ctx || !list || !list.length) return false;
+    const list = ctx && recorded(name);
+    if (!list) return false;
     const buf = list[Math.floor(Math.random() * list.length)];
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = buf; src.playbackRate.value = rate;
@@ -278,7 +293,7 @@
   // would deafen the microphone for the whole last half minute. Echo cancellation keeps it out of the mic.
   function heartbeat(volume = 0.4, dub = false) {
     if (!ctx) return;
-    if (dub && samples.heartbeat && samples.heartbeat.length) return;
+    if (dub && recorded('heartbeat')) return;
     if (sample('heartbeat', 'tension', volume * 2, { pan: 0, rate: 1, busyMs: 250, maxSec: 0.75 })) return;
     busy(250); // the microphone ignores it too (it was the one game sound it could hear)
     const t = ctx.currentTime;
