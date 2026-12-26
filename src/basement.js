@@ -71,11 +71,12 @@
         // Down the stairs (now and then it stops halfway to look), a stare at the bottom, a dash across the back of the
         // cellar (behind the streamer, so quick), maybe a last look just before the hole, then into it.
         const down = rand(5200, 6400) * (1 - 0.2 * k), mid = Math.random() < 0.5 ? rand(0.4, 0.6) : 0;
-        const stops = { foot: !mid || Math.random() < 0.7, hole: Math.random() < 0.6 };
+        const stops = { foot: Math.random() < 0.35, hole: Math.random() < 0.6 };
+        if (!mid && !stops.foot && !stops.hole) stops.hole = true; // it always stops somewhere to look
         const legs = mid ? [{ kind: 'stairs', q0: 0, q1: mid, dur: down * mid }, { kind: 'stairsLook', q: mid, dur: glare() },
           { kind: 'stairs', q0: mid, q1: 1, dur: down * (1 - mid) }] : [{ kind: 'stairs', q0: 0, q1: 1, dur: down }];
         if (stops.foot) legs.push({ kind: 'stare', dur: rand(1800, 2600) * (1 - 0.2 * k) + (hunting ? 500 : 0) });
-        legs.push({ kind: 'crawl', x0: 0.84, x1: 0.15, f0: 0.88, f1: 0.79, w0: 0.24, w1: 0.17, dur: rand(1900, 2500) * (1 - 0.2 * k) });
+        legs.push({ kind: 'crawl', x0: 0.9, x1: 0.15, f0: 0.88, f1: 0.79, w0: 0.22, w1: 0.17, dur: rand(1900, 2500) * (1 - 0.2 * k) });
         if (stops.hole) legs.push({ kind: 'holeLook', dur: glare() });
         legs.push({ kind: 'crawl', x0: 0.15, x1: ROOM.hole[0], f0: 0.79, f1: 0.71, w0: 0.17, w1: 0.12, into: true, dur: rand(1100, 1400) });
         return legs;
@@ -126,7 +127,7 @@
           return { im: 'stare', ...r, alpha: 1, eye: eyeOf(r, CELLAR.stare, false), glare: Math.min(1, l / 250, (leg.dur - l) / 250), lock: Math.min(1, l / 700) };
         }
         case 'stare': { // stopped at the foot of the stairs, looking straight at the streamer
-          const w = 0.25 * W, h = w * AR, r = { x: 0.83 * W - 0.5 * w, y: 0.885 * H - CELLAR.stare.box[3] * h, w, h };
+          const w = 0.22 * W, h = w * AR, r = { x: 0.9 * W - 0.5 * w, y: 0.885 * H - CELLAR.stare.box[3] * h, w, h };
           return { im: 'stare', ...r, alpha: 1, eye: eyeOf(r, CELLAR.stare, false), glare: Math.min(1, l / 250), lock: Math.min(1, l / 700) };
         }
         case 'crawl': { // across the back of the cellar, behind the streamer, and into the hole
