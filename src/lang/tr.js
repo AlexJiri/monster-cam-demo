@@ -498,4 +498,9 @@ MC.i18n.add('tr', [
   "İzleyicilerin hediyeleri seni lanetler, peşine kendi adlarını taşıyan bir Crawler gönderir ya da seni kurtarmak için bodrumu kilitler.",
   "Tur durdurulup çıkılsın mı?",
   "■ Durdur ve çık",
+  "❤️ +1 can",
+  "❤️ +1 can (yardım)",
+  "+1 can",
+  "❤️ {who} sana bir can geri verdi!",
+  "🏃 Birkaç izleyici canavarı aynı anda mı gönderiyor? Canavarları birkaç saniye arayla birbiri ardına gelir, asla ikisi birden gelmez.",
 ]);

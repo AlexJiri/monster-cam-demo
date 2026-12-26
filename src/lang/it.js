@@ -498,4 +498,9 @@ MC.i18n.add('it', [
   "I regali degli spettatori ti maledicono, ti mandano contro il loro Crawler con il loro nome sopra o chiudono la cantina per salvarti.",
   "Fermare il round e uscire?",
   "■ Ferma ed esci",
+  "❤️ +1 vita",
+  "❤️ +1 vita (aiuta)",
+  "+1 vita",
+  "❤️ {who} ti ha ridato una vita!",
+  "🏃 Più spettatori mandano il mostro insieme? I loro mostri arrivano uno dopo l’altro, a qualche secondo di distanza, mai due insieme.",
 ]);

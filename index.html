@@ -448,27 +448,27 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.26"></script>
-<script src="src/lang/ro.js?v=0.4.26"></script>
-<script src="src/lang/es.js?v=0.4.26"></script>
-<script src="src/lang/pt.js?v=0.4.26"></script>
-<script src="src/lang/de.js?v=0.4.26"></script>
-<script src="src/lang/fr.js?v=0.4.26"></script>
-<script src="src/lang/it.js?v=0.4.26"></script>
-<script src="src/lang/tr.js?v=0.4.26"></script>
+<script src="src/lang/en.js?v=0.4.27"></script>
+<script src="src/lang/ro.js?v=0.4.27"></script>
+<script src="src/lang/es.js?v=0.4.27"></script>
+<script src="src/lang/pt.js?v=0.4.27"></script>
+<script src="src/lang/de.js?v=0.4.27"></script>
+<script src="src/lang/fr.js?v=0.4.27"></script>
+<script src="src/lang/it.js?v=0.4.27"></script>
+<script src="src/lang/tr.js?v=0.4.27"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.26"></script>
-<script src="src/duel.js?v=0.4.26"></script>
-<script src="src/settings.js?v=0.4.26"></script>
-<script src="src/events.js?v=0.4.26"></script>
-<script src="src/face.js?v=0.4.26"></script>
-<script src="src/segment.js?v=0.4.26"></script>
-<script src="src/curses.js?v=0.4.26"></script>
-<script src="src/sfx.js?v=0.4.26"></script>
-<script src="src/mic.js?v=0.4.26"></script>
-<script src="src/lightson.js?v=0.4.26"></script>
-<script src="src/basement.js?v=0.4.26"></script>
-<script src="src/live.js?v=0.4.26"></script>
+<script src="src/edition.js?v=0.4.27"></script>
+<script src="src/duel.js?v=0.4.27"></script>
+<script src="src/settings.js?v=0.4.27"></script>
+<script src="src/events.js?v=0.4.27"></script>
+<script src="src/face.js?v=0.4.27"></script>
+<script src="src/segment.js?v=0.4.27"></script>
+<script src="src/curses.js?v=0.4.27"></script>
+<script src="src/sfx.js?v=0.4.27"></script>
+<script src="src/mic.js?v=0.4.27"></script>
+<script src="src/lightson.js?v=0.4.27"></script>
+<script src="src/basement.js?v=0.4.27"></script>
+<script src="src/live.js?v=0.4.27"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1430,7 +1430,7 @@
     const names = users.map(esc);
     const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}` : names[0];
     // Duel: what would hurt the streamer goes to the opponent instead (chains and cleanses stay here).
-    if (!fromDuel && DU.state === 'running' && effect !== 'shield' && effect !== 'cleanse') {
+    if (!fromDuel && DU.state === 'running' && effect !== 'shield' && effect !== 'cleanse' && effect !== 'life') {
       MC.duel.send('attack', { effect, users, what });
       banner(`⚔️ ${who} sent ${esc(what)} to @${esc(DU.opponent)}!`, true);
       feed(`⚔️ <b>${who}</b> → @${esc(DU.opponent)}: ${esc(what)}`);
@@ -1447,6 +1447,17 @@
       users.forEach((u) => { if (!savers.includes(u)) savers.push(u); });
       banner(`🧹 ${who} removed ${n} curse${n === 1 ? '' : 's'}!`, true);
       log(`🧹 ${who} cleared the curses.`);
+      return;
+    }
+    if (effect === 'life') {
+      // A life back (never above the start), and the last bite's bandage comes off.
+      if (!round.running || !lives || lives >= S.lives) { log(`❤️ ${who} sent a life, but the lives are full.`); return; }
+      lives++; renderLives();
+      if (game.bites && game.bites.length) game.bites.pop();
+      users.forEach((u) => { if (!savers.includes(u)) savers.push(u); });
+      banner(`❤️ ${who} gave you a life back!`, true);
+      log(`❤️ ${who} gave a life back. Lives: ${lives}`);
+      if (DU.state === 'running') MC.duel.send('lives', { lives, max: S.lives });
       return;
     }
     if (effect === 'eat') {
@@ -1644,7 +1655,7 @@
   // Long lists rotate, 8 lines at a time (4 on a small stage).
   const guidePages = () => {
     // Taps first (as they are), then the gifts that help the streamer (green), then the ones against them (red).
-    const HELPS = ['shield', 'cleanse'], rank = (g) => (g.gift === TAPS ? 0 : HELPS.includes(g.curse) ? 1 : 2);
+    const HELPS = ['shield', 'cleanse', 'life'], rank = (g) => (g.gift === TAPS ? 0 : HELPS.includes(g.curse) ? 1 : 2);
     const byEffect = new Map(), kind = new Map();
     [...S.gifts].sort((a, b) => rank(a) - rank(b) || info(a.gift).coins - info(b.gift).coins).forEach((g) => {
       const effect = effectShort(g.curse);

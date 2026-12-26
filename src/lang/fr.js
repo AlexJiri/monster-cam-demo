@@ -498,4 +498,9 @@ MC.i18n.add('fr', [
   "Les cadeaux des spectateurs te maudissent, envoient leur propre Crawler à tes trousses avec leur nom, ou ferment la cave pour te sauver.",
   "Arrêter la manche et quitter ?",
   "■ Arrêter et quitter",
+  "❤️ +1 vie",
+  "❤️ +1 vie (aide)",
+  "+1 vie",
+  "❤️ {who} t’a rendu une vie !",
+  "🏃 Plusieurs spectateurs envoient le monstre en même temps ? Leurs monstres arrivent l’un après l’autre, à quelques secondes d’écart, jamais deux à la fois.",
 ]);

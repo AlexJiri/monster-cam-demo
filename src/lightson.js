@@ -43,6 +43,7 @@
     // its feet (x) and its eyes; all stand on the same line.
     walker: { ar: 652 / 869, top: 0.015, bottom: 0.982, cx: [0.474, 0.491, 0.4995], eye: [[0.461, 0.157], [0.508, 0.15], [0.473, 0.168]] },
   };
+  const HUNT_GAP = 2500; // ms of quiet between two viewers' hunts in a row (they never come at the same time)
   const rand = (a, b) => a + Math.random() * (b - a);
   const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -210,7 +211,7 @@
       if (this.phase === 'off' || this.phase === 'eaten') return false;
       if (effect === 'sweep') {
         this.pending.push(user);
-        if (this.phase === 'idle') this.nextAt = now;
+        if (this.phase === 'idle') this.nextAt = Math.min(this.nextAt, Math.max(now, this.t0 + HUNT_GAP));
         return true;
       }
       if (effect === 'stare') {
@@ -245,7 +246,7 @@
       switch (this.phase) {
         case 'idle':
           this.beam = null;
-          if (now >= this.nextAt || this.pending.length) {
+          if (now >= this.nextAt || (this.pending.length && now - this.t0 >= HUNT_GAP)) { // queued hunts: one at a time, HUNT_GAP apart
             // A gift turns the next pass into a hunt that homes in on the streamer.
             const hunting = this.pending.length > 0;
             const by = hunting ? this.pending.shift() : null;

@@ -498,4 +498,9 @@ MC.i18n.add('ro', [
   "Cadourile viewerilor te blestemă, trimit după tine propriul lor Crawler cu numele lor pe el sau încuie pivnița ca să te salveze.",
   "Oprești runda și ieși?",
   "■ Oprește și ieși",
+  "❤️ +1 viață",
+  "❤️ +1 viață (ajută)",
+  "+1 viață",
+  "❤️ {who} ți-a dat o viață înapoi!",
+  "🏃 Mai mulți vieweri trimit monstrul deodată? Monștrii lor vin unul după altul, la câteva secunde distanță, niciodată doi odată.",
 ]);

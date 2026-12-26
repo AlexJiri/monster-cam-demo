@@ -50,7 +50,7 @@
       { gift: 'Rose', every: 1, curse: 'blink' },
       { gift: 'TikTok', every: 1, curse: 'smile' },
       { gift: 'Finger Heart', every: 1, curse: 'move' },
-      { gift: 'Doughnut', every: 1, curse: 'sweep' },
+      { gift: 'Hand Hearts', every: 1, curse: 'sweep' },
       { gift: 'Galaxy', every: 1, curse: 'rampage' },
       { gift: 'Lion', every: 1, curse: 'eat' },
       { gift: '__taps__', every: 200, curse: 'shield' }, // likes (taps): every 200 chain the monster
@@ -205,7 +205,7 @@
     { id: 'curses', effects: ['curse', 'blink', 'smile', 'move', 'sound', 'all'] },
     { id: 'hunter', effects: ['sweep', 'stare'] },
     { id: 'big', effects: ['rampage', 'eat'] },
-    { id: 'helpers', effects: ['shield', 'cleanse'] },
+    { id: 'helpers', effects: ['shield', 'cleanse', 'life'] },
   ];
 
   // Every effect a gift can have, in the order the settings list them.
@@ -222,6 +222,7 @@
     eat: '🩸 Eaten on the spot',
     shield: '🛡️ Chain the monster (helps)',
     cleanse: '🧹 Remove all curses (helps)',
+    life: '❤️ +1 life (helps)', // gives back a lost life (and takes off its bandage)
   };
 
   // Difficulty in one tap: lives, how often the monster comes, chains, how many curses at once and how long they

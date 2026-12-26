@@ -498,4 +498,9 @@ MC.i18n.add('es', [
   "Los regalos de los espectadores te maldicen, mandan a por ti su propio Crawler con su nombre o cierran el sótano para salvarte.",
   "¿Paras la ronda y sales?",
   "■ Parar y salir",
+  "❤️ +1 vida",
+  "❤️ +1 vida (ayuda)",
+  "+1 vida",
+  "❤️ ¡{who} te devolvió una vida!",
+  "🏃 ¿Varios espectadores envían el monstruo a la vez? Sus monstruos llegan uno tras otro, con unos segundos entre ellos, nunca dos a la vez.",
 ]);

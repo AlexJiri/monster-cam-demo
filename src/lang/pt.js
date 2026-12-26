@@ -498,4 +498,9 @@ MC.i18n.add('pt', [
   "Os presentes dos espectadores te amaldiçoam, mandam atrás de você o próprio Crawler com o nome deles ou trancam o porão para te salvar.",
   "Parar a rodada e sair?",
   "■ Parar e sair",
+  "❤️ +1 vida",
+  "❤️ +1 vida (ajuda)",
+  "+1 vida",
+  "❤️ {who} te devolveu uma vida!",
+  "🏃 Vários espectadores enviam o monstro ao mesmo tempo? Os monstros deles vêm um depois do outro, com alguns segundos de intervalo, nunca dois ao mesmo tempo.",
 ]);

@@ -498,4 +498,9 @@ MC.i18n.add('de', [
   "Die Geschenke der Zuschauer verfluchen dich, schicken dir ihren eigenen Crawler mit ihrem Namen hinterher oder schließen den Keller ab, um dich zu retten.",
   "Runde stoppen und verlassen?",
   "■ Stoppen und verlassen",
+  "❤️ +1 Leben",
+  "❤️ +1 Leben (hilft)",
+  "+1 Leben",
+  "❤️ {who} hat dir ein Leben zurückgegeben!",
+  "🏃 Mehrere Zuschauer schicken das Monster gleichzeitig? Ihre Monster kommen nacheinander, ein paar Sekunden auseinander, nie zwei auf einmal.",
 ]);

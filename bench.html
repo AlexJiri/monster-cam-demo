@@ -182,6 +182,7 @@
     <div class="rule ruleHead"><span>How many</span><span></span><span>Gifts (pick one or more)</span><span></span><span>What it does</span><span>Curse lasts</span><span></span></div>
     <div id="rulesBad"></div>
     <button data-addrule="bad">+ Add a row</button>
+    <p class="hint">🏃 Several viewers send the monster at once? Their monsters come one after another, a few seconds apart, never two at a time.</p>
     <h3 class="goodTitle">🛡️ Help the streamer <small class="hint">· chain the monster, remove curses</small></h3>
     <div id="rulesGood"></div>
     <button data-addrule="good">+ Add a row</button>
@@ -239,18 +240,18 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.26"></script>
-<script src="src/lang/ro.js?v=0.4.26"></script>
-<script src="src/lang/es.js?v=0.4.26"></script>
-<script src="src/lang/pt.js?v=0.4.26"></script>
-<script src="src/lang/de.js?v=0.4.26"></script>
-<script src="src/lang/fr.js?v=0.4.26"></script>
-<script src="src/lang/it.js?v=0.4.26"></script>
-<script src="src/lang/tr.js?v=0.4.26"></script>
+<script src="src/lang/en.js?v=0.4.27"></script>
+<script src="src/lang/ro.js?v=0.4.27"></script>
+<script src="src/lang/es.js?v=0.4.27"></script>
+<script src="src/lang/pt.js?v=0.4.27"></script>
+<script src="src/lang/de.js?v=0.4.27"></script>
+<script src="src/lang/fr.js?v=0.4.27"></script>
+<script src="src/lang/it.js?v=0.4.27"></script>
+<script src="src/lang/tr.js?v=0.4.27"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs"));</script>
-<script src="src/settings.js?v=0.4.26"></script>
-<script src="src/events.js?v=0.4.26"></script>
-<script src="src/face.js?v=0.4.26"></script>
+<script src="src/settings.js?v=0.4.27"></script>
+<script src="src/events.js?v=0.4.27"></script>
+<script src="src/face.js?v=0.4.27"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   let S = MC.settings.load();
@@ -310,7 +311,7 @@
   let CAT = [...MC.settings.CATALOG].sort((a, b) => a.coins - b.coins);
   MC.settings.refreshCatalog().then((ok) => { if (ok) { CAT = [...MC.settings.CATALOG].sort((a, b) => a.coins - b.coins); renderRules(); } });
   const TAPS = MC.settings.TAPS, FOLLOW = MC.settings.FOLLOW;
-  const HELP = ['shield', 'cleanse'];
+  const HELP = ['shield', 'cleanse', 'life'];
   const TIMED = ['curse', 'blink', 'smile', 'move', 'sound', 'all']; // effects that last some seconds
   const isHelp = (g) => HELP.includes(g.curse);
   const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
