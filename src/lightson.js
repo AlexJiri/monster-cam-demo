@@ -28,13 +28,13 @@
   const HEAD = { crawler: '#cfc8bd', patient: '#39423f', hunter: '#120d16', krampus: KRAMPUS_FUR, santa: '#3d0c10', rudolf: '#2a1d14', zombie: '#26322a' };
   const SANTA_RED = '#5a0d12', SANTA_FUR = '#d9d4c8', ZOMBIE_SKIN = '#2f3d2f';
   // Photo scenes: painted pictures behind the streamer (see drawPhotoScene).
-  const PHOTO = { ward13: { dir: 'src/scenes/ward13/', files: ['bg.jpg', 'bed-lying.webp', 'bed-sitting.webp', 'stretcher.webp', 'grab-face.webp', 'grab-hand.webp', 'rat-1.webp', 'rat-2.webp', 'rats-feast.webp', 'stretcher-2.webp', 'stretcher-empty.webp', 'stretcher-empty-2.webp', 'bg-locked.jpg', 'bed-strapped.webp', 'rats-feast-2.webp', 'rats-feast-3.webp', 'walker-1.webp', 'walker-2.webp', 'walker-3.webp', 'cross.webp', 'bg-empty.jpg', 'bg-locked-empty.jpg', 'bed-empty.webp'] } };
+  const PHOTO = { ward13: { dir: 'src/scenes/ward13/', files: ['bg.jpg', 'bed-lying.webp', 'bed-sitting.webp', 'stretcher.webp', 'grab-face.webp', 'grab-hand.webp', 'rat-1.webp', 'rat-2.webp', 'rats-feast.webp', 'stretcher-2.webp', 'stretcher-empty.webp', 'stretcher-empty-2.webp', 'bg-locked.jpg', 'bed-strapped.webp', 'rats-feast-2.webp', 'rats-feast-3.webp', 'walker-1.webp', 'walker-2.webp', 'walker-3.webp', 'cross.webp', 'bg-empty.jpg', 'bg-locked-empty.jpg', 'bed-empty.webp', 'stretcher-look.webp', 'stretcher-2-look.webp'] } };
   // Ward 13's pictures: the drawn part of each (left, top, right, bottom as fractions of the picture), its height /
   // width, and where its eyes are.
   const WARD = {
     bedLying: { box: [0.0442, 0.0902, 0.9599, 0.9632], ar: 543 / 724, eye: [0.172, 0.177] },
     bedSitting: { box: [0.0746, 0.0203, 0.9282, 0.9926], ar: 543 / 724, eye: [0.4742, 0.1056] },
-    stretcher: { box: [0.1602, 0.2781, 0.8287, 0.7587], ar: 543 / 724, eye: [0.373, 0.371] },
+    stretcher: { box: [0.1602, 0.2781, 0.8287, 0.7587], ar: 543 / 724, eye: [0.373, 0.371], lookEye: [0.362, 0.39] }, // lookEye: head turned to the camera (stretcher-look)
     grabFace: { box: [0.2106, 0.0353, 0.7641, 0.9663], ar: 652 / 869, eye: [0.336, 0.318] },
     grabHand: { box: [0.2428, 0, 0.7296, 0.9831], ar: 652 / 869 },
     rat: { box: [0.0115, 0.2791, 0.98, 0.7025], ar: 326 / 434 },
@@ -1174,7 +1174,7 @@
         if (beam.gaze) { // a monster's stare: a faint trail from its eyes and a dim patch where it looks
           c.drawImage(this.beamLight(beam, W, H, '0,0,0', [[0.6, 0.12]]), 0, 0, W, H);
           const g = this.gazeSpot(beam, W, H), sp = c.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r);
-          sp.addColorStop(0, 'rgba(0,0,0,0.55)'); sp.addColorStop(1, 'rgba(0,0,0,0)');
+          sp.addColorStop(0, `rgba(0,0,0,${Math.min(0.85, 0.55 * (beam.strength || 1))})`); sp.addColorStop(1, 'rgba(0,0,0,0)');
           c.fillStyle = sp; c.fillRect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2);
           continue;
         }
@@ -1213,7 +1213,7 @@
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
         if (beam.gaze) { // a red cast where the stare lands
           const g = this.gazeSpot(beam, W, H), sp = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r);
-          sp.addColorStop(0, `rgba(${tint},0.2)`); sp.addColorStop(1, `rgba(${tint},0)`);
+          sp.addColorStop(0, `rgba(${tint},${0.2 * (beam.strength || 1)})`); sp.addColorStop(1, `rgba(${tint},0)`);
           ctx.fillStyle = sp; ctx.fillRect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2);
           ctx.restore(); continue;
         }
@@ -1562,8 +1562,9 @@
     // The stretcher's picture rect (unmirrored; drawn flipped round cx when f < 0) and its monster's eyes.
     cartRect({ cx, f, fl = 0.62, sc = 1 }, W, H) {
       const L = this.wardLayout(W, H), S = WARD.stretcher, iw = L.cart.w * sc, ih = L.cart.h * sc, cw = (S.box[2] - S.box[0]) * iw;
-      const x = cx * W - cw / 2 - S.box[0] * iw, y = fl * H - S.box[3] * ih, ex = x + S.eye[0] * iw;
-      return { x, y, w: iw, h: ih, cx: cx * W, eye: { x: f < 0 ? 2 * cx * W - ex : ex, y: y + S.eye[1] * ih } };
+      const k = this.cartLook || 0, e = [lerp(S.eye[0], S.lookEye[0], k), lerp(S.eye[1], S.lookEye[1], k)]; // its eyes move as it turns its head
+      const x = cx * W - cw / 2 - S.box[0] * iw, y = fl * H - S.box[3] * ih, ex = x + e[0] * iw;
+      return { x, y, w: iw, h: ih, cx: cx * W, eye: { x: f < 0 ? 2 * cx * W - ex : ex, y: y + e[1] * ih } };
     }
     // Where the stretcher can be seen: the doorway, and the ward on its side of the door (not behind the curtain).
     cartClip(c, W, H, bed, st) {
@@ -1637,6 +1638,7 @@
         // The strapped monster lifts its head and looks round the room while it's wheeled in, whenever its eyes
         // can be seen (not behind the curtain, the wall or the streamer); on a hunt it finds the streamer.
         const st = this.cartNow(now);
+        let looking = false;
         if (st && !st.empty) {
           const r = this.cartRect(st, W, H), p = Math.min(1, t / P.dur);
           const seen = (st.fl > 0.64 || this.cartSeen(r.eye.x, r.eye.y, W, H, this.cart.bed)) && !this.hiddenAt(r.eye.x, r.eye.y, W, H);
@@ -1645,14 +1647,18 @@
             if (!this.cartGrowl) { this.cartGrowl = true; MC.sfx.growl(0.8, 0.8); }
             const k = (p - P.g0) / (P.g1 - P.g0);
             pose.glare = Math.min(1, k * 8, (1 - k) * 8, st.leg.stare ? 1 : 0.7);
-            // Stopped in the doorway it finds the streamer and holds them; rolling, it just looks round.
-            this.beam = gaze(r.eye, st.leg.stare ? Math.min(1, st.t / 700) : P.hunting ? 0.5 : 0.2);
+            // Stopped in the doorway it finds the streamer and holds them; rolling, its eyes stay on them too, only
+            // less steadily. It turns its head to the camera (stretcher-look) and its stare lights the face more.
+            looking = true;
+            this.beam = { ...gaze(r.eye, st.leg.stare ? Math.min(1, st.t / 700) : P.hunting ? 0.8 : 0.6), strength: 1 + 0.8 * (this.cartLook || 0) };
           }
         }
+        const dt = Math.min(100, now - (this.cartLookT || now)); this.cartLookT = now;
+        this.cartLook = Math.max(0, Math.min(1, (this.cartLook || 0) + (looking ? 1 : -1) * dt / 200));
       }
       this.wardPose = pose;
       if (now >= this.end) {
-        this.beam = null; this.wardPose = null; this.cartGrowl = false;
+        this.beam = null; this.wardPose = null; this.cartGrowl = false; this.cartLook = 0;
         this.set('idle', now);
         this.nextAt = now + this.gap();
       }
@@ -1783,6 +1789,8 @@
           c.save(); this.cartClip(c, W, H, this.cart.bed, st); c.globalAlpha = alpha;
           if (st.f < 0) { c.translate(2 * r.cx, 0); c.scale(-1, 1); }
           c.drawImage(im, r.x, r.y + bob, r.w, r.h);
+          const look = !st.empty && this.cartLook > 0 ? (frame === 2 && ok(img['stretcher-2-look']) ? img['stretcher-2-look'] : img['stretcher-look']) : null; // the head turned to the camera
+          if (ok(look)) { c.globalAlpha = alpha * this.cartLook; c.drawImage(look, r.x, r.y + bob, r.w, r.h); }
           // Putting the patient in: it fades off the stretcher while it fades into the bed (never two of it).
           if (st.leg.drop && ok(img['stretcher-empty'])) {
             const x = Math.max(0, Math.min(1, (st.t - 450) / 500));
