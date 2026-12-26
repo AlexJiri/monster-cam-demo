@@ -1228,10 +1228,12 @@
       if (pts) {
         for (const [type, y, rx, ry] of [['blink', pts.eyesY, pts.w * 0.42, pts.h * 0.12], ['smile', pts.mouthY, pts.w * 0.28, pts.h * 0.1]]) {
           if (!this.curses.some((x) => x.type === type)) continue;
-          const g = c.createRadialGradient(pts.cx, y, 0, pts.cx, y, rx * 1.2);
-          g.addColorStop(0, 'rgba(0,0,0,0.22)'); g.addColorStop(0.7, 'rgba(0,0,0,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-          c.fillStyle = g;
-          c.beginPath(); c.ellipse(pts.cx, y, rx * 1.2, ry * 1.6, 0, 0, TAU); c.fill();
+          // An oval glow that fades out all the way to its edge (squashed circle: no hard top or bottom line).
+          const g = c.createRadialGradient(0, 0, 0, 0, 0, rx * 1.2);
+          g.addColorStop(0, 'rgba(0,0,0,0.22)'); g.addColorStop(0.6, 'rgba(0,0,0,0.1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+          c.save(); c.translate(pts.cx, y); c.scale(1, (ry * 1.6) / (rx * 1.2));
+          c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx * 1.2, 0, TAU); c.fill();
+          c.restore();
         }
       }
       if (this.phase === 'stare') {
@@ -1734,10 +1736,12 @@
     releaseRats(now) {
       const q = this.ratQ, live = (this.namedRats = (this.namedRats || []).filter((r) => now - r.at < r.dur));
       if (!q || !q.length || now < (this.ratAt || 0) || live.length >= RATS_MAX) return;
-      const spots = [0.36, 0.45, 0.55, 0.64].filter((x) => !live.some((r) => Math.abs(r.x - x) < 0.06));
-      if (!spots.length) return;
-      const ltr = Math.random() < 0.5, x = spots[Math.floor(Math.random() * spots.length)] + rand(-0.02, 0.02);
-      const r = { name: q.shift(), at: now, ltr, x, y: rand(0.94, 0.97), s: rand(1.1, 1.25), run: rand(900, 1200), bite: 750, off: rand(800, 1050), ph: rand(0, TAU) };
+      // Three lanes at the streamer's feet, clear of the feed (left) and the curse cards (right); the middle one's
+      // name rides higher, so neighbouring names never overlap.
+      const lanes = [0, 1, 2].filter((i) => !live.some((r) => r.lane === i));
+      if (!lanes.length) return;
+      const lane = lanes[Math.floor(Math.random() * lanes.length)], ltr = Math.random() < 0.5, x = [0.36, 0.5, 0.64][lane] + rand(-0.01, 0.01);
+      const r = { name: q.shift(), at: now, ltr, x, lane, y: rand(0.94, 0.97), s: rand(1.1, 1.25), run: rand(900, 1200), bite: 750, off: rand(800, 1050), ph: rand(0, TAU) };
       r.dur = r.run + r.bite + r.off;
       live.push(r);
       this.ratAt = now + RATS_EVERY;
@@ -1764,7 +1768,7 @@
         // The name, small and pale, riding over the rat.
         ctx.save(); ctx.globalAlpha = 0.85 * a; ctx.font = `800 ${fs}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.lineWidth = fs * 0.25; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.fillStyle = '#ffe0d8'; ctx.shadowColor = '#ff5a40'; ctx.shadowBlur = 10;
-        const ny = y - run - WARD.rat.box[3] * h * 0.75 - fs * 0.4;
+        const ny = y - run - WARD.rat.box[3] * h * 0.75 - fs * (r.lane === 1 ? 1.8 : 0.4);
         ctx.strokeText('@' + r.name, x * W, ny); ctx.fillText('@' + r.name, x * W, ny); ctx.restore();
       }
     }

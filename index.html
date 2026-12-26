@@ -452,27 +452,27 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.34"></script>
-<script src="src/lang/ro.js?v=0.4.34"></script>
-<script src="src/lang/es.js?v=0.4.34"></script>
-<script src="src/lang/pt.js?v=0.4.34"></script>
-<script src="src/lang/de.js?v=0.4.34"></script>
-<script src="src/lang/fr.js?v=0.4.34"></script>
-<script src="src/lang/it.js?v=0.4.34"></script>
-<script src="src/lang/tr.js?v=0.4.34"></script>
+<script src="src/lang/en.js?v=0.4.35"></script>
+<script src="src/lang/ro.js?v=0.4.35"></script>
+<script src="src/lang/es.js?v=0.4.35"></script>
+<script src="src/lang/pt.js?v=0.4.35"></script>
+<script src="src/lang/de.js?v=0.4.35"></script>
+<script src="src/lang/fr.js?v=0.4.35"></script>
+<script src="src/lang/it.js?v=0.4.35"></script>
+<script src="src/lang/tr.js?v=0.4.35"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.34"></script>
-<script src="src/duel.js?v=0.4.34"></script>
-<script src="src/settings.js?v=0.4.34"></script>
-<script src="src/events.js?v=0.4.34"></script>
-<script src="src/face.js?v=0.4.34"></script>
-<script src="src/segment.js?v=0.4.34"></script>
-<script src="src/curses.js?v=0.4.34"></script>
-<script src="src/sfx.js?v=0.4.34"></script>
-<script src="src/mic.js?v=0.4.34"></script>
-<script src="src/lightson.js?v=0.4.34"></script>
-<script src="src/basement.js?v=0.4.34"></script>
-<script src="src/live.js?v=0.4.34"></script>
+<script src="src/edition.js?v=0.4.35"></script>
+<script src="src/duel.js?v=0.4.35"></script>
+<script src="src/settings.js?v=0.4.35"></script>
+<script src="src/events.js?v=0.4.35"></script>
+<script src="src/face.js?v=0.4.35"></script>
+<script src="src/segment.js?v=0.4.35"></script>
+<script src="src/curses.js?v=0.4.35"></script>
+<script src="src/sfx.js?v=0.4.35"></script>
+<script src="src/mic.js?v=0.4.35"></script>
+<script src="src/lightson.js?v=0.4.35"></script>
+<script src="src/basement.js?v=0.4.35"></script>
+<script src="src/live.js?v=0.4.35"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1503,10 +1503,10 @@
     if (effect === 'eat') {
       // The biggest gifts: straight to the jaws, chains or not.
       if (caught(`fed to the monster by ${who}`, by)) {
-        feed(`🎁 <b>${who}</b> ${EFFECT_TEXT.eat}`);
+        feed(`${info(what).img ? giftPic(what) : "🎁"} <b>${who}</b> ${EFFECT_TEXT.eat}`);
         log(`🎁 ${who} sent ${esc(what)} → eaten on the spot`);
       } else {
-        feed(`🎁 <b>${who}</b>'s ${esc(what)} missed: the streamer is reviving 💫`);
+        feed(`${info(what).img ? giftPic(what) : "🎁"} <b>${who}</b>'s ${esc(what)} missed: the streamer is reviving 💫`);
         log(`💫 ${who}'s ${esc(what)} came during the revive: no life lost.`);
       }
       return;
