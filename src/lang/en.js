@@ -505,4 +505,5 @@ MC.i18n.keys([
   "+1 life",
   "❤️ {who} gave you a life back!",
   "🏃 Several viewers send the monster at once? Their monsters come one after another, a few seconds apart, never two at a time.",
+  "fed you to the monster",
 ]);

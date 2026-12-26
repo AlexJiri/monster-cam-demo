@@ -43,6 +43,7 @@
     // its feet (x) and its eyes; all stand on the same line.
     walker: { ar: 652 / 869, top: 0.015, bottom: 0.982, cx: [0.474, 0.491, 0.4995], eye: [[0.461, 0.157], [0.508, 0.15], [0.473, 0.168]] },
   };
+  const RATS_MAX = 3, RATS_EVERY = 900, RATS_QUEUE = 30; // cursing viewers' named rats in Ward 13 (see namedRat)
   const HUNT_GAP = 2500; // ms of quiet between two viewers' hunts in a row (they never come at the same time)
   const rand = (a, b) => a + Math.random() * (b - a);
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -186,7 +187,7 @@
     stop(now) {
       this.set('off', now); this.lit = false; this.beam = null; this.voidBeams = []; this.emerges = []; this.pending = [];
       this.monster.x = -0.2; this.monster.moving = false; this.wardPose = null; this.rats = []; this.feast = null; this.cart = null;
-      this.cellarPose = null; this.spiders = []; this.spiderQ = []; this.lockedBy = null;
+      this.cellarPose = null; this.spiders = []; this.spiderQ = []; this.lockedBy = null; this.namedRats = []; this.ratQ = [];
       this.tracesLeft = true;
     }
     clearTraces() {
@@ -228,12 +229,13 @@
     }
 
     // Called by the game when the streamer gets caught (by the light or by a curse).
-    eat(now, face) {
+    eat(now, face, by = null) {
       MC.sfx.caught();
       if (this.s.monster === 'zombie') this.zombified++; // each bite turns the streamer a bit more into one of them
       this.hitDone = false; // the attack's own sound plays once, at its hit
       this.lit = false;
       this.set('eaten', now, { end: now + 1600, eatBox: face && face.box ? { ...face.box } : null });
+      this.eatenBy = by ? { name: String(by).replace(/^@/, ''), at: now } : null; // shown big, see drawEatenBy
     }
 
     update(now, face) {
@@ -509,6 +511,26 @@
       if (now < this.shieldUntil && this.s.monster !== 'patient' && this.s.monster !== 'crawler') this.drawChains(now, W, H); // the ward / the cellar locks down instead
       if (this.intensity > 0.5 && this.phase !== 'off') this.drawHeartbeat(now, W, H);
       if (this.finale) this.drawFinale(now, face, W, H);
+      if (this.eatenBy) this.drawEatenBy(now, W, H);
+      ctx.restore();
+    }
+
+    // Who fed the streamer to the monster: their name, big and clear in the middle, for a few seconds.
+    drawEatenBy(now, W, H) {
+      const t = now - this.eatenBy.at, end = 3800;
+      if (t > end) { this.eatenBy = null; return; }
+      const a = Math.min(1, (t - 250) / 300, (end - t) / 500);
+      if (a <= 0) return;
+      const ctx = this.ctx, fs = Math.round(Math.min(W * 0.075, H * 0.1)), small = Math.round(fs * 0.38), y = H * 0.36;
+      const name = '@' + this.eatenBy.name, line = MC.i18n ? MC.i18n.t('fed you to the monster') : 'fed you to the monster';
+      ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `900 ${fs}px system-ui, sans-serif`;
+      let k = Math.min(1, (W * 0.9) / Math.max(1, ctx.measureText(name).width)); // a long name still fits
+      ctx.font = `900 ${Math.round(fs * k)}px system-ui, sans-serif`;
+      ctx.lineWidth = fs * k * 0.16; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.fillStyle = '#ff5a48'; ctx.shadowColor = '#ff1a0a'; ctx.shadowBlur = 22;
+      ctx.strokeText(name, W / 2, y); ctx.fillText(name, W / 2, y);
+      ctx.font = `800 ${small}px system-ui, sans-serif`; ctx.lineWidth = small * 0.22; ctx.fillStyle = '#ffe2dc'; ctx.shadowBlur = 8;
+      ctx.strokeText(line, W / 2, y + fs * 0.75); ctx.fillText(line, W / 2, y + fs * 0.75);
       ctx.restore();
     }
 
@@ -1686,6 +1708,54 @@
         else this.addRat(at, [-0.12, y + rand(-0.02, 0.02), s], rand(1750, 2600), false, [1.12, y, s]);
       }
     }
+    // A cursing viewer's rat (Ward 13): it runs in along the floor right in front of the camera, stops at the
+    // streamer's feet, jumps at them twice (a bite), and runs off the other way, with the viewer's name over it. One
+    // per viewer at a time; a busy live only queues them (RATS_MAX at once, one every RATS_EVERY ms, the latest RATS_QUEUE).
+    namedRat(name) {
+      if (this.s.monster !== 'patient' || this.phase === 'off' || !name) return;
+      name = String(name).replace(/^@/, '');
+      const q = this.ratQ || (this.ratQ = []);
+      if (q.includes(name) || (this.namedRats || []).some((r) => r.name === name)) return;
+      q.push(name);
+      if (q.length > RATS_QUEUE) q.splice(0, q.length - RATS_QUEUE);
+    }
+    releaseRats(now) {
+      const q = this.ratQ, live = (this.namedRats = (this.namedRats || []).filter((r) => now - r.at < r.dur));
+      if (!q || !q.length || now < (this.ratAt || 0) || live.length >= RATS_MAX) return;
+      const spots = [0.36, 0.45, 0.55, 0.64].filter((x) => !live.some((r) => Math.abs(r.x - x) < 0.06));
+      if (!spots.length) return;
+      const ltr = Math.random() < 0.5, x = spots[Math.floor(Math.random() * spots.length)] + rand(-0.02, 0.02);
+      const r = { name: q.shift(), at: now, ltr, x, y: rand(0.94, 0.97), s: rand(1.1, 1.25), run: rand(900, 1200), bite: 750, off: rand(800, 1050), ph: rand(0, TAU) };
+      r.dur = r.run + r.bite + r.off;
+      live.push(r);
+      this.ratAt = now + RATS_EVERY;
+    }
+    drawNamedRats(now, W, H) {
+      this.releaseRats(now);
+      const img = this.photos('ward13'), ok = (im) => im && im.complete && im.naturalWidth;
+      if (!this.namedRats.length || !ok(img['rat-1'])) return;
+      const ctx = this.ctx, frames = [img['rat-1'], ok(img['rat-2']) ? img['rat-2'] : img['rat-1']], fs = Math.max(12, W * 0.017);
+      for (const r of this.namedRats) {
+        const t = now - r.at, from = r.ltr ? -0.1 : 1.1, to = r.ltr ? 1.1 : -0.1, w = W * 0.12 * r.s, h = w * WARD.rat.ar;
+        let x, y = r.y * H, moving = true, f = r.ltr ? 1 : -1, a = 1;
+        if (t < r.run) x = lerp(from, r.x, 1 - (1 - t / r.run) ** 2);
+        else if (t < r.run + r.bite) { // the bite: two quick jumps at the streamer
+          const b = (t - r.run) / r.bite; x = r.x; moving = false;
+          y -= Math.abs(Math.sin(b * Math.PI * 2)) * H * 0.045;
+          if (!r.bit) { r.bit = true; MC.sfx.squeaks(0.5, 0.45); }
+        } else { const p = (t - r.run - r.bite) / r.off; x = lerp(r.x, to, p * p); a = Math.min(1, (1 - p) * 5); }
+        const run = moving ? Math.abs(Math.sin(t / 60 + r.ph)) * 4 * r.s : 0;
+        ctx.save(); ctx.globalAlpha = a; ctx.translate(x * W, y - run); ctx.scale(f, 1);
+        if (!moving) ctx.rotate(-0.25); // nose up, at the streamer
+        ctx.drawImage(frames[moving ? Math.floor(now / 70 + r.ph) % 2 : 0], -w / 2, -WARD.rat.box[3] * h, w, h);
+        ctx.restore();
+        // The name, small and pale, riding over the rat.
+        ctx.save(); ctx.globalAlpha = 0.85 * a; ctx.font = `800 ${fs}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = fs * 0.25; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.fillStyle = '#ffe0d8'; ctx.shadowColor = '#ff5a40'; ctx.shadowBlur = 10;
+        const ny = y - run - WARD.rat.box[3] * h * 0.75 - fs * 0.4;
+        ctx.strokeText('@' + r.name, x * W, ny); ctx.fillText('@' + r.name, x * W, ny); ctx.restore();
+      }
+    }
     // From the door by default; every ward rat stays behind the streamer.
     addRat(at, [x1, y1, s1], dur, fade, [x0, y0, s0] = [rand(0.265, 0.33), 0.615, 0.3]) {
       (this.rats = this.rats || []).push({ at, dur, fade, x0, y0, s0, x1, y1, s1, ph: rand(0, TAU), back: true });
@@ -1945,6 +2015,7 @@
       }
       ctx.restore();
       this.drawRats(now, W, H, false);
+      this.drawNamedRats(now, W, H); // cursing viewers' rats, at the streamer's feet
       // The viewer who sent it: their name over its head.
       const wk = pose.walker, P = this.wardPlan;
       if (wk && P && P.by && wk.alpha > 0.05) {

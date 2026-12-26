@@ -448,27 +448,27 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.27"></script>
-<script src="src/lang/ro.js?v=0.4.27"></script>
-<script src="src/lang/es.js?v=0.4.27"></script>
-<script src="src/lang/pt.js?v=0.4.27"></script>
-<script src="src/lang/de.js?v=0.4.27"></script>
-<script src="src/lang/fr.js?v=0.4.27"></script>
-<script src="src/lang/it.js?v=0.4.27"></script>
-<script src="src/lang/tr.js?v=0.4.27"></script>
+<script src="src/lang/en.js?v=0.4.28"></script>
+<script src="src/lang/ro.js?v=0.4.28"></script>
+<script src="src/lang/es.js?v=0.4.28"></script>
+<script src="src/lang/pt.js?v=0.4.28"></script>
+<script src="src/lang/de.js?v=0.4.28"></script>
+<script src="src/lang/fr.js?v=0.4.28"></script>
+<script src="src/lang/it.js?v=0.4.28"></script>
+<script src="src/lang/tr.js?v=0.4.28"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.27"></script>
-<script src="src/duel.js?v=0.4.27"></script>
-<script src="src/settings.js?v=0.4.27"></script>
-<script src="src/events.js?v=0.4.27"></script>
-<script src="src/face.js?v=0.4.27"></script>
-<script src="src/segment.js?v=0.4.27"></script>
-<script src="src/curses.js?v=0.4.27"></script>
-<script src="src/sfx.js?v=0.4.27"></script>
-<script src="src/mic.js?v=0.4.27"></script>
-<script src="src/lightson.js?v=0.4.27"></script>
-<script src="src/basement.js?v=0.4.27"></script>
-<script src="src/live.js?v=0.4.27"></script>
+<script src="src/edition.js?v=0.4.28"></script>
+<script src="src/duel.js?v=0.4.28"></script>
+<script src="src/settings.js?v=0.4.28"></script>
+<script src="src/events.js?v=0.4.28"></script>
+<script src="src/face.js?v=0.4.28"></script>
+<script src="src/segment.js?v=0.4.28"></script>
+<script src="src/curses.js?v=0.4.28"></script>
+<script src="src/sfx.js?v=0.4.28"></script>
+<script src="src/mic.js?v=0.4.28"></script>
+<script src="src/lightson.js?v=0.4.28"></script>
+<script src="src/basement.js?v=0.4.28"></script>
+<script src="src/live.js?v=0.4.28"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -545,7 +545,7 @@
     curses.immuneUntil = Math.max(curses.immuneUntil, reviveUntil);
     lives = Math.max(0, lives - 1);
     renderLives();
-    game.eat(now, face.state);
+    game.eat(now, face.state, by);
     game.bite(why); // a lost life leaves a bite on the streamer
     curses.clear();
     catches.push({ by, why });
@@ -1487,6 +1487,7 @@
       picked = effect === 'curse' ? pick(CURSE_TYPES) : effect;
       if (picked === 'all') CURSE_TYPES.forEach((t) => curses.add(t, by, now, seconds)); else curses.add(picked, by, now, seconds);
       if (game.namedSpider) game.namedSpider(by); // The Basement: their name hangs on a spider's thread
+      if (game.namedRat) game.namedRat(by); // Ward 13: their name rides a rat that bites the streamer
     }
     const text = EFFECT_TEXT[effect] || `cursed you: ${S.curses[picked].label}`;
     if (picked === 'sound' && !face.mic && !face.fake) log('🎤 Silence curse sent, but the microphone is off.');

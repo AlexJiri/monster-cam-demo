@@ -503,4 +503,5 @@ MC.i18n.add('pt', [
   "+1 vida",
   "❤️ {who} te devolveu uma vida!",
   "🏃 Vários espectadores enviam o monstro ao mesmo tempo? Os monstros deles vêm um depois do outro, com alguns segundos de intervalo, nunca dois ao mesmo tempo.",
+  "te deu de comer ao monstro",
 ]);

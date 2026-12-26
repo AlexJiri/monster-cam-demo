@@ -503,4 +503,5 @@ MC.i18n.add('ro', [
   "+1 viață",
   "❤️ {who} ți-a dat o viață înapoi!",
   "🏃 Mai mulți vieweri trimit monstrul deodată? Monștrii lor vin unul după altul, la câteva secunde distanță, niciodată doi odată.",
+  "te-a dat monstrului",
 ]);

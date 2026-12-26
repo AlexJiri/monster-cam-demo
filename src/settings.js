@@ -47,15 +47,18 @@
     // `seconds` (none: the curse's own time). Gifts with the same `row` were set together in Settings (one row, several gifts).
     // Kept short on purpose: viewers have to remember it. Gift names must match TikTok's exactly.
     gifts: [
+      // Against the streamer: cheap curses, then the monster, and the dearest gift ends it.
       { gift: 'Rose', every: 1, curse: 'blink' },
-      { gift: 'TikTok', every: 1, curse: 'smile' },
       { gift: 'Finger Heart', every: 1, curse: 'move' },
       { gift: 'Hand Hearts', every: 1, curse: 'sweep' },
       { gift: 'Galaxy', every: 1, curse: 'rampage' },
-      { gift: 'Lion', every: 1, curse: 'eat' },
+      { gift: 'Universe', every: 1, curse: 'eat' },
+      // Help: taps chain the monster, a mid gift clears the curses, a dearer one gives a life back.
       { gift: '__taps__', every: 200, curse: 'shield' }, // likes (taps): every 200 chain the monster
+      { gift: 'Sunglasses', every: 1, curse: 'cleanse' },
+      { gift: 'Perfume', every: 1, curse: 'life' },
     ],
-    giftsVersion: 3,
+    giftsVersion: 4, // a new number resets everyone's gift list to this one, once
     tapsRule: true, // taps are a rule in `gifts` (older saves get converted once)
   };
 

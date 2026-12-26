@@ -503,4 +503,5 @@ MC.i18n.add('tr', [
   "+1 can",
   "❤️ {who} sana bir can geri verdi!",
   "🏃 Birkaç izleyici canavarı aynı anda mı gönderiyor? Canavarları birkaç saniye arayla birbiri ardına gelir, asla ikisi birden gelmez.",
+  "seni canavara yem etti",
 ]);
