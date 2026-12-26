@@ -68,9 +68,17 @@
       const one = (kind) => {
         if (kind === 'peek') { const g = glare(); return [{ kind: 'peek', g, dur: 450 + g + 450 }]; }
         if (kind === 'ceiling') { const g = glare(); return [{ kind: 'ceiling', x: Math.random() < 0.5 ? 0.27 : 0.73, g, dur: 650 + g + 700 }]; }
-        // Down the stairs, a stare at the bottom, across the back of the cellar and into the hole.
-        return [{ kind: 'stairs', dur: rand(3200, 4000) * (1 - 0.25 * k) }, { kind: 'stare', dur: rand(1800, 2600) * (1 - 0.2 * k) + (hunting ? 500 : 0) },
-          { kind: 'crawl', x0: 0.76, x1: 0.29, dur: rand(4200, 5200) * (1 - 0.2 * k) }];
+        // Down the stairs (now and then it stops halfway to look), a stare at the bottom, a dash across the back of the
+        // cellar (behind the streamer, so quick), maybe a last look just before the hole, then into it.
+        const down = rand(3200, 4000) * (1 - 0.25 * k), mid = Math.random() < 0.5 ? rand(0.4, 0.6) : 0;
+        const stops = { foot: !mid || Math.random() < 0.7, hole: Math.random() < 0.6 };
+        const legs = mid ? [{ kind: 'stairs', q0: 0, q1: mid, dur: down * mid }, { kind: 'stairsLook', q: mid, dur: glare() },
+          { kind: 'stairs', q0: mid, q1: 1, dur: down * (1 - mid) }] : [{ kind: 'stairs', q0: 0, q1: 1, dur: down }];
+        if (stops.foot) legs.push({ kind: 'stare', dur: rand(1800, 2600) * (1 - 0.2 * k) + (hunting ? 500 : 0) });
+        legs.push({ kind: 'crawl', x0: 0.84, x1: 0.15, f0: 0.88, f1: 0.79, w0: 0.24, w1: 0.17, dur: rand(1900, 2500) * (1 - 0.2 * k) });
+        if (stops.hole) legs.push({ kind: 'holeLook', dur: glare() });
+        legs.push({ kind: 'crawl', x0: 0.15, x1: ROOM.hole[0], f0: 0.79, f1: 0.71, w0: 0.17, w1: 0.12, into: true, dur: rand(1100, 1400) });
+        return legs;
       };
       const pool = ['peek', 'peek', 'ceiling', 'stairs', 'stairs'];
       const first = pool[Math.floor(Math.random() * pool.length)];
@@ -106,18 +114,24 @@
           const hold = l > 650 && l < 650 + leg.g;
           return { im: 'ceiling', ...r, alpha: 1, eye: eyeOf(r, CELLAR.ceiling, false), glare: hold ? Math.min(1, (l - 650) / 200, (650 + leg.g - l) / 200) : 0.3 * d, lock: hold ? Math.min(1, (l - 650) / 600) : 0 };
         }
-        case 'stairs': { // head first down the stairs, out of the doorway
-          const q = l / leg.dur, w = lerp(0.14, 0.24, q) * W;
+        case 'stairs': case 'stairsLook': { // head first down the stairs, out of the doorway; stopped halfway, it looks
+          const look = leg.kind === 'stairsLook', q = look ? leg.q : lerp(leg.q0, leg.q1, l / leg.dur), w = lerp(0.14, 0.24, q) * W;
           const r = fit(CELLAR.stairs, lerp(0.9, 0.93, q) * W, lerp(0.3, 0.72, q) * H, w);
-          return { im: 'stairs-' + step(380), ...r, alpha: Math.min(1, l / 500), eye: eyeOf(r, CELLAR.stairs, false), glare: 0.7, lock: hunting ? 0.5 : 0.25 };
+          const g = look ? Math.min(1, l / 200, (leg.dur - l) / 200) : 0;
+          return { im: look ? 'stairs-1' : 'stairs-' + step(380), ...r, alpha: leg.q0 === 0 ? Math.min(1, l / 500) : 1, eye: eyeOf(r, CELLAR.stairs, false),
+            glare: look ? 0.7 + 0.3 * g : 0.7, lock: look ? Math.min(1, l / 600) : hunting ? 0.5 : 0.25 };
+        }
+        case 'holeLook': { // stopped just short of the hole, looking back at the streamer
+          const w = 0.19 * W, h = w * AR, r = { x: 0.15 * W - 0.5 * w, y: 0.8 * H - CELLAR.stare.box[3] * h, w, h };
+          return { im: 'stare', ...r, alpha: 1, eye: eyeOf(r, CELLAR.stare, false), glare: Math.min(1, l / 250, (leg.dur - l) / 250), lock: Math.min(1, l / 700) };
         }
         case 'stare': { // stopped at the foot of the stairs, looking straight at the streamer
           const w = 0.25 * W, h = w * AR, r = { x: 0.83 * W - 0.5 * w, y: 0.885 * H - CELLAR.stare.box[3] * h, w, h };
           return { im: 'stare', ...r, alpha: 1, eye: eyeOf(r, CELLAR.stare, false), glare: Math.min(1, l / 250), lock: Math.min(1, l / 700) };
         }
         case 'crawl': { // across the back of the cellar, behind the streamer, and into the hole
-          const q = l / leg.dur, flip = leg.x1 > leg.x0, w = lerp(0.2, 0.17, q) * W, h = w * AR, fl = lerp(0.82, 0.74, q) * H;
-          const into = clamp((l - leg.dur + 700) / 700), cx = lerp(leg.x0, leg.x1, q) * W;
+          const q = l / leg.dur, flip = leg.x1 > leg.x0, w = lerp(leg.w0, leg.w1, q) * W, h = w * AR, fl = lerp(leg.f0, leg.f1, q) * H;
+          const into = leg.into ? clamp((l - leg.dur + 500) / 500) : 0, cx = lerp(leg.x0, leg.x1, q) * W;
           const r = { x: cx - 0.5 * w, y: fl - CELLAR.crawl.box[3] * h, w, h };
           return { im: 'crawl-' + step(300), ...r, flip, alpha: Math.min(1, 1 - into), eye: eyeOf(r, CELLAR.crawl, flip), glare: 0.6 * (1 - into), lock: hunting ? 0.45 : 0.2 };
         }
@@ -196,6 +210,7 @@
       this.stepAt = 0; // its own steps start with the part
       if (leg.kind === 'peek') { if (Math.random() < 0.4) s.breath(1.6, 0.8); s.growl(0.6, 0.5); }
       else if (leg.kind === 'ceiling') { s.skitter(0.8, 0.9); s.growl(0.7, 0.7); }
+      else if (leg.kind === 'stairsLook' || leg.kind === 'holeLook') { s.growl(0.7, 0.6); if (Math.random() < 0.5) s.breath(1.2, 0.6); }
       else if (leg.kind === 'stare') { s.growl(1, 0.9); s.breath(1.4, 0.7); }
       else if (leg.kind === 'walker') { s.breath(1.8, 1); s.growl(0.9, 0.7); }
       else if (leg.kind === 'blocked') { s.growl(0.8, 0.6); }
