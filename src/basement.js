@@ -70,7 +70,7 @@
         if (kind === 'ceiling') { const g = glare(); return [{ kind: 'ceiling', x: Math.random() < 0.5 ? 0.27 : 0.73, g, dur: 650 + g + 700 }]; }
         // Down the stairs (now and then it stops halfway to look), a stare at the bottom, a dash across the back of the
         // cellar (behind the streamer, so quick), maybe a last look just before the hole, then into it.
-        const down = rand(3200, 4000) * (1 - 0.25 * k), mid = Math.random() < 0.5 ? rand(0.4, 0.6) : 0;
+        const down = rand(5200, 6400) * (1 - 0.2 * k), mid = Math.random() < 0.5 ? rand(0.4, 0.6) : 0;
         const stops = { foot: !mid || Math.random() < 0.7, hole: Math.random() < 0.6 };
         const legs = mid ? [{ kind: 'stairs', q0: 0, q1: mid, dur: down * mid }, { kind: 'stairsLook', q: mid, dur: glare() },
           { kind: 'stairs', q0: mid, q1: 1, dur: down * (1 - mid) }] : [{ kind: 'stairs', q0: 0, q1: 1, dur: down }];
@@ -102,11 +102,11 @@
       const step = (ms) => Math.floor(l / ms) % 2 + 1;
       switch (leg.kind) {
         case 'peek': { // out of the dark of the hole, claws on its rim
-          const a = Math.min(1, l / 450, (leg.dur - l) / 450), w = 0.17 * W, h = w * AR;
+          const a = Math.min(1, l / 450, (leg.dur - l) / 450), w = 0.155 * W, h = w * AR;
           const ex = ROOM.hole[0] * W, ey = (ROOM.hole[1] - 0.02 + 0.03 * (1 - ease(a))) * H;
           const r = { x: ex - CELLAR.peek.eye[0] * w, y: ey - CELLAR.peek.eye[1] * h, w, h };
           const hold = l > 450 && l < 450 + leg.g;
-          return { im: 'peek', ...r, alpha: a, eye: { x: ex, y: ey }, glare: hold ? Math.min(1, (l - 450) / 200, (450 + leg.g - l) / 200) : 0.4 * a, lock: hold ? Math.min(1, (l - 450) / 600) : 0 };
+          return { im: 'peek', ...r, alpha: 0.5 * a, eyeA: 0.85 * a, eye: { x: ex, y: ey }, glare: hold ? Math.min(1, (l - 450) / 200, (450 + leg.g - l) / 200) : 0.4 * a, lock: hold ? Math.min(1, (l - 450) / 600) : 0 };
         }
         case 'ceiling': { // drops into sight from the beams, hangs there with its hair down, pulls back up
           const d = ease(Math.min(l / 650, (leg.dur - l) / 700)), w = 0.36 * W, h = w * AR;
@@ -118,7 +118,7 @@
           const look = leg.kind === 'stairsLook', q = look ? leg.q : lerp(leg.q0, leg.q1, l / leg.dur), w = lerp(0.14, 0.24, q) * W;
           const r = fit(CELLAR.stairs, lerp(0.9, 0.93, q) * W, lerp(0.3, 0.72, q) * H, w);
           const g = look ? Math.min(1, l / 200, (leg.dur - l) / 200) : 0;
-          return { im: look ? 'stairs-1' : 'stairs-' + step(380), ...r, alpha: leg.q0 === 0 ? Math.min(1, l / 500) : 1, eye: eyeOf(r, CELLAR.stairs, false),
+          return { im: look ? 'stairs-1' : 'stairs-' + step(480), ...r, alpha: leg.q0 === 0 ? Math.min(1, l / 500) : 1, eye: eyeOf(r, CELLAR.stairs, false),
             glare: look ? 0.7 + 0.3 * g : 0.7, lock: look ? Math.min(1, l / 600) : hunting ? 0.5 : 0.25 };
         }
         case 'holeLook': { // stopped just short of the hole, looking back at the streamer
@@ -190,7 +190,7 @@
         if (pose && pose.walker && pose.frame === 2 && !leg.lunged) { leg.lunged = true; MC.sfx.growl(1.2, 1); MC.sfx.thud(0.7); }
         // Its eyes are not a torch: a gaze with a dim pale-blue patch where it looks (see drawDarkness). Hidden behind
         // the streamer, it can't see them.
-        if (pose && pose.glare > 0.3 && pose.alpha > 0.5 && !this.hiddenAt(pose.eye.x, pose.eye.y, W, H)) {
+        if (pose && pose.glare > 0.3 && (pose.eyeA == null ? pose.alpha : pose.eyeA) > 0.5 && !this.hiddenAt(pose.eye.x, pose.eye.y, W, H)) {
           const fx = box ? (box.x + box.w / 2) * W : W / 2, fy = box ? (box.y + box.h / 2) * H : H / 2;
           const angle = Math.atan2(fx - pose.eye.x, fy - pose.eye.y) + (1 - pose.lock) * Math.sin(now / 210) * 0.65;
           this.beam = { ox: pose.eye.x / W, oy: pose.eye.y / H, angle, half: 0.16, tint: CYAN, gaze: true };
@@ -208,11 +208,11 @@
     cellarEnter(leg) {
       const s = MC.sfx;
       this.stepAt = 0; // its own steps start with the part
-      if (leg.kind === 'peek') { if (Math.random() < 0.4) s.breath(1.6, 0.8); s.growl(0.6, 0.5); }
+      if (leg.kind === 'peek') { s.breath(1.6, 0.8); } // the whisper ("I see you") is the peek's alone
       else if (leg.kind === 'ceiling') { s.skitter(0.8, 0.9); s.growl(0.7, 0.7); }
-      else if (leg.kind === 'stairsLook' || leg.kind === 'holeLook') { s.growl(0.7, 0.6); if (Math.random() < 0.5) s.breath(1.2, 0.6); }
-      else if (leg.kind === 'stare') { s.growl(1, 0.9); s.breath(1.4, 0.7); }
-      else if (leg.kind === 'walker') { s.breath(1.8, 1); s.growl(0.9, 0.7); }
+      else if (leg.kind === 'stairsLook' || leg.kind === 'holeLook') { s.growl(0.7, 0.6); }
+      else if (leg.kind === 'stare') { s.growl(1, 0.9); }
+      else if (leg.kind === 'walker') { s.growl(0.9, 0.8); }
       else if (leg.kind === 'blocked') { s.growl(0.8, 0.6); }
     },
     // A hunting viewer's name, scratched into the brick wall (a few of the newest stay for the round).
@@ -371,7 +371,7 @@
       ctx.restore();
       // Behind the streamer: its eyes, eyes in the dark of the hole now and then, the spiders on the floor.
       this.behind(W, H, 'lighter', () => {
-        if (p && p.alpha > 0 && p.glare > 0) this.cyanEyes(p.eye.x, p.eye.y, Math.max(2, p.w * 0.012), p.glare * p.alpha);
+        if (p && p.alpha > 0 && p.glare > 0) this.cyanEyes(p.eye.x, p.eye.y, Math.max(2, p.w * 0.012), p.glare * (p.eyeA == null ? p.alpha : p.eyeA));
         const e = (now % 14000) / 1000;
         if (this.phase !== 'off' && !p && lk < 0.5 && e > 8 && e < 10.5 && (now % 2300) >= 110) this.cyanEyes(ROOM.hole[0] * W, (ROOM.hole[1] - 0.01) * H, W * 0.006, 0.5);
         if (lk > 0.5 && this.cellarLegLeg && this.cellarLegLeg.kind === 'blocked' && this.cellarLegLeg.at === 'hole') this.cyanEyes((ROOM.boards[0] + 0.06) * W, (ROOM.boards[1] + 0.1) * H, W * 0.005, 0.7); // between the boards
