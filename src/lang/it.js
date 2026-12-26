@@ -487,4 +487,13 @@ MC.i18n.add('it', [
   "{a} round gratis ogni {n} giorni, per ogni gioco. Hai comprato un gioco?",
   "{a} round gratis le prime {n} ore con un gioco, poi {b} ogni {n} ore, per ogni gioco. Hai comprato un gioco?",
   "{a} round gratis ogni {n} ore, per ogni gioco. Hai comprato un gioco?",
+  "🩸 {who} ha dato {streamer} in pasto a {monster}!",
+  "{who} ha dato {streamer} in pasto a {monster}!",
+  "🏆 {who} ha dato {streamer} in pasto a {monster}!",
+  "🔒 chiuso da {who}",
+  "Qualcosa vive giù in cantina. Prima corrono i ragni. Poi sbuca dal buco nel muro, si appende al soffitto o scende strisciando le scale.",
+  "The Crawler sbuca dal buco nel muro e si appende al soffitto. Stai fermo mentre ti guarda.",
+  "Scende le scale a testa in giù, si ferma a fissarti, poi striscia dietro di te fino al buco.",
+  "I ragni corrono sul pavimento prima che arrivi.",
+  "I regali degli spettatori ti maledicono, ti mandano contro il loro Crawler con il loro nome sopra o chiudono la cantina per salvarti.",
 ]);

@@ -487,4 +487,13 @@ MC.i18n.add('ro', [
   "{a} runde gratuite la fiecare {n} zile, la fiecare joc. Ai cumpărat un joc?",
   "{a} runde gratuite în primele {n} ore cu un joc, apoi {b} la fiecare {n} ore, la fiecare joc. Ai cumpărat un joc?",
   "{a} runde gratuite la fiecare {n} ore, la fiecare joc. Ai cumpărat un joc?",
+  "🩸 {who} l-a dat pe {streamer} ca hrană pentru {monster}!",
+  "{who} l-a dat pe {streamer} ca hrană pentru {monster}!",
+  "🏆 {who} l-a dat pe {streamer} ca hrană pentru {monster}!",
+  "🔒 încuiat de {who}",
+  "Ceva trăiește jos, în pivniță. Întâi fug păianjenii. Apoi iese cu capul din gaura din perete, atârnă de tavan sau coboară târâș pe scări.",
+  "The Crawler iese cu capul din gaura din perete și atârnă de tavan. Stai nemișcat cât te privește.",
+  "Coboară scările cu capul înainte, se oprește să se holbeze, apoi se târăște în spatele tău până în gaură.",
+  "Păianjenii fug pe podea înainte să vină.",
+  "Cadourile viewerilor te blestemă, trimit după tine propriul lor Crawler cu numele lor pe el sau încuie pivnița ca să te salveze.",
 ]);

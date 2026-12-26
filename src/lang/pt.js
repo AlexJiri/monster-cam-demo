@@ -487,4 +487,13 @@ MC.i18n.add('pt', [
   "{a} rodadas grátis a cada {n} dias, em cada jogo. Comprou um jogo?",
   "{a} rodadas grátis nas primeiras {n} horas com um jogo, depois {b} a cada {n} horas, em cada jogo. Comprou um jogo?",
   "{a} rodadas grátis a cada {n} horas, em cada jogo. Comprou um jogo?",
+  "🩸 {who} deu {streamer} de comida para {monster}!",
+  "{who} deu {streamer} de comida para {monster}!",
+  "🏆 {who} deu {streamer} de comida para {monster}!",
+  "🔒 trancado por {who}",
+  "Algo vive lá embaixo, no porão. Primeiro correm as aranhas. Depois espia pelo buraco na parede, pendura-se no teto ou desce a escada rastejando.",
+  "The Crawler espia pelo buraco na parede e se pendura no teto. Fique parado enquanto ele te observa.",
+  "Desce a escada de cabeça para baixo, para e te encara, depois rasteja atrás de você até o buraco.",
+  "Aranhas correm pelo chão antes que ele chegue.",
+  "Os presentes dos espectadores te amaldiçoam, mandam atrás de você o próprio Crawler com o nome deles ou trancam o porão para te salvar.",
 ]);

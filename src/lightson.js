@@ -25,7 +25,7 @@
     zombie: { speed: 1.75, step: 780, tint: '200,255,180', tricks: ['walk', 'rise', 'rise', 'peek'], hunt: 'rise' },
   };
   // The finale's big head per monster: skin colour.
-  const HEAD = { patient: '#39423f', hunter: '#120d16', krampus: KRAMPUS_FUR, santa: '#3d0c10', rudolf: '#2a1d14', zombie: '#26322a' };
+  const HEAD = { crawler: '#cfc8bd', patient: '#39423f', hunter: '#120d16', krampus: KRAMPUS_FUR, santa: '#3d0c10', rudolf: '#2a1d14', zombie: '#26322a' };
   const SANTA_RED = '#5a0d12', SANTA_FUR = '#d9d4c8', ZOMBIE_SKIN = '#2f3d2f';
   // Photo scenes: painted pictures behind the streamer (see drawPhotoScene).
   const PHOTO = { ward13: { dir: 'src/scenes/ward13/', files: ['bg.jpg', 'bed-lying.webp', 'bed-sitting.webp', 'stretcher.webp', 'grab-face.webp', 'grab-hand.webp', 'rat-1.webp', 'rat-2.webp', 'rats-feast.webp', 'stretcher-2.webp', 'stretcher-empty.webp', 'stretcher-empty-2.webp', 'bg-locked.jpg', 'bed-strapped.webp', 'rats-feast-2.webp', 'rats-feast-3.webp', 'walker-1.webp', 'walker-2.webp', 'walker-3.webp', 'cross.webp', 'bg-empty.jpg', 'bg-locked-empty.jpg', 'bed-empty.webp'] } };
@@ -73,6 +73,7 @@
       this.bites = []; this.finalHead = false; this.finale = 0; this.voidBeams = []; this.emerges = [];
       this.trail = []; this.zombified = 0; this.rise = 0; this.wardPose = null; this.feast = null; this.cart = null; this.rats = [];
       this.ward = { beds: [{ in: true, since: now }, { in: false, since: 0 }] }; // the left bed starts with its patient
+      if (this.cellarReset) this.cellarReset(); // The Basement (basement.js)
       // Void: places where a portal can open, away from the middle where the streamer sits and from the gift list
       // (top right). Each pass picks a few of them.
       const spots = [[0.13, 0.24], [0.11, 0.64], [0.88, 0.7], [0.47, 0.13], [0.3, 0.13], [0.66, 0.15]];
@@ -184,6 +185,7 @@
     stop(now) {
       this.set('off', now); this.lit = false; this.beam = null; this.voidBeams = []; this.emerges = []; this.pending = [];
       this.monster.x = -0.2; this.monster.moving = false; this.wardPose = null; this.rats = []; this.feast = null; this.cart = null;
+      this.cellarPose = null; this.spiders = []; this.lockedBy = null;
       this.tracesLeft = true;
     }
     clearTraces() {
@@ -239,6 +241,7 @@
       MC.sfx.setMonster(s.monster); // Krampus walks on hooves, with bells
       this.nowT = now;
       if (s.monster === 'patient') { this.relaxWard(now); this.wardLife(now); }
+      if (s.monster === 'crawler') this.cellarLife(now);
       switch (this.phase) {
         case 'idle':
           this.beam = null;
@@ -254,6 +257,7 @@
               this.portals = plan.portals; this.voidPlan = plan.emerges;
               MC.sfx.growl(warnMs / 1000, 0.35); // a low rumble from somewhere in the room
             } else if (s.monster === 'patient') { MC.sfx.squeaks(s.warnSeconds); this.spawnRats(s.warnSeconds * 1000, now); } // the rats are its warning, no footsteps
+            else if (s.monster === 'crawler') this.cellarWarn(s.warnSeconds * 1000, now); // the spiders are its warning
             else MC.sfx.approach(s.warnSeconds);
             if (hunting) MC.sfx.growl(warnMs / 1000, 0.6);
             this.set('warn', now, { dir, end: now + warnMs, swing: rand(0, TAU), by, hunting });
@@ -264,7 +268,10 @@
           { const b = this.screenBox(face); if (b) this.faceX = b.x + b.w / 2; }
           if (this.isVoid()) this.updateVoidWarn(now);
           if (now >= this.end) {
-            if (this.s.monster === 'patient') {
+            if (this.s.monster === 'crawler') {
+              this.cellar = { ...this.makeCellarPlan(this.hunting), by: this.by };
+              this.set('sweep', now, { end: now + this.cellar.dur });
+            } else if (this.s.monster === 'patient') {
               this.wardPlan = this.makeWardPlan(this.hunting);
               this.set('sweep', now, { end: now + this.wardPlan.dur });
             } else if (this.isVoid()) {
@@ -279,6 +286,7 @@
         case 'sweep': {
           if (this.isVoid()) { this.updateVoid(now, face); break; }
           if (this.s.monster === 'patient') { this.updateWard(now, face); break; }
+          if (this.s.monster === 'crawler') { this.updateCellar(now, face); break; }
           // Find the segment of the plan we're in.
           let t = now - this.t0, seg = this.plan[this.plan.length - 1], p = 1;
           for (const g of this.plan) { if (t <= g.dur) { seg = g; p = g.dur ? t / g.dur : 1; break; } t -= g.dur; }
@@ -494,9 +502,10 @@
         else if (m === 'rudolf') this.drawAntlerCharge(now, W, H);
         else if (m === 'zombie') this.drawZombieGrab(now, W, H);
         else if (m === 'patient') this.drawWardGrab(now, face, W, H);
+        else if (m === 'crawler') this.drawWardGrab(now, face, W, H, this.photos('basement'), MC.LightsOn.CELLAR);
         else this.drawJaws(now, W, H);
       }
-      if (now < this.shieldUntil && this.s.monster !== 'patient') this.drawChains(now, W, H); // the ward locks down instead
+      if (now < this.shieldUntil && this.s.monster !== 'patient' && this.s.monster !== 'crawler') this.drawChains(now, W, H); // the ward / the cellar locks down instead
       if (this.intensity > 0.5 && this.phase !== 'off') this.drawHeartbeat(now, W, H);
       if (this.finale) this.drawFinale(now, face, W, H);
       ctx.restore();
@@ -814,7 +823,7 @@
         const e = (T - FIN.black * 0.45) / 500;
         if (e > 0 && e < 1) {
           const open = Math.sin(e * Math.PI), ex = W * (fx < W / 2 ? 0.72 : 0.28), ey = H * 0.3;
-          ctx.save(); ctx.fillStyle = this.s.monster === 'patient' ? '#ff3a2a' : '#ffe36b'; ctx.shadowColor = '#ff4a2a'; ctx.shadowBlur = 20;
+          ctx.save(); ctx.fillStyle = this.s.monster === 'patient' ? '#ff3a2a' : this.s.monster === 'crawler' ? '#9feaff' : '#ffe36b'; ctx.shadowColor = '#ff4a2a'; ctx.shadowBlur = 20;
           for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(ex + side * W * 0.03, ey, W * 0.016, W * 0.01 * open + 0.5, side * 0.2, 0, TAU); ctx.fill(); }
           ctx.restore();
         }
@@ -824,8 +833,8 @@
       // 2. Jump scare: the light comes back with the monster right in the camera.
       const J = T - FIN.black;
       if (!this.finaleJumped) { this.finaleJumped = true; MC.sfx.caught(); MC.sfx.growl(1.2, 1); }
-      const lunge = this.s.monster === 'patient' && this.photos('ward13')['walker-3'];
-      if (lunge && lunge.complete && lunge.naturalWidth) return this.drawWardFinale(J, lunge, fx, fy, fw, W, H, ease);
+      const fin = this.finaleSprite(), lunge = fin && fin.im;
+      if (lunge && lunge.complete && lunge.naturalWidth) return this.drawWardFinale(J, lunge, fx, fy, fw, W, H, ease, fin);
       if (J < FIN.jump) {
         const k = ease(J / FIN.jump);
         ctx.save();
@@ -885,12 +894,19 @@
 
     // Ward 13's ending, from the photos: the patient lunges at the camera, claws out, over the streamer's face.
     // Won: it backs off into the dark. Lost: it falls on them, a bite at a time, then DEVOURED.
-    drawWardFinale(J, im, fx, fy, fw, W, H, ease) {
-      const ctx = this.ctx, A = WARD.walker, HEADW = 0.096; // its head is this wide in its picture
+    // The photo games' lunge picture: { im, headW (its head is this wide in its picture), ax, ay (the point put on the
+    // streamer's face), head (its head, for the face swap) }, or null.
+    finaleSprite() {
+      if (this.s.monster === 'patient') return { im: this.photos('ward13')['walker-3'], headW: 0.096, ax: 0.48, ay: 0.12, head: [0.428, 0.012, 0.532, 0.25] };
+      if (this.s.monster === 'crawler' && MC.LightsOn.CELLAR) return { im: this.photos('basement')['walker-3'], ...MC.LightsOn.CELLAR.finale };
+      return null;
+    }
+    drawWardFinale(J, im, fx, fy, fw, W, H, ease, fin) {
+      const ctx = this.ctx, A = WARD.walker, HEADW = fin.headW;
       const draw = (scale, dx, dy, alpha) => {
         const iw = (fw * 1.15 * scale) / HEADW, ih = iw * A.ar;
         ctx.save(); ctx.globalAlpha = alpha;
-        ctx.drawImage(im, fx + dx - 0.48 * iw, fy + dy - 0.12 * ih, iw, ih);
+        ctx.drawImage(im, fx + dx - fin.ax * iw, fy + dy - fin.ay * ih, iw, ih);
         ctx.restore();
       };
       if (J < FIN.jump) {
@@ -925,10 +941,10 @@
     }
     // Lost in Ward 13: the streamer's face is now the patient's, stitched skull and red eyes, chewing a little.
     drawWardHead(now, p, W, H) {
-      const im = this.photos('ward13')['walker-3'];
+      const fin = this.finaleSprite(), im = fin && fin.im;
       if (!im || !im.complete || !im.naturalWidth) return false;
       const cx = p ? p.cx : W / 2, cy = p ? (p.eyesY + p.mouthY) / 2 : H * 0.45, fw = p ? Math.max(p.w, p.h * 0.75) : H * 0.3;
-      const [sx0, sy0, sx1, sy1] = [0.428, 0.012, 0.532, 0.25]; // its head in the picture
+      const [sx0, sy0, sx1, sy1] = fin.head; // its head in the picture
       const sw = (sx1 - sx0) * im.naturalWidth, shh = (sy1 - sy0) * im.naturalHeight, dw = fw * 1.25, dh = dw * shh / sw;
       const ctx = this.ctx, chew = Math.abs(Math.sin(now / 160)) * dh * 0.015;
       ctx.save();
@@ -1000,7 +1016,7 @@
     // End of a lost round: the monster's head where the streamer's head was.
     drawMonsterHead(now, face, W, H) {
       const p = this.facePoints(face, W, H);
-      if (this.s.monster === 'patient' && this.drawWardHead(now, p, W, H)) return;
+      if ((this.s.monster === 'patient' || this.s.monster === 'crawler') && this.drawWardHead(now, p, W, H)) return;
       const cx = p ? p.cx : W / 2, cy = p ? (p.eyesY + p.mouthY) / 2 : H * 0.45;
       const s = p ? Math.max(p.w, p.h * 0.8) * 0.75 : H * 0.25; // head radius
       const ctx = this.ctx, chew = Math.abs(Math.sin(now / 160)) * s * 0.06, mon = this.s.monster, K = mon === 'krampus';
@@ -1008,7 +1024,7 @@
       ctx.fillStyle = ctx.strokeStyle = mon === 'hunter' || mon === 'void' ? '#13101a' : HEAD[mon] || '#13101a';
       ctx.shadowColor = 'rgba(255, 205, 120, 0.45)'; ctx.shadowBlur = 25;
       // horns (Krampus: tall goat horns; Santa, Rudolf, the zombie: their own)
-      const top = mon === 'santa' || mon === 'rudolf' || mon === 'zombie' || mon === 'patient';
+      const top = mon === 'santa' || mon === 'rudolf' || mon === 'zombie' || mon === 'patient' || mon === 'crawler';
       if (K) this.krampusHorns(cx, cy - s * 0.8, s * 0.6, s * 0.1);
       else if (top) { /* after the head, so the hat sits on it */ } else {
         ctx.lineWidth = s * 0.16; ctx.lineCap = 'round';
@@ -1164,7 +1180,7 @@
         }
         c.drawImage(this.beamLight(beam, W, H, '0,0,0', [[1.5, 0.3], [1.1, 0.6], [0.75, 0.9]]), 0, 0, W, H);
       }
-      if (this.phase === 'warn' && !this.isVoid() && this.s.monster !== 'patient') {
+      if (this.phase === 'warn' && !this.isVoid() && this.s.monster !== 'patient' && this.s.monster !== 'crawler') {
         // A faint glow on the side the monster is coming from.
         const pulse = 0.12 + 0.1 * Math.sin(now / 120);
         const gx = this.dir > 0 ? 0 : W;
@@ -1239,6 +1255,7 @@
     drawSceneGlow(now, W, H) {
       const L = this.sceneLayer, scene = this.s.scene;
       if (scene === 'ward13') return this.drawWardGlow(now, W, H);
+      if (scene === 'basement' && this.drawCellarGlow) return this.drawCellarGlow(now, W, H);
       if (!L || L.key !== scene + W) return;
       const ctx = this.ctx, u = W / 1200;
       const eyes = (x, y, gap, color, r = 3.2) => {
@@ -1674,7 +1691,7 @@
       const locked = now < this.shieldUntil;
       if (locked !== !!this.wardLocked) {
         this.wardLocked = locked;
-        if (locked) { this.lockAt = now; MC.sfx.thud(1); MC.sfx.click(); setTimeout(() => MC.sfx.click(), 180); }
+        if (locked) { this.lockAt = now + 600; MC.sfx.metal(1); setTimeout(() => MC.sfx.door(1), 600); } // the straps click, then the door slams
         else { this.unlockAt = now; MC.sfx.click(); }
       }
       if (this.feast) {
@@ -1739,6 +1756,7 @@
     // Behind the streamer: the picture, the stretcher, the beds (nearer than it), the rats' heap; then the
     // streamer is cut out of it.
     drawPhotoScene(now, W, H) {
+      if (this.s.scene === 'basement') return this.drawCellarScene(now, W, H);
       const img = this.photos('ward13'), ok = (im) => im && im.complete && im.naturalWidth;
       if (!ok(img.bg)) return;
       if (this.video && this.video.srcObject && MC.segment) MC.segment.update(this.video, now);
@@ -1944,8 +1962,8 @@
     }
     // Caught in Ward 13: a hand clamps on the streamer's shoulder from behind and the patient's face leans in
     // right next to theirs, grinning at them from a few centimetres.
-    drawWardGrab(now, face, W, H) {
-      const img = this.photos('ward13'), ok = (im) => im && im.complete && im.naturalWidth;
+    drawWardGrab(now, face, W, H, img = this.photos('ward13'), SPR = WARD) {
+      const ok = (im) => im && im.complete && im.naturalWidth;
       const ctx = this.ctx, t = now - this.t0, IN = 260;
       const p = this.facePoints(face, W, H) || this.grabP || (() => {
         const b = this.eatBox ? { x: 1 - this.eatBox.x - this.eatBox.w, y: this.eatBox.y, w: this.eatBox.w, h: this.eatBox.h } : { x: 0.38, y: 0.25, w: 0.24, h: 0.35 };
@@ -1960,11 +1978,11 @@
       if (t > IN && t < IN + 250) ctx.translate(rand(-8, 8), rand(-8, 8));
       ctx.fillStyle = `rgba(60, 0, 0, ${0.35 * k})`; ctx.fillRect(-20, -20, W + 40, H + 40);
       if (ok(img['grab-hand'])) { // the hand, from above onto the far shoulder
-        const S = WARD.grabHand, ih = (fh * 1.7) / (S.box[3] - S.box[1]), iw = ih / S.ar;
+        const S = SPR.grabHand, ih = (fh * 1.7) / (S.box[3] - S.box[1]), iw = ih / S.ar;
         const sx = p.cx - side * fw * 0.8, sy = p.eyesY + fh * 1.2 - (1 - k) * fh * 1.2;
         // The arm fades into the dark above the hand (the picture's arm is cut off at its top).
         const hc = this.handCv || (this.handCv = document.createElement('canvas'));
-        if (hc.width !== Math.round(iw)) { hc.width = Math.round(iw); hc.height = Math.round(ih); const c = hc.getContext('2d');
+        if (hc.width !== Math.round(iw) || hc.from !== img['grab-hand']) { hc.from = img['grab-hand']; hc.width = Math.round(iw); hc.height = Math.round(ih); const c = hc.getContext('2d');
           c.drawImage(img['grab-hand'], 0, 0, hc.width, hc.height);
           const g = c.createLinearGradient(0, 0, 0, hc.height * 0.45); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
           c.globalCompositeOperation = 'destination-out'; c.fillStyle = g; c.fillRect(0, 0, hc.width, hc.height); }
@@ -1973,7 +1991,7 @@
         ctx.restore();
       }
       if (ok(img['grab-face'])) { // the face, in profile, its grin at the streamer's cheek
-        const S = WARD.grabFace, ih = (fh * 1.8) / (S.box[3] - S.box[1]), iw = ih / S.ar;
+        const S = SPR.grabFace, ih = (fh * 1.8) / (S.box[3] - S.box[1]), iw = ih / S.ar;
         const snout = p.cx + side * (fw * 0.55 + (1 - k) * fw * 1.4);
         ctx.save(); ctx.translate(snout, p.eyesY - fh * 0.05); ctx.scale(side, 1); ctx.rotate(-0.06 * Math.sin(t / 120));
         ctx.drawImage(img['grab-face'], -S.box[0] * iw, -S.eye[1] * ih, iw, ih);
@@ -1988,7 +2006,8 @@
     sceneLight(now) {
       const flick = this.flicker(now);
       switch (this.s.scene) {
-        case 'basement': return { x: 0.5, y: 0.05, r: 0.45, a: 0.45 * (0.85 + 0.15 * Math.sin(now / 900)) }; // swinging bulb
+        case 'basement': return PHOTO.basement ? { x: 0.498 + 0.006 * Math.sin(now / 1400), y: 0.13, r: 0.42, a: 0.45 * flick * (0.88 + 0.12 * Math.sin(now / 900)) } // the bulb, swaying a little
+          : { x: 0.5, y: 0.05, r: 0.45, a: 0.45 * (0.85 + 0.15 * Math.sin(now / 900)) }; // swinging bulb
         case 'forest': return { x: 0.3, y: 0.2, r: 0.6, a: 0.3 }; // moonlight from the moon (top left)
         case 'hospital': return { x: 0.5, y: 0.0, r: 0.55, a: 0.5 * flick }; // flickering tube
         case 'ward13': return { x: 0.52, y: 0.06, r: 0.5, a: 0.45 * flick };
@@ -2702,7 +2721,7 @@
       if (this.s.monster === 'santa') return this.drawSanta(now, W, H);
       if (this.s.monster === 'rudolf') return this.drawRudolf(now, W, H);
       if (this.s.monster === 'zombie') return this.drawZombie(now, W, H);
-      if (this.s.monster === 'patient') return; // its bed and stretcher are part of the scene (drawPhotoScene)
+      if (this.s.monster === 'patient' || this.s.monster === 'crawler') return; // part of the photo scene (drawPhotoScene)
       const ctx = this.ctx, m = this.monster;
       const x = m.x * W, f = m.facing;
       const walkT = now / 260;
@@ -2868,6 +2887,7 @@
       switch (this.s.monster) {
         case 'santa': return '#ff5a3a';
         case 'patient': return '#ff3a2a';
+        case 'crawler': return '#9feaff';
         case 'rudolf': return '#f4f0dc';
         case 'zombie': return side < 0 ? '#c8ff9a' : '#e8e8e0';
         default: return '#ffe36b';
@@ -3291,6 +3311,7 @@
 
     // Big gift: a huge face fills the frame and looks straight at the streamer.
     drawStare(now, W, H) {
+      if (this.s.monster === 'crawler' && this.drawCellarStare && this.drawCellarStare(now, W, H)) return;
       const ctx = this.ctx;
       const t = this.phase === 'stareWarn' ? Math.min(1, (now - this.t0) / 900) : 1;
       ctx.save();
@@ -3372,4 +3393,5 @@
   }
 
   MC.LightsOn = LightsOn;
+  LightsOn.PHOTO = PHOTO; // basement.js adds its pictures
 })(window.MC = window.MC || {});

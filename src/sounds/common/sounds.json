@@ -1,5 +1,7 @@
 {
   "caught": ["caught.mp3"],
   "growl": ["growl.mp3"],
-  "heartbeat": ["heartbeat.mp3"]
+  "heartbeat": ["heartbeat.mp3"],
+  "door": ["door.mp3"],
+  "metal": ["metalclick.mp3"]
 }

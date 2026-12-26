@@ -487,4 +487,13 @@ MC.i18n.add('es', [
   "{a} rondas gratis cada {n} días, en cada juego. ¿Compraste un juego?",
   "{a} rondas gratis las primeras {n} horas con un juego, luego {b} cada {n} horas, en cada juego. ¿Compraste un juego?",
   "{a} rondas gratis cada {n} horas, en cada juego. ¿Compraste un juego?",
+  "🩸 ¡{who} le dio {streamer} de comer a {monster}!",
+  "¡{who} le dio {streamer} de comer a {monster}!",
+  "🏆 ¡{who} le dio {streamer} de comer a {monster}!",
+  "🔒 cerrado por {who}",
+  "Algo vive abajo, en el sótano. Primero corren las arañas. Luego asoma por el agujero de la pared, cuelga del techo o baja a gatas por la escalera.",
+  "The Crawler asoma por el agujero de la pared y cuelga del techo. Quédate quieto mientras te mira.",
+  "Baja la escalera de cabeza, se detiene a mirarte y luego se arrastra detrás de ti hasta el agujero.",
+  "Las arañas corren por el suelo antes de que llegue.",
+  "Los regalos de los espectadores te maldicen, mandan a por ti su propio Crawler con su nombre o cierran el sótano para salvarte.",
 ]);

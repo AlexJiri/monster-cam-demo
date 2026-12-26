@@ -487,4 +487,13 @@ MC.i18n.add('fr', [
   "{a} manches gratuites tous les {n} jours, pour chaque jeu. Tu as acheté un jeu ?",
   "{a} manches gratuites les {n} premières heures avec un jeu, puis {b} toutes les {n} heures, pour chaque jeu. Tu as acheté un jeu ?",
   "{a} manches gratuites toutes les {n} heures, pour chaque jeu. Tu as acheté un jeu ?",
+  "🩸 {who} a donné {streamer} à manger à {monster} !",
+  "{who} a donné {streamer} à manger à {monster} !",
+  "🏆 {who} a donné {streamer} à manger à {monster} !",
+  "🔒 verrouillé par {who}",
+  "Quelque chose vit en bas, dans la cave. Les araignées courent d'abord. Puis il sort la tête du trou dans le mur, s'accroche au plafond ou descend l'escalier en rampant.",
+  "The Crawler sort la tête du trou dans le mur et s'accroche au plafond. Ne bouge pas tant qu'il te regarde.",
+  "Il descend l'escalier tête la première, s'arrête pour te fixer, puis rampe derrière toi jusqu'au trou.",
+  "Des araignées courent sur le sol avant qu'il arrive.",
+  "Les cadeaux des spectateurs te maudissent, envoient leur propre Crawler à tes trousses avec leur nom, ou ferment la cave pour te sauver.",
 ]);

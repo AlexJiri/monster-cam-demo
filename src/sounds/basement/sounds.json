@@ -1,0 +1,8 @@
+{
+  "breath": ["breath.mp3"],
+  "bulb": ["bulb.mp3"],
+  "drip": ["drip.mp3"],
+  "pipes": ["pipes.mp3"],
+  "skitter": ["skitter.mp3"],
+  "stairs": ["stairs.mp3"]
+}

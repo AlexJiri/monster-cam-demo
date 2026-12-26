@@ -453,11 +453,109 @@
     }
   }
 
+  // ---------- The Basement ----------
+  // A short burst of filtered noise (the base of most cellar sounds made here).
+  function hiss(t, len, type, hz, q, level, dest, attack = 0.005) {
+    const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    n.buffer = noiseBuffer(len + 0.05); f.type = type; f.frequency.value = hz; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(level, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    n.connect(f).connect(g).connect(dest); n.start(t); n.stop(t + len + 0.05);
+  }
+  // Spider legs (the warning, and the Crawler moving): fast dry ticks from all round. Returns how long it plays (s).
+  function skitter(seconds = 1, volume = 1) {
+    if (!ctx) return 0;
+    const len = sample('skitter', 'effects', volume * 0.8, { busyMs: seconds * 1000, maxSec: Math.max(0.6, seconds) });
+    if (len) return len;
+    busy(seconds * 1000 + 150);
+    const t0 = ctx.currentTime, n = Math.round(seconds * 28);
+    for (let i = 0; i < n; i++) hiss(t0 + Math.random() * seconds, vary(0.012, 0.4), 'highpass', vary(3500, 0.3), 0.7, 0.07 * volume, out('effects', Math.random() * 2 - 1), 0.001);
+    return 0;
+  }
+  // The stairs creaking under its weight: a recording of the whole way down (up to `seconds`; returns its length),
+  // or one creak made here (returns 0: call it again for the next step).
+  function creak(volume = 1, seconds = 1.6) {
+    if (!ctx) return 0;
+    const rec = sample('stairs', 'steps', volume * 0.8, { maxSec: seconds });
+    if (rec) return rec;
+    busy(700);
+    const t = ctx.currentTime, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(), base = vary(180, 0.25), len = vary(0.5, 0.3);
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(base, t); o.frequency.linearRampToValueAtTime(base * vary(1.5, 0.2), t + len);
+    f.type = 'bandpass'; f.frequency.value = base * 4; f.Q.value = 6;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.06 * volume, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(f).connect(g).connect(out('steps')); o.start(t); o.stop(t + len + 0.05);
+    return 0;
+  }
+  // A drop of water falling into a puddle.
+  function drip(volume = 1) {
+    if (!ctx) return;
+    if (sample('drip', 'effects', volume * 0.7, { maxSec: 1.2 })) return;
+    busy(250);
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), f0 = vary(900, 0.2);
+    o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 2.2, t + 0.06);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.08 * volume, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    o.connect(g).connect(out('effects')); o.start(t); o.stop(t + 0.15);
+  }
+  // Something knocking in the pipes: a few hollow metal bangs.
+  function pipes(volume = 1) {
+    if (!ctx) return;
+    if (sample('pipes', 'effects', volume * 0.7, { maxSec: 3 })) return;
+    busy(1200);
+    const n = 2 + Math.floor(Math.random() * 3), dest = out('effects', -0.6);
+    for (let i = 0; i < n; i++) {
+      const t = ctx.currentTime + i * vary(0.28, 0.3);
+      for (const hz of [vary(140, 0.1), vary(410, 0.1), vary(980, 0.1)]) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.value = hz;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07 * volume, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + vary(0.5, 0.2));
+        o.connect(g).connect(dest); o.start(t); o.stop(t + 0.6);
+      }
+    }
+  }
+  // A door slamming shut (the cellar or the ward locking up when the monster is chained).
+  function door(volume = 1) {
+    if (!ctx) return;
+    if (sample('door', 'effects', volume, { pan: 0.4, maxSec: 2.5 })) return;
+    thud(volume);
+  }
+  // A padlock or a strap buckle snapping shut (before the door slams). Made here: a bolt shooting home.
+  function metal(volume = 1) {
+    if (!ctx) return;
+    if (sample('metal', 'effects', volume, { pan: 0.4, maxSec: 2 })) return;
+    click(); hiss(ctx.currentTime, 0.12, 'bandpass', 2400, 2, 0.2 * volume, out('effects', 0.4));
+  }
+  // Its breath, close: a slow rasp in and out.
+  function breath(seconds = 1.5, volume = 1) {
+    if (!ctx) return;
+    if (sample('breath', 'monster', volume * 0.9, { maxSec: 3.2 })) return; // the recording plays whole (a whisper)
+    busy(seconds * 1000);
+    const t = ctx.currentTime, dest = out('monster');
+    hiss(t, seconds * 0.45, 'bandpass', vary(900, 0.2), 1.5, 0.12 * volume, dest, seconds * 0.25);
+    hiss(t + seconds * 0.5, seconds * 0.5, 'bandpass', vary(700, 0.2), 1.5, 0.1 * volume, dest, seconds * 0.15);
+  }
+  // Claws gouging the brick wall (a hunting viewer's name being scratched in).
+  function scratch(volume = 1) {
+    if (!ctx) return;
+    if (sample('scratch', 'effects', volume * 0.8, { maxSec: 1.5 })) return;
+    busy(900);
+    const t = ctx.currentTime;
+    for (let i = 0; i < 4; i++) hiss(t + i * vary(0.18, 0.3), vary(0.14, 0.3), 'bandpass', vary(2600, 0.3), 3, 0.12 * volume, out('effects', -0.4), 0.02);
+  }
+  // The bulb buzzing as it flickers.
+  function bulb(volume = 1) {
+    if (!ctx) return;
+    if (sample('bulb', 'effects', volume * 0.5, { maxSec: 0.8 })) return;
+    busy(250);
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square'; o.frequency.value = 100;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.02 * volume, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.connect(g).connect(out('effects', 0)); o.start(t); o.stop(t + 0.2);
+  }
+
   // Volumes 0..1: the master (setVolume) and each group (setGroup). Kept until the audio starts.
   function setVolume(v) { levels.master = v; if (master) master.gain.value = v; }
   function setGroup(group, v) { if (!GROUPS.includes(group)) return; levels[group] = v; if (bus[group]) bus[group].gain.value = v; }
 
   const setMonster = (name) => { walker = name; };
-  const api = { unlock, footstep, approach, growl, heartbeat, caught, click, bells, hoho, groan, snort, siren, squeaks, wheel, thud, crack, setVolume, setGroup, setMonster, GROUPS, busyUntil: 0 };
+  const api = { unlock, footstep, approach, growl, heartbeat, caught, click, bells, hoho, groan, snort, siren, squeaks, wheel, thud, crack, skitter, creak, drip, pipes, door, metal, breath, scratch, bulb, setVolume, setGroup, setMonster, GROUPS, busyUntil: 0 };
   MC.sfx = api;
 })(window.MC = window.MC || {});

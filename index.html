@@ -448,26 +448,27 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.18-j"></script>
-<script src="src/lang/ro.js?v=0.4.18-j"></script>
-<script src="src/lang/es.js?v=0.4.18-j"></script>
-<script src="src/lang/pt.js?v=0.4.18-j"></script>
-<script src="src/lang/de.js?v=0.4.18-j"></script>
-<script src="src/lang/fr.js?v=0.4.18-j"></script>
-<script src="src/lang/it.js?v=0.4.18-j"></script>
-<script src="src/lang/tr.js?v=0.4.18-j"></script>
+<script src="src/lang/en.js?v=0.4.19"></script>
+<script src="src/lang/ro.js?v=0.4.19"></script>
+<script src="src/lang/es.js?v=0.4.19"></script>
+<script src="src/lang/pt.js?v=0.4.19"></script>
+<script src="src/lang/de.js?v=0.4.19"></script>
+<script src="src/lang/fr.js?v=0.4.19"></script>
+<script src="src/lang/it.js?v=0.4.19"></script>
+<script src="src/lang/tr.js?v=0.4.19"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.18-j"></script>
-<script src="src/duel.js?v=0.4.18-j"></script>
-<script src="src/settings.js?v=0.4.18-j"></script>
-<script src="src/events.js?v=0.4.18-j"></script>
-<script src="src/face.js?v=0.4.18-j"></script>
-<script src="src/segment.js?v=0.4.18-j"></script>
-<script src="src/curses.js?v=0.4.18-j"></script>
-<script src="src/sfx.js?v=0.4.18-j"></script>
-<script src="src/mic.js?v=0.4.18-j"></script>
-<script src="src/lightson.js?v=0.4.18-j"></script>
-<script src="src/live.js?v=0.4.18-j"></script>
+<script src="src/edition.js?v=0.4.19"></script>
+<script src="src/duel.js?v=0.4.19"></script>
+<script src="src/settings.js?v=0.4.19"></script>
+<script src="src/events.js?v=0.4.19"></script>
+<script src="src/face.js?v=0.4.19"></script>
+<script src="src/segment.js?v=0.4.19"></script>
+<script src="src/curses.js?v=0.4.19"></script>
+<script src="src/sfx.js?v=0.4.19"></script>
+<script src="src/mic.js?v=0.4.19"></script>
+<script src="src/lightson.js?v=0.4.19"></script>
+<script src="src/basement.js?v=0.4.19"></script>
+<script src="src/live.js?v=0.4.19"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -508,6 +509,7 @@
     game.shieldUntil = Math.max(now, game.shieldUntil) + S.shieldSeconds * 1000;
     curses.immuneUntil = Math.max(curses.immuneUntil, game.shieldUntil); // curses can't catch either
     users.forEach((u) => { if (!savers.includes(u)) savers.push(u); });
+    game.lockedBy = users.map((u) => String(u).replace(/^@/, '')).join(', @'); // The Basement: "locked by @name" on the padlock
     const names = users.map(esc);
     const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}` : names[0];
     banner(`🛡️ ${who} chained the monster!`, true);
@@ -547,7 +549,7 @@
     game.bite(why); // a lost life leaves a bite on the streamer
     curses.clear();
     catches.push({ by, why });
-    banner(by ? `🩸 ${esc(by)} fed ${streamerTag()} to the monster!` : `🩸 ${esc(monsterName())} got ${streamerTag()}!`);
+    banner(by ? `🩸 ${esc(by)} fed ${streamerTag()} to ${esc(monsterName())}!` : `🩸 ${esc(monsterName())} got ${streamerTag()}!`);
     log(`🩸 Caught: ${why}${by ? ` (thanks to ${esc(by)})` : ''}. Lives left: ${lives}`);
     if (DU.state === 'running') {
       MC.duel.send('lives', { lives, max: S.lives });
@@ -1203,7 +1205,7 @@
     const dare = list.length ? pick(list) : '';
     // Lost: the viewer behind the final catch "ate" the streamer; list everyone who caught them.
     const last = catches[catches.length - 1];
-    const eater = last && last.by ? `${esc(last.by)} fed ${streamerTag()} to the monster!` : `${esc(monsterName())} got ${streamerTag()}!`;
+    const eater = last && last.by ? `${esc(last.by)} fed ${streamerTag()} to ${esc(monsterName())}!` : `${esc(monsterName())} got ${streamerTag()}!`;
     // Group repeat catchers ("Ion ×2"); skip the line when one catcher did everything (already named above).
     const counts = {};
     catches.forEach((c) => { const k = c.by || monsterName(); counts[k] = (counts[k] || 0) + 1; });
@@ -1463,6 +1465,7 @@
     else {
       picked = effect === 'curse' ? pick(CURSE_TYPES) : effect;
       if (picked === 'all') CURSE_TYPES.forEach((t) => curses.add(t, by, now, seconds)); else curses.add(picked, by, now, seconds);
+      if (game.namedSpider) game.namedSpider(by); // The Basement: their name hangs on a spider's thread
     }
     const text = EFFECT_TEXT[effect] || `cursed you: ${S.curses[picked].label}`;
     if (picked === 'sound' && !face.mic && !face.fake) log('🎤 Silence curse sent, but the microphone is off.');

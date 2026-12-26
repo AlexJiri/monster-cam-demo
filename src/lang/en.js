@@ -489,4 +489,13 @@ MC.i18n.keys([
   "{a} free rounds every {n} days, for every game. Bought a game?",
   "{a} free rounds the first {n} hours with a game, then {b} every {n} hours, for every game. Bought a game?",
   "{a} free rounds every {n} hours, for every game. Bought a game?",
+  "🩸 {who} fed {streamer} to {monster}!",
+  "{who} fed {streamer} to {monster}!",
+  "🏆 {who} fed {streamer} to {monster}!",
+  "🔒 locked by {who}",
+  "Something lives down in the cellar. The spiders run first. Then it peeks out of the hole in the wall, hangs from the ceiling or crawls down the stairs.",
+  "The Crawler peeks out of the hole in the wall and hangs from the ceiling. Hold still while it watches you.",
+  "It comes down the stairs head first, stops to stare, then crawls behind you into the hole.",
+  "Spiders run across the floor before it comes.",
+  "Viewers' gifts curse you, send their own Crawler after you with their name on it, or lock the cellar to save you.",
 ]);

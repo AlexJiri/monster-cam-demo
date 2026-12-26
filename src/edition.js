@@ -173,16 +173,26 @@
         "Viewers' gifts curse you, send a patient after you with their name on it, or lock the ward to save you.",
       ],
     },
+    basement: {
+      id: 'basement', title: 'The Basement', icon: '🕳️', monster: 'crawler', scene: 'basement', cover: 'src/scenes/basement/bg.jpg',
+      blurb: 'Something lives down in the cellar. The spiders run first. Then it peeks out of the hole in the wall, hangs from the ceiling or crawls down the stairs.',
+      about: [
+        'The Crawler peeks out of the hole in the wall and hangs from the ceiling. Hold still while it watches you.',
+        'It comes down the stairs head first, stops to stare, then crawls behind you into the hole.',
+        'Spiders run across the floor before it comes.',
+        "Viewers' gifts curse you, send their own Crawler after you with their name on it, or lock the cellar to save you.",
+      ],
+    },
   };
   // Games on the way: shown in the lobby, not playable yet.
   const SOON = [
-    { id: 'basement', title: 'The Basement', icon: '🕳️', blurb: 'Something thin comes down the stairs. Spiders first.' },
     { id: 'fullmoon', title: 'Full Moon', icon: '🌕', blurb: 'Bats, then eyes lighting up in the fog. Then the werewolf.' },
   ];
-  const ORDER = ['ward13'];
+  const ORDER = ['ward13', 'basement'];
   // Free rounds per game.
   const counters = {
     ward13: counter('ward13', FREE_ROUNDS, KEY + '-ward13', FIRST_DAY_ROUNDS),
+    basement: counter('basement', FREE_ROUNDS, KEY + '-basement', FIRST_DAY_ROUNDS),
   };
   const roundsOf = (id) => counters[id] || counters[ORDER[0]];
   function current() { const id = store.get(CURRENT); return STORIES[id] ? id : ORDER[0]; }
@@ -200,8 +210,10 @@
     zombie: { icon: '🧟', name: 'Zombie', about: 'crawls with a head lamp, turns you into one of them' },
     // Ward 13 (preview of the photo scenes): the patient goes with its ward, picking one picks the other.
     patient: { icon: '🛏️', name: 'The Patient', about: 'sits up in its bed, is wheeled in on a stretcher, grabs you from behind', scene: 'ward13' },
+    // The Basement: the Crawler goes with its cellar.
+    crawler: { icon: '🕷️', name: 'The Crawler', about: 'peeks out of the hole, hangs from the ceiling, crawls down the stairs', scene: 'basement' },
     none: { icon: '🎥', name: 'Just my room', short: 'Room' },
-    basement: { icon: '🧱', name: 'Basement' },
+    basement: { icon: '🕳️', name: 'The Basement', monster: 'crawler' },
     forest: { icon: '🌲', name: 'Forest' },
     hospital: { icon: '🏥', name: 'Hospital' },
     winter: { icon: '❄️', name: 'Winter night' },
@@ -233,6 +245,7 @@
   const DEFAULT_CATALOG = [
     { id: 'founder', kind: 'bundle', title: 'Founder Pass', icon: '👑', blurb: 'Every game and every pack, today and every one that comes out later. Only for a limited time.' },
     { id: 'ward13', kind: 'game', title: 'Ward 13', icon: '🏥' },
+    { id: 'basement', kind: 'game', title: 'The Basement', icon: '🕳️' },
     { id: 'all', kind: 'bundle', title: 'All Games Bundle', icon: '🎮', blurb: 'Every Monster Cam game out today, for less than buying them one by one.' },
   ];
   const catalog = {

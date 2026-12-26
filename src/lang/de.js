@@ -487,4 +487,13 @@ MC.i18n.add('de', [
   "{a} Gratisrunden alle {n} Tage, bei jedem Spiel. Ein Spiel gekauft?",
   "{a} Gratisrunden in den ersten {n} Stunden mit einem Spiel, dann {b} alle {n} Stunden, bei jedem Spiel. Ein Spiel gekauft?",
   "{a} Gratisrunden alle {n} Stunden, bei jedem Spiel. Ein Spiel gekauft?",
+  "🩸 {who} hat {streamer} an {monster} verfüttert!",
+  "{who} hat {streamer} an {monster} verfüttert!",
+  "🏆 {who} hat {streamer} an {monster} verfüttert!",
+  "🔒 abgeschlossen von {who}",
+  "Unten im Keller lebt etwas. Zuerst rennen die Spinnen. Dann späht es aus dem Loch in der Wand, hängt an der Decke oder kriecht die Treppe herunter.",
+  "The Crawler späht aus dem Loch in der Wand und hängt an der Decke. Halt still, solange es dich ansieht.",
+  "Es kommt kopfüber die Treppe herunter, bleibt stehen und starrt dich an, dann kriecht es hinter dir ins Loch.",
+  "Spinnen rennen über den Boden, bevor es kommt.",
+  "Die Geschenke der Zuschauer verfluchen dich, schicken dir ihren eigenen Crawler mit ihrem Namen hinterher oder schließen den Keller ab, um dich zu retten.",
 ]);

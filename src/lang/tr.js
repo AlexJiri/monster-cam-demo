@@ -487,4 +487,13 @@ MC.i18n.add('tr', [
   "Her {n} günde {a} ücretsiz tur, her oyun için. Bir oyun mu aldın?",
   "Bir oyunla ilk {n} saat {a} ücretsiz tur, sonra her {n} saatte {b}, her oyun için. Bir oyun mu aldın?",
   "Her {n} saatte {a} ücretsiz tur, her oyun için. Bir oyun mu aldın?",
+  "🩸 {who}, {streamer} kişisini {monster} için yem yaptı!",
+  "{who}, {streamer} kişisini {monster} için yem yaptı!",
+  "🏆 {who}, {streamer} kişisini {monster} için yem yaptı!",
+  "🔒 {who} kilitledi",
+  "Aşağıda, bodrumda bir şey yaşıyor. Önce örümcekler koşar. Sonra duvardaki delikten bakar, tavana asılır ya da merdivenlerden sürünerek iner.",
+  "The Crawler duvardaki delikten bakar ve tavana asılır. Seni izlerken kıpırdama.",
+  "Merdivenlerden baş aşağı iner, durup sana bakar, sonra arkandan sürünerek deliğe girer.",
+  "O gelmeden önce örümcekler yerde koşuşturur.",
+  "İzleyicilerin hediyeleri seni lanetler, peşine kendi adlarını taşıyan bir Crawler gönderir ya da seni kurtarmak için bodrumu kilitler.",
 ]);
