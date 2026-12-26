@@ -496,4 +496,6 @@ MC.i18n.add('tr', [
   "Merdivenlerden baş aşağı iner, durup sana bakar, sonra arkandan sürünerek deliğe girer.",
   "O gelmeden önce örümcekler yerde koşuşturur.",
   "İzleyicilerin hediyeleri seni lanetler, peşine kendi adlarını taşıyan bir Crawler gönderir ya da seni kurtarmak için bodrumu kilitler.",
+  "Tur durdurulup çıkılsın mı?",
+  "■ Durdur ve çık",
 ]);

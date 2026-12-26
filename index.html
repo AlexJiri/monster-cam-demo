@@ -448,27 +448,27 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.23"></script>
-<script src="src/lang/ro.js?v=0.4.23"></script>
-<script src="src/lang/es.js?v=0.4.23"></script>
-<script src="src/lang/pt.js?v=0.4.23"></script>
-<script src="src/lang/de.js?v=0.4.23"></script>
-<script src="src/lang/fr.js?v=0.4.23"></script>
-<script src="src/lang/it.js?v=0.4.23"></script>
-<script src="src/lang/tr.js?v=0.4.23"></script>
+<script src="src/lang/en.js?v=0.4.24"></script>
+<script src="src/lang/ro.js?v=0.4.24"></script>
+<script src="src/lang/es.js?v=0.4.24"></script>
+<script src="src/lang/pt.js?v=0.4.24"></script>
+<script src="src/lang/de.js?v=0.4.24"></script>
+<script src="src/lang/fr.js?v=0.4.24"></script>
+<script src="src/lang/it.js?v=0.4.24"></script>
+<script src="src/lang/tr.js?v=0.4.24"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.23"></script>
-<script src="src/duel.js?v=0.4.23"></script>
-<script src="src/settings.js?v=0.4.23"></script>
-<script src="src/events.js?v=0.4.23"></script>
-<script src="src/face.js?v=0.4.23"></script>
-<script src="src/segment.js?v=0.4.23"></script>
-<script src="src/curses.js?v=0.4.23"></script>
-<script src="src/sfx.js?v=0.4.23"></script>
-<script src="src/mic.js?v=0.4.23"></script>
-<script src="src/lightson.js?v=0.4.23"></script>
-<script src="src/basement.js?v=0.4.23"></script>
-<script src="src/live.js?v=0.4.23"></script>
+<script src="src/edition.js?v=0.4.24"></script>
+<script src="src/duel.js?v=0.4.24"></script>
+<script src="src/settings.js?v=0.4.24"></script>
+<script src="src/events.js?v=0.4.24"></script>
+<script src="src/face.js?v=0.4.24"></script>
+<script src="src/segment.js?v=0.4.24"></script>
+<script src="src/curses.js?v=0.4.24"></script>
+<script src="src/sfx.js?v=0.4.24"></script>
+<script src="src/mic.js?v=0.4.24"></script>
+<script src="src/lightson.js?v=0.4.24"></script>
+<script src="src/basement.js?v=0.4.24"></script>
+<script src="src/live.js?v=0.4.24"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1028,11 +1028,21 @@
       if (!ok || !round.running) return;
       clearRound(); hideNotice(); log('■ Round stopped for the lobby.');
     }
+    lobbyView = { tab: lobbyView.tab }; // back to the list of games, not the page of the one just played
     renderLobby(); $('lobby').hidden = false;
   }
   function closeLobby() { $('lobby').hidden = true; }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-lobby-open]')) { e.preventDefault(); if (e.target.closest('.notice')) hideNotice(); openLobby(); return; }
+    // Off to another page (Settings & Test) mid-round: that ends the round too, so ask first.
+    const away = e.target.closest('nav.tabs a[href]:not([data-lobby-open]):not(.on)');
+    if (away && round.running && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      e.preventDefault();
+      const free = !ED.isPaid() && !ED.DEV;
+      ask(`Stop the round and leave?${free ? '<small>This round still counts as one of your free rounds.</small>' : ''}`, '■ Stop and leave', 'Keep playing')
+        .then((ok) => { if (ok) { if (round.running) clearRound(); location.href = away.href; } });
+      return;
+    }
     if (e.target.closest('[data-notice-close]')) { hideNotice(); return; }
     const kd = e.target.closest('[data-key-dlg]');
     if (kd) { e.preventDefault(); openKeyDlg('', '', kd.dataset.keyDlg || ''); return; }

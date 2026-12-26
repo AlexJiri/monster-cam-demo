@@ -496,4 +496,6 @@ MC.i18n.add('it', [
   "Scende le scale a testa in giù, si ferma a fissarti, poi striscia dietro di te fino al buco.",
   "I ragni corrono sul pavimento prima che arrivi.",
   "I regali degli spettatori ti maledicono, ti mandano contro il loro Crawler con il loro nome sopra o chiudono la cantina per salvarti.",
+  "Fermare il round e uscire?",
+  "■ Ferma ed esci",
 ]);

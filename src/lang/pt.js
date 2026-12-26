@@ -496,4 +496,6 @@ MC.i18n.add('pt', [
   "Desce a escada de cabeça para baixo, para e te encara, depois rasteja atrás de você até o buraco.",
   "Aranhas correm pelo chão antes que ele chegue.",
   "Os presentes dos espectadores te amaldiçoam, mandam atrás de você o próprio Crawler com o nome deles ou trancam o porão para te salvar.",
+  "Parar a rodada e sair?",
+  "■ Parar e sair",
 ]);

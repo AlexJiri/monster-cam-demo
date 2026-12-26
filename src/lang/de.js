@@ -496,4 +496,6 @@ MC.i18n.add('de', [
   "Es kommt kopfüber die Treppe herunter, bleibt stehen und starrt dich an, dann kriecht es hinter dir ins Loch.",
   "Spinnen rennen über den Boden, bevor es kommt.",
   "Die Geschenke der Zuschauer verfluchen dich, schicken dir ihren eigenen Crawler mit ihrem Namen hinterher oder schließen den Keller ab, um dich zu retten.",
+  "Runde stoppen und verlassen?",
+  "■ Stoppen und verlassen",
 ]);

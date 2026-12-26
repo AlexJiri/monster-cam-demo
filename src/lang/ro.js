@@ -496,4 +496,6 @@ MC.i18n.add('ro', [
   "Coboară scările cu capul înainte, se oprește să se holbeze, apoi se târăște în spatele tău până în gaură.",
   "Păianjenii fug pe podea înainte să vină.",
   "Cadourile viewerilor te blestemă, trimit după tine propriul lor Crawler cu numele lor pe el sau încuie pivnița ca să te salveze.",
+  "Oprești runda și ieși?",
+  "■ Oprește și ieși",
 ]);

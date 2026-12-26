@@ -498,4 +498,6 @@ MC.i18n.keys([
   "It comes down the stairs head first, stops to stare, then crawls behind you into the hole.",
   "Spiders run across the floor before it comes.",
   "Viewers' gifts curse you, send their own Crawler after you with their name on it, or lock the cellar to save you.",
+  "Stop the round and leave?",
+  "■ Stop and leave",
 ]);

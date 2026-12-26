@@ -496,4 +496,6 @@ MC.i18n.add('fr', [
   "Il descend l'escalier tête la première, s'arrête pour te fixer, puis rampe derrière toi jusqu'au trou.",
   "Des araignées courent sur le sol avant qu'il arrive.",
   "Les cadeaux des spectateurs te maudissent, envoient leur propre Crawler à tes trousses avec leur nom, ou ferment la cave pour te sauver.",
+  "Arrêter la manche et quitter ?",
+  "■ Arrêter et quitter",
 ]);

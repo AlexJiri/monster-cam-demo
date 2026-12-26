@@ -496,4 +496,6 @@ MC.i18n.add('es', [
   "Baja la escalera de cabeza, se detiene a mirarte y luego se arrastra detrás de ti hasta el agujero.",
   "Las arañas corren por el suelo antes de que llegue.",
   "Los regalos de los espectadores te maldicen, mandan a por ti su propio Crawler con su nombre o cierran el sótano para salvarte.",
+  "¿Paras la ronda y sales?",
+  "■ Parar y salir",
 ]);
