@@ -55,6 +55,7 @@
       { gift: 'Finger Heart', every: 1, curse: 'move', row: 3 },
       { gift: 'Doughnut', every: 1, curse: 'sound', row: 4 },
       { gift: 'Hand Heart', every: 1, curse: 'sweep', row: 5 },
+      { gift: 'Money Gun', every: 1, curse: 'stare', row: 11 },
       { gift: 'Galaxy', every: 1, curse: 'rampage', row: 6 },
       { gift: 'TikTok Universe', every: 1, curse: 'eat', row: 7 },
       // Help: taps chain the monster, a mid gift clears the curses, a dearer one gives a life back.
