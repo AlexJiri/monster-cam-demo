@@ -507,4 +507,5 @@ MC.i18n.add('pt', [
   "⚠️ Fizer um som: o microfone também ouve os sons do jogo (o monstro, a música) quando saem dos alto-falantes, então quanto mais alto você joga ou deixa a live, mais fácil o monstro te pega. Use fones, desligue “fizer um som” ou diminua a sensibilidade ao som em ⚙️ Ajustes de movimento.",
   "baixando",
   "Baixando Monster Cam",
+  "📺 A janela de stream também fecha. Abra-a de novo antes da próxima rodada (o TikTok LIVE Studio a captura).",
 ]);

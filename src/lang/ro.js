@@ -507,4 +507,5 @@ MC.i18n.add('ro', [
   "⚠️ Scoți un sunet: microfonul aude și sunetele jocului (monstrul, muzica) când ies din boxe, deci cu cât joci sau ții streamul mai tare, cu atât te prinde monstrul mai ușor. Pune căști, oprește „scoți un sunet” sau scade sensibilitatea la sunet din ⚙️ Setări de mișcare.",
   "se descarcă",
   "Se descarcă Monster Cam",
+  "📺 Se închide și fereastra de stream. Deschide-o din nou înainte de runda următoare (o capturează TikTok LIVE Studio).",
 ]);

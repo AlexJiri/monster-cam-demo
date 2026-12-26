@@ -507,4 +507,5 @@ MC.i18n.add('it', [
   "⚠️ Fai un suono: il microfono sente anche i suoni del gioco (il mostro, la musica) quando escono dalle casse, quindi più alto giochi o tieni la live, più facilmente il mostro ti prende. Usa le cuffie, disattiva “fai un suono” o abbassa la sensibilità al suono in ⚙️ Impostazioni di movimento.",
   "download di",
   "Download di Monster Cam",
+  "📺 Si chiude anche la finestra dello stream. Riaprila prima del prossimo round (TikTok LIVE Studio la cattura).",
 ]);

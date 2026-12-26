@@ -509,4 +509,5 @@ MC.i18n.keys([
   "⚠️ Make a sound: the microphone also hears the game's own sounds (the monster, the music) when they come out of your speakers, so the louder you play or keep the stream, the easier the monster catches you. Wear headphones, turn “make a sound” off, or lower the sound pick-up in ⚙️ Motion settings.",
   "downloading",
   "Downloading Monster Cam",
+  "📺 The stream window closes too. Open it again before the next round (TikTok LIVE Studio captures it).",
 ]);

@@ -507,4 +507,5 @@ MC.i18n.add('fr', [
   "⚠️ Fais du bruit : le micro entend aussi les sons du jeu (le monstre, la musique) quand ils sortent de tes enceintes, donc plus tu joues ou streames fort, plus le monstre t’attrape facilement. Mets un casque, désactive « fais du bruit » ou baisse la sensibilité au son dans ⚙️ Réglages de mouvement.",
   "téléchargement de",
   "Téléchargement de Monster Cam",
+  "📺 La fenêtre de stream se ferme aussi. Rouvre-la avant la prochaine manche (TikTok LIVE Studio la capture).",
 ]);

@@ -451,27 +451,27 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.31"></script>
-<script src="src/lang/ro.js?v=0.4.31"></script>
-<script src="src/lang/es.js?v=0.4.31"></script>
-<script src="src/lang/pt.js?v=0.4.31"></script>
-<script src="src/lang/de.js?v=0.4.31"></script>
-<script src="src/lang/fr.js?v=0.4.31"></script>
-<script src="src/lang/it.js?v=0.4.31"></script>
-<script src="src/lang/tr.js?v=0.4.31"></script>
+<script src="src/lang/en.js?v=0.4.32"></script>
+<script src="src/lang/ro.js?v=0.4.32"></script>
+<script src="src/lang/es.js?v=0.4.32"></script>
+<script src="src/lang/pt.js?v=0.4.32"></script>
+<script src="src/lang/de.js?v=0.4.32"></script>
+<script src="src/lang/fr.js?v=0.4.32"></script>
+<script src="src/lang/it.js?v=0.4.32"></script>
+<script src="src/lang/tr.js?v=0.4.32"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.31"></script>
-<script src="src/duel.js?v=0.4.31"></script>
-<script src="src/settings.js?v=0.4.31"></script>
-<script src="src/events.js?v=0.4.31"></script>
-<script src="src/face.js?v=0.4.31"></script>
-<script src="src/segment.js?v=0.4.31"></script>
-<script src="src/curses.js?v=0.4.31"></script>
-<script src="src/sfx.js?v=0.4.31"></script>
-<script src="src/mic.js?v=0.4.31"></script>
-<script src="src/lightson.js?v=0.4.31"></script>
-<script src="src/basement.js?v=0.4.31"></script>
-<script src="src/live.js?v=0.4.31"></script>
+<script src="src/edition.js?v=0.4.32"></script>
+<script src="src/duel.js?v=0.4.32"></script>
+<script src="src/settings.js?v=0.4.32"></script>
+<script src="src/events.js?v=0.4.32"></script>
+<script src="src/face.js?v=0.4.32"></script>
+<script src="src/segment.js?v=0.4.32"></script>
+<script src="src/curses.js?v=0.4.32"></script>
+<script src="src/sfx.js?v=0.4.32"></script>
+<script src="src/mic.js?v=0.4.32"></script>
+<script src="src/lightson.js?v=0.4.32"></script>
+<script src="src/basement.js?v=0.4.32"></script>
+<script src="src/live.js?v=0.4.32"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1024,25 +1024,46 @@
     } catch (e) {}
   });
   // "Are you sure?" in a box over the page. Resolves to true (yes) or false (no, Escape, click outside).
+  // The question shows in the window the streamer is looking at: with the stream window open and in front, over
+  // there (it moves in for the question and back after), else here.
+  let streamWin = null; // the stream window, when open (see "Stream window" below)
+  const ASK = { box: $('ask'), text: $('askText'), yes: $('askYes'), no: $('askNo') };
   function ask(html, yes, no) {
     return new Promise((done) => {
-      $('askText').innerHTML = html; $('askYes').textContent = yes; $('askNo').textContent = no || '';
-      $('askNo').hidden = !no; // just an OK
-      $('ask').hidden = false; (no ? $('askNo') : $('askYes')).focus();
-      ask.end = (v) => { $('ask').hidden = true; ask.end = null; done(v); };
+      if (ask.end) ask.end(false); // one question at a time
+      ASK.text.innerHTML = html; ASK.yes.textContent = yes; ASK.no.textContent = no || '';
+      ASK.no.hidden = !no; // just an OK
+      const there = streamWin && !streamWin.closed && streamWin.document.hasFocus() ? streamWin.document : null;
+      if (there) there.body.appendChild(there.adoptNode(ASK.box));
+      ASK.box.hidden = false; (no ? ASK.no : ASK.yes).focus();
+      ask.end = (v) => {
+        ASK.box.hidden = true; ask.end = null;
+        if (ASK.box.ownerDocument !== document) document.body.appendChild(document.adoptNode(ASK.box));
+        done(v);
+      };
     });
   }
-  $('askYes').onclick = () => ask.end && ask.end(true);
-  $('askNo').onclick = () => ask.end && ask.end(false);
-  $('ask').onclick = (e) => { if (e.target === $('ask') && ask.end) ask.end(false); };
+  ASK.yes.onclick = () => ask.end && ask.end(true);
+  ASK.no.onclick = () => ask.end && ask.end(false);
+  ASK.box.onclick = (e) => { if (e.target === ASK.box && ask.end) ask.end(false); };
+  // Bring the main window to the front (from the stream window: the lobby, Motion settings and Sounds are here).
+  function focusMain() {
+    if (!streamWin || streamWin.closed) return;
+    if (/Electron/.test(navigator.userAgent)) window.open('monstercam://focus-main', '_blank'); // the app raises it
+    else window.focus();
+  }
   // During a round the lobby asks first: going there stops the round.
   async function openLobby() {
     if (starting) return;
     if (round.running) {
       const free = !ED.isPaid() && !ED.DEV;
-      const ok = await ask(`Stop the round and go to the lobby?${free ? '<small>This round still counts as one of your free rounds.</small>' : ''}`, '🏠 Stop and go to the lobby', 'Keep playing');
+      // Asked from the stream window: the lobby is in the main window, so the stream window closes (opened again later).
+      const fromStream = streamWin && !streamWin.closed && streamWin.document.hasFocus();
+      const ok = await ask(`Stop the round and go to the lobby?${fromStream ? `<small>${MC.i18n.t('📺 The stream window closes too. Open it again before the next round (TikTok LIVE Studio captures it).')}</small>` : ''}${free ? '<small>This round still counts as one of your free rounds.</small>' : ''}`, '🏠 Stop and go to the lobby', 'Keep playing');
       if (!ok || !round.running) return;
       clearRound(); hideNotice(); log('■ Round stopped for the lobby.');
+      if (fromStream) { const w = streamWin; bringStageBack(); w.close(); log('📺 Stream window closed.'); }
+      focusMain(); // the lobby is in the main window
     }
     lobbyView = { tab: lobbyView.tab }; // back to the list of games, not the page of the one just played
     renderLobby(); $('lobby').hidden = false;
@@ -1106,9 +1127,9 @@
       <div class="pauseActs"><button class="primary" id="pResume">▶ Resume</button><button id="pMotion">⚙️ Motion settings</button><button id="pSound">🔊 Sounds</button><button id="pLobby">🏠 Back to lobby</button></div>`);
     // Direct handlers: in the stream window the stage is in another document.
     $('pResume').onclick = resumeRound;
-    $('pMotion').onclick = () => { openMotion(true); window.focus(); $('motion').scrollIntoView({ block: 'center' }); };
-    $('pSound').onclick = (e) => { e.stopPropagation(); window.focus(); sndOpen(true); };
-    $('pLobby').onclick = () => { window.focus(); openLobby(); };
+    $('pMotion').onclick = () => { openMotion(true); focusMain(); $('motion').scrollIntoView({ block: 'center' }); };
+    $('pSound').onclick = (e) => { e.stopPropagation(); focusMain(); sndOpen(true); };
+    $('pLobby').onclick = () => openLobby(); // asks first, in the window it was pressed in
     log(lost ? '⏸ TikTok LIVE dropped: round paused until it reconnects.' : '⏸ Round paused.');
     return true;
   }
@@ -1630,7 +1651,7 @@
 
   // ---------- Stream window: only the game, for TikTok LIVE Studio's Window capture ----------
   // The stage element itself moves into the new window and keeps running from here; closing it brings it back.
-  let streamWin = null;
+  // (streamWin is declared with the questions, further up: they show in it)
   const stage = STAGE;
   function bringStageBack() {
     if (!streamWin) return;

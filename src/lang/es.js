@@ -507,4 +507,5 @@ MC.i18n.add('es', [
   "⚠️ Haces un sonido: el micrófono también oye los sonidos del juego (el monstruo, la música) cuando salen por tus altavoces, así que cuanto más alto juegues o tengas el directo, más fácil te atrapa el monstruo. Usa auriculares, desactiva “haces un sonido” o baja la sensibilidad al sonido en ⚙️ Ajustes de movimiento.",
   "descargando",
   "Descargando Monster Cam",
+  "📺 La ventana de stream también se cierra. Ábrela de nuevo antes de la próxima ronda (TikTok LIVE Studio la captura).",
 ]);

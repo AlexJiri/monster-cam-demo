@@ -507,4 +507,5 @@ MC.i18n.add('tr', [
   "⚠️ Ses çıkarmak: mikrofon, hoparlörlerinden çıkan oyun seslerini de (canavar, müzik) duyar; oyunu ya da yayını ne kadar yüksek sesle açarsan canavar seni o kadar kolay yakalar. Kulaklık tak, “ses çıkarmak” kuralını kapat ya da ⚙️ Hareket ayarları içinden ses hassasiyetini düşür.",
   "indiriliyor",
   "Monster Cam indiriliyor",
+  "📺 Yayın penceresi de kapanır. Sonraki turdan önce yeniden aç (TikTok LIVE Studio onu yakalar).",
 ]);

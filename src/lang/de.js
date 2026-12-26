@@ -507,4 +507,5 @@ MC.i18n.add('de', [
   "⚠️ Ein Geräusch machst: Das Mikrofon hört auch die Geräusche des Spiels (das Monster, die Musik), wenn sie aus deinen Lautsprechern kommen. Je lauter du spielst oder streamst, desto leichter erwischt dich das Monster. Nimm Kopfhörer, schalte „ein Geräusch machst“ aus oder senke die Ton-Empfindlichkeit in ⚙️ Bewegungseinstellungen.",
   "wird geladen",
   "Monster Cam wird geladen",
+  "📺 Das Stream-Fenster schließt sich auch. Öffne es vor der nächsten Runde wieder (TikTok LIVE Studio nimmt es auf).",
 ]);
