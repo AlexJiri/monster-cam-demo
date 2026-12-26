@@ -64,6 +64,7 @@
       { gift: 'Corgi', every: 1, curse: 'life', row: 10 },
     ],
     giftsVersion: 6, // a new number resets everyone's gift list to this one, once
+    stareRow: true, // the Money Gun → stare row was offered once (see load)
     tapsRule: true, // taps are a rule in `gifts` (older saves get converted once)
   };
 
@@ -81,6 +82,11 @@
           s.roundSeconds = DEFAULTS.roundSeconds;
           s.likesForShield = DEFAULTS.likesForShield;
         }
+        // Money Gun → stare came after list 6: a list still exactly the old default gets the new row (custom lists
+        // stay as they are). Compares gift, count, effect, row and own seconds.
+        const sig = (l) => l.map((g) => [g.gift, g.every, g.curse, g.row, g.seconds || 0].join('|')).sort().join('\n');
+        const OLD6 = DEFAULTS.gifts.filter((g) => g.gift !== 'Money Gun');
+        if (!saved.stareRow) { if (sig(s.gifts) === sig(OLD6)) s.gifts = clone(DEFAULTS.gifts); s.stareRow = true; } // once
         // Taps used to be a separate setting; now they're a rule like the gifts (once).
         if (!saved.tapsRule) {
           if (s.likesForShield > 0 && !s.gifts.some((g) => g.gift === TAPS)) s.gifts.push({ gift: TAPS, every: s.likesForShield, curse: 'shield' });
