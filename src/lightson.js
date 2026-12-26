@@ -185,7 +185,7 @@
     stop(now) {
       this.set('off', now); this.lit = false; this.beam = null; this.voidBeams = []; this.emerges = []; this.pending = [];
       this.monster.x = -0.2; this.monster.moving = false; this.wardPose = null; this.rats = []; this.feast = null; this.cart = null;
-      this.cellarPose = null; this.spiders = []; this.lockedBy = null;
+      this.cellarPose = null; this.spiders = []; this.spiderQ = []; this.lockedBy = null;
       this.tracesLeft = true;
     }
     clearTraces() {

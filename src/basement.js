@@ -46,11 +46,12 @@
   };
   const CYAN = '140,230,255';
   const LOCK_DELAY = 600; // chained: the padlock clicks, this much later the door slams
+  const NAMED_MAX = 4, NAMED_EVERY = 700, NAMED_QUEUE = 30; // cursing viewers' named spiders (see namedSpider)
   const P = L0.prototype;
 
   Object.assign(P, {
     isCellar() { return this.s.monster === 'crawler'; },
-    cellarReset() { this.cellar = null; this.cellarPose = null; this.spiders = []; this.scratches = []; this.cellarLocked = false; },
+    cellarReset() { this.cellar = null; this.cellarPose = null; this.spiders = []; this.spiderQ = []; this.scratches = []; this.cellarLocked = false; },
 
     // ---------- the plan of one appearance ----------
     // Legs one after another: { kind, dur, ... }. Late in the round a second appearance follows the first.
@@ -58,7 +59,9 @@
       const k = this.intensity || 0, now = this.nowT, locked = now < this.shieldUntil;
       if (hunting && this.cellarWalkerReady()) {
         const walk = rand(5200, 6400) * (1 - 0.2 * k), lunge = 1400, out = 600;
-        const from = locked ? [0.86, 0.84, 0.2] : [ROOM.hole[0], 0.71, 0.13], to = [Math.random() < 0.5 ? 0.25 : 0.75, 1.03, 0.9];
+        // It keeps to a side of the room (out of the hole on the left, or down the stairs on the right when chained),
+        // so it isn't walking behind the streamer.
+        const from = locked ? [0.88, 0.84, 0.2] : [ROOM.hole[0], 0.71, 0.13], to = locked ? [rand(0.8, 0.86), 1.03, 0.9] : [rand(0.12, 0.18), 1.03, 0.9];
         if (this.by) this.scratch(this.by, now);
         return this.legs([{ kind: 'walker', walk, lunge, out, from, to, dur: walk + lunge + out }], hunting);
       }
@@ -156,6 +159,7 @@
     // ---------- each frame ----------
     // The cellar's own life, whatever the round is doing: the lock, drips and pipes, eyes in the hole now and then.
     cellarLife(now) {
+      this.releaseSpiders(now);
       const locked = now < this.shieldUntil;
       if (locked !== !!this.cellarLocked) {
         this.cellarLocked = locked;
@@ -221,11 +225,29 @@
       this.scratches = (this.scratches || []).filter((x) => x.name !== name).concat({ name, t: now }).slice(-3);
       MC.sfx.scratch(1);
     },
-    // A cursing viewer's spider: it drops on its thread with their name written along it, and hangs there a while.
+    // A cursing viewer's spider: it drops on its thread over the streamer with their name along the thread, hangs a
+    // moment, falls to the floor and runs off with the name on it. A busy live (hundreds of gifters) only queues them:
+    // at most NAMED_MAX at once, one more every NAMED_EVERY ms, the queue keeps the latest NAMED_QUEUE names.
     namedSpider(name) {
       if (!this.isCellar() || this.phase === 'off' || !name) return;
-      const x = Math.random() < 0.5 || this.nowT < this.shieldUntil ? rand(0.07, 0.25) : rand(0.75, 0.93);
-      this.addSpider({ kind: 'hang', at: this.nowT || MC.clock(), dur: 6500, x, y: rand(0.3, 0.42), s: 0.085, name });
+      name = String(name).replace(/^@/, '');
+      const q = this.spiderQ || (this.spiderQ = []);
+      if (q.includes(name) || (this.spiders || []).some((sp) => sp.name === name)) return;
+      q.push(name);
+      if (q.length > NAMED_QUEUE) q.splice(0, q.length - NAMED_QUEUE);
+    },
+    releaseSpiders(now) {
+      const q = this.spiderQ;
+      if (!q || !q.length || now < (this.namedAt || 0)) return;
+      const live = (this.spiders || []).filter((sp) => sp.kind === 'named');
+      if (live.length >= NAMED_MAX) return;
+      // A free lane over the streamer, away from the others.
+      const lanes = [0.34, 0.42, 0.5, 0.58, 0.66].filter((x) => !live.some((sp) => Math.abs(sp.x - x) < 0.05));
+      const x = lanes[Math.floor(Math.random() * lanes.length)] + rand(-0.015, 0.015), right = Math.random() < 0.5;
+      this.addSpider({ kind: 'named', name: q.shift(), at: now, x, y: rand(0.42, 0.58), floor: rand(0.86, 0.93), right, s: 0.075,
+        drop: 700, hang: rand(1800, 2600), fall: 380, run: rand(1800, 2400) });
+      const sp = this.spiders[this.spiders.length - 1]; sp.dur = sp.drop + sp.hang + sp.fall + sp.run;
+      this.namedAt = now + NAMED_EVERY;
       MC.sfx.skitter(0.6, 0.6);
     },
 
@@ -258,6 +280,7 @@
       for (const sp of this.spiders) {
         const p = (now - sp.at) / sp.dur;
         if (p < 0 || p >= 1 || (sp.kind === 'run') !== !!far) continue;
+        if (sp.kind === 'named') { this.drawNamedSpider(sp, now - sp.at, now, W, H, frames, img['spider-hang']); continue; }
         if (sp.kind === 'run') {
           const s = lerp(sp.s0, sp.s1, p), x = lerp(sp.x0, sp.x1, p) * W, y = lerp(sp.y0, sp.y1, p) * H - Math.abs(Math.sin(p * 30 + sp.ph)) * 2;
           const f = sp.x1 >= sp.x0 ? 1 : -1, w = W * s, h = w * CELLAR.spider.ar, im = frames[Math.floor(now / 70 + sp.ph) % 2];
@@ -291,6 +314,39 @@
         ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(-w * 0.12, ey - w * 0.12, w * 0.24, w * 0.24);
         ctx.restore();
       }
+    },
+
+    // A named spider: down its thread (the name along it), a moment hanging, the thread lets go, it lands on the floor
+    // and runs off to a side with the name over it. In front of the streamer, so the name is always readable.
+    drawNamedSpider(sp, t, now, W, H, frames, hang) {
+      const ctx = this.ctx, fs = Math.max(13, W * 0.02), name = '@' + sp.name, t1 = sp.drop + sp.hang, t2 = t1 + sp.fall;
+      const label = (x, y, a, vertical) => {
+        ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); if (vertical) ctx.rotate(Math.PI / 2);
+        ctx.font = `800 ${fs}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = fs * 0.25; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.fillStyle = '#d8f4ff'; ctx.shadowColor = '#5ad4ff'; ctx.shadowBlur = 10;
+        ctx.strokeText(name, 0, 0); ctx.fillText(name, 0, 0); ctx.restore();
+      };
+      if (t < t2 && ok(hang)) {
+        const w = W * sp.s, h = w * CELLAR.hang.ar, sway = Math.sin(now / 520 + sp.ph) * 0.006 * W, x = sp.x * W + sway;
+        const y = t < t1 ? lerp(-0.12, sp.y, ease(t / sp.drop)) * H : lerp(sp.y, sp.floor - 0.06, ((t - t1) / sp.fall) ** 2) * H;
+        ctx.save();
+        if (t < t1) { // the thread, the name along it
+          ctx.strokeStyle = 'rgba(220, 225, 230, 0.55)'; ctx.lineWidth = Math.max(1, W / 1200);
+          ctx.beginPath(); ctx.moveTo(sp.x * W, 0); ctx.lineTo(x, y); ctx.stroke();
+          label((sp.x * W + x) / 2 + fs * 0.6, Math.max(fs * 3, y * 0.5), 1, true);
+        } else label(x, y - fs * 0.8, 1, false);
+        ctx.translate(x, y); ctx.rotate(t < t1 ? Math.sin(now / 700 + sp.ph) * 0.12 : (t - t1) / sp.fall * (sp.right ? 1 : -1) * 1.2);
+        ctx.drawImage(hang, -0.5 * w, -0.02 * h, w, h);
+        ctx.restore();
+        return;
+      }
+      // On the floor, running off.
+      const p = (t - t2) / sp.run, x = lerp(sp.x, sp.right ? 1.1 : -0.1, p ** 1.3) * W, y = sp.floor * H - Math.abs(Math.sin(p * 30 + sp.ph)) * 2;
+      const w = W * sp.s * 1.1, h = w * CELLAR.spider.ar, im = frames[Math.floor(now / 70 + sp.ph) % 2];
+      ctx.save(); ctx.translate(x, y); ctx.scale(sp.right ? 1 : -1, 1);
+      ctx.drawImage(im, -w / 2, -CELLAR.spider.box[3] * h, w, h);
+      ctx.restore();
+      label(x, y - CELLAR.spider.box[3] * h - fs * 0.6, 1, false);
     },
 
     // ---------- drawing ----------
@@ -388,7 +444,8 @@
       // The viewer who sent it: their name over its head.
       if (p && p.walker && this.cellar && this.cellar.by && p.alpha > 0.05) {
         const fs = Math.max(14, Math.min(W * 0.04, p.h * 0.07));
-        tag('@' + String(this.cellar.by).replace(/^@/, ''), p.head.x, Math.max(fs + 4, p.head.y + fs), fs, '#bdf0ff', '#2ab8ff', p.alpha);
+        const ty = Math.max(fs + 4, p.head.y + fs), seen = this.hiddenAt(p.head.x, ty, W, H) && p.frame < 2 ? 0.25 : 1;
+        tag('@' + String(this.cellar.by).replace(/^@/, ''), p.head.x, ty, fs, '#bdf0ff', '#2ab8ff', p.alpha * seen);
       }
       // Who chained it: on the padlock.
       if (lk > 0 && this.lockedBy) {
