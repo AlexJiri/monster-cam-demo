@@ -504,4 +504,5 @@ MC.i18n.add('it', [
   "❤️ {who} ti ha ridato una vita!",
   "🏃 Più spettatori mandano il mostro insieme? I loro mostri arrivano uno dopo l’altro, a qualche secondo di distanza, mai due insieme.",
   "ti ha dato in pasto al mostro",
+  "⚠️ Fai un suono: il microfono sente anche i suoni del gioco (il mostro, la musica) quando escono dalle casse, quindi più alto giochi o tieni la live, più facilmente il mostro ti prende. Usa le cuffie, disattiva “fai un suono” o abbassa la sensibilità al suono in ⚙️ Impostazioni di movimento.",
 ]);

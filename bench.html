@@ -157,6 +157,7 @@
   .ideas button:hover { color: var(--text); }
   .toast { color: var(--moss); font-size: 13px; }
   .toast.warn { color: var(--lamp); }
+  .hint.warn { color: var(--lamp); }
 </style>
 </head>
 <body>
@@ -214,6 +215,7 @@
       <label class="check"><input type="checkbox" id="r-sound"> make a sound</label>
     </div>
     <p class="hint">These rules apply every time the monster looks at you. 🧊 Freeze is different: when a viewer sends it, you can't do any of the four. How easily each one is picked up: ⚙️ Motion settings, under Camera in the game.</p>
+    <p class="hint warn">⚠️ Make a sound: the microphone also hears the game's own sounds (the monster, the music) when they come out of your speakers, so the louder you play or keep the stream, the easier the monster catches you. Wear headphones, turn “make a sound” off, or lower the sound pick-up in ⚙️ Motion settings.</p>
     <div id="advSliders" style="margin-top:12px"></div>
     <div class="stepNav"><button data-next="gifts">‹ Back</button><button id="restoreAll">Restore all defaults</button><span class="grow"></span><button class="primary" data-next="dares">Next: Dares ›</button></div>
   </section>
@@ -240,18 +242,18 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.28"></script>
-<script src="src/lang/ro.js?v=0.4.28"></script>
-<script src="src/lang/es.js?v=0.4.28"></script>
-<script src="src/lang/pt.js?v=0.4.28"></script>
-<script src="src/lang/de.js?v=0.4.28"></script>
-<script src="src/lang/fr.js?v=0.4.28"></script>
-<script src="src/lang/it.js?v=0.4.28"></script>
-<script src="src/lang/tr.js?v=0.4.28"></script>
+<script src="src/lang/en.js?v=0.4.29"></script>
+<script src="src/lang/ro.js?v=0.4.29"></script>
+<script src="src/lang/es.js?v=0.4.29"></script>
+<script src="src/lang/pt.js?v=0.4.29"></script>
+<script src="src/lang/de.js?v=0.4.29"></script>
+<script src="src/lang/fr.js?v=0.4.29"></script>
+<script src="src/lang/it.js?v=0.4.29"></script>
+<script src="src/lang/tr.js?v=0.4.29"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs"));</script>
-<script src="src/settings.js?v=0.4.28"></script>
-<script src="src/events.js?v=0.4.28"></script>
-<script src="src/face.js?v=0.4.28"></script>
+<script src="src/settings.js?v=0.4.29"></script>
+<script src="src/events.js?v=0.4.29"></script>
+<script src="src/face.js?v=0.4.29"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   let S = MC.settings.load();

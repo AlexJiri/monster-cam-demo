@@ -504,4 +504,5 @@ MC.i18n.add('es', [
   "❤️ ¡{who} te devolvió una vida!",
   "🏃 ¿Varios espectadores envían el monstruo a la vez? Sus monstruos llegan uno tras otro, con unos segundos entre ellos, nunca dos a la vez.",
   "te dio de comer al monstruo",
+  "⚠️ Haces un sonido: el micrófono también oye los sonidos del juego (el monstruo, la música) cuando salen por tus altavoces, así que cuanto más alto juegues o tengas el directo, más fácil te atrapa el monstruo. Usa auriculares, desactiva “haces un sonido” o baja la sensibilidad al sonido en ⚙️ Ajustes de movimiento.",
 ]);

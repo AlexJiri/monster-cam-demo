@@ -504,4 +504,5 @@ MC.i18n.add('fr', [
   "❤️ {who} t’a rendu une vie !",
   "🏃 Plusieurs spectateurs envoient le monstre en même temps ? Leurs monstres arrivent l’un après l’autre, à quelques secondes d’écart, jamais deux à la fois.",
   "t’a donné au monstre",
+  "⚠️ Fais du bruit : le micro entend aussi les sons du jeu (le monstre, la musique) quand ils sortent de tes enceintes, donc plus tu joues ou streames fort, plus le monstre t’attrape facilement. Mets un casque, désactive « fais du bruit » ou baisse la sensibilité au son dans ⚙️ Réglages de mouvement.",
 ]);

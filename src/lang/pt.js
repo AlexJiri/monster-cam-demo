@@ -504,4 +504,5 @@ MC.i18n.add('pt', [
   "❤️ {who} te devolveu uma vida!",
   "🏃 Vários espectadores enviam o monstro ao mesmo tempo? Os monstros deles vêm um depois do outro, com alguns segundos de intervalo, nunca dois ao mesmo tempo.",
   "te deu de comer ao monstro",
+  "⚠️ Fizer um som: o microfone também ouve os sons do jogo (o monstro, a música) quando saem dos alto-falantes, então quanto mais alto você joga ou deixa a live, mais fácil o monstro te pega. Use fones, desligue “fizer um som” ou diminua a sensibilidade ao som em ⚙️ Ajustes de movimento.",
 ]);
