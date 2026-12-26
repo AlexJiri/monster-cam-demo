@@ -510,4 +510,5 @@ MC.i18n.add('tr', [
   "📺 Yayın penceresi de kapanır. Sonraki turdan önce yeniden aç (TikTok LIVE Studio onu yakalar).",
   "🛡️ {who} için yardım",
   "😈 {who} aleyhine",
+  "🔍 Hediye ara ({n})",
 ]);

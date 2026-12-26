@@ -512,4 +512,5 @@ MC.i18n.keys([
   "📺 The stream window closes too. Open it again before the next round (TikTok LIVE Studio captures it).",
   "🛡️ Help {who}",
   "😈 Against {who}",
+  "🔍 Find a gift ({n})",
 ]);

@@ -510,4 +510,5 @@ MC.i18n.add('it', [
   "📺 Si chiude anche la finestra dello stream. Riaprila prima del prossimo round (TikTok LIVE Studio la cattura).",
   "🛡️ Aiuta {who}",
   "😈 Contro {who}",
+  "🔍 Cerca un regalo ({n})",
 ]);

@@ -48,19 +48,21 @@
     // Kept short on purpose: viewers have to remember it. Gift names must match TikTok's exactly.
     gifts: [
       // Against the streamer: cheap curses, then the monster, and the dearest gift ends it.
-      { gift: 'Rose', every: 1, curse: 'blink' },
-      { gift: 'TikTok', every: 1, curse: 'smile' },
-      { gift: 'Finger Heart', every: 1, curse: 'move' },
-      { gift: 'Doughnut', every: 1, curse: 'sound' },
-      { gift: 'Hand Hearts', every: 1, curse: 'sweep' },
-      { gift: 'Galaxy', every: 1, curse: 'rampage' },
-      { gift: 'Universe', every: 1, curse: 'eat' },
+      // (Names exactly as on TikTok's gift list; Rose and Heart Me share a row: either one does it.)
+      { gift: 'Rose', every: 1, curse: 'blink', row: 1 },
+      { gift: 'Heart Me', every: 1, curse: 'blink', row: 1 },
+      { gift: 'TikTok', every: 1, curse: 'smile', row: 2 },
+      { gift: 'Finger Heart', every: 1, curse: 'move', row: 3 },
+      { gift: 'Doughnut', every: 1, curse: 'sound', row: 4 },
+      { gift: 'Hand Heart', every: 1, curse: 'sweep', row: 5 },
+      { gift: 'Galaxy', every: 1, curse: 'rampage', row: 6 },
+      { gift: 'TikTok Universe', every: 1, curse: 'eat', row: 7 },
       // Help: taps chain the monster, a mid gift clears the curses, a dearer one gives a life back.
-      { gift: '__taps__', every: 1000, curse: 'shield' }, // likes (taps): every 1000 chain the monster (one viewer taps 200 fast)
-      { gift: 'Sunglasses', every: 1, curse: 'cleanse' },
-      { gift: 'Perfume', every: 1, curse: 'life' },
+      { gift: '__taps__', every: 1000, curse: 'shield', row: 8 }, // likes (taps): every 1000 chain the monster (one viewer taps 200 fast)
+      { gift: 'Sunglasses', every: 1, curse: 'cleanse', row: 9 },
+      { gift: 'Corgi', every: 1, curse: 'life', row: 10 },
     ],
-    giftsVersion: 5, // a new number resets everyone's gift list to this one, once
+    giftsVersion: 6, // a new number resets everyone's gift list to this one, once
     tapsRule: true, // taps are a rule in `gifts` (older saves get converted once)
   };
 
@@ -106,27 +108,26 @@
   const ruleFor = (s, gift) => s.gifts.find((g) => g.gift.toLowerCase() === String(gift).toLowerCase()) || null;
 
   // TikTok gifts the settings offer in a list (others can be typed in). Coins = price, only to sort; icons are ours (emoji that Windows 10 can show).
-  // Prices: ttcalculator.net LIVE gift chart (2026) and gifts seen on lives.
+  // Names and prices from TikTok's own gift list (2026-12); the server adds all the others, with their pictures.
   const CATALOG = [
     { name: 'Rose', coins: 1, icon: '🌹' },
     { name: 'TikTok', coins: 1, icon: '🎵' },
     { name: 'Heart Me', coins: 1, icon: '💗' },
     { name: 'Blow a kiss', coins: 1, icon: '😘' },
     { name: 'Finger Heart', coins: 5, icon: '💞' },
-    { name: 'Panda', coins: 5, icon: '🐼' },
+    { name: 'Perfume', coins: 20, icon: '🧴' },
     { name: 'Doughnut', coins: 30, icon: '🍩' },
-    { name: 'Hand Hearts', coins: 100, icon: '🤲' },
+    { name: 'Hand Heart', coins: 100, icon: '🤲' },
     { name: 'Confetti', coins: 100, icon: '🎊' },
     { name: 'Sunglasses', coins: 199, icon: '🕶️' },
     { name: 'Corgi', coins: 299, icon: '🐕' },
-    { name: 'Perfume', coins: 300, icon: '🧴' },
     { name: 'Pink Cowboy', coins: 450, icon: '🤠' },
     { name: 'Coral', coins: 499, icon: '🐚' },
+    { name: 'Money Gun', coins: 500, icon: '🔫' },
     { name: 'Galaxy', coins: 1000, icon: '🌌' },
-    { name: 'Drama Queen', coins: 5000, icon: '👑' },
-    { name: 'Rocket', coins: 20000, icon: '🚀' },
+    { name: 'Interstellar', coins: 10000, icon: '🚀' },
     { name: 'Lion', coins: 29999, icon: '🦁' },
-    { name: 'Universe', coins: 34999, icon: '🪐' },
+    { name: 'TikTok Universe', coins: 44999, icon: '🪐' },
   ];
   // ---------- Gift list from the Monster Cam server ----------
   // The server learns new gifts from lives (name, price, picture) and keeps a copy of each picture. Its last list

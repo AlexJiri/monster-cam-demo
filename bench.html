@@ -138,6 +138,9 @@
   .pickBtn .ph { color: var(--lamp); }
   .pickList { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); min-width: 240px; max-height: 320px; overflow: auto; background: var(--panel); border: 1px solid var(--muted); border-radius: 8px; padding: 6px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
   .pickList[hidden] { display: none; }
+  .pickList .find { width: 100%; margin: 0 0 6px; position: sticky; top: 0; z-index: 1; }
+  .pickList label[hidden] { display: none; }
+  .gi { width: 20px; height: 20px; object-fit: contain; vertical-align: middle; }
   .pickList label { display: flex; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; font-size: 14px; cursor: pointer; }
   .pickList label:hover { background: var(--night); }
   .pickList label.used { opacity: 0.45; cursor: not-allowed; }
@@ -242,18 +245,18 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.33"></script>
-<script src="src/lang/ro.js?v=0.4.33"></script>
-<script src="src/lang/es.js?v=0.4.33"></script>
-<script src="src/lang/pt.js?v=0.4.33"></script>
-<script src="src/lang/de.js?v=0.4.33"></script>
-<script src="src/lang/fr.js?v=0.4.33"></script>
-<script src="src/lang/it.js?v=0.4.33"></script>
-<script src="src/lang/tr.js?v=0.4.33"></script>
+<script src="src/lang/en.js?v=0.4.34"></script>
+<script src="src/lang/ro.js?v=0.4.34"></script>
+<script src="src/lang/es.js?v=0.4.34"></script>
+<script src="src/lang/pt.js?v=0.4.34"></script>
+<script src="src/lang/de.js?v=0.4.34"></script>
+<script src="src/lang/fr.js?v=0.4.34"></script>
+<script src="src/lang/it.js?v=0.4.34"></script>
+<script src="src/lang/tr.js?v=0.4.34"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs"));</script>
-<script src="src/settings.js?v=0.4.33"></script>
-<script src="src/events.js?v=0.4.33"></script>
-<script src="src/face.js?v=0.4.33"></script>
+<script src="src/settings.js?v=0.4.34"></script>
+<script src="src/events.js?v=0.4.34"></script>
+<script src="src/face.js?v=0.4.34"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   let S = MC.settings.load();
@@ -310,8 +313,7 @@
   // ---------- Gifts: rows of [count] × [gifts…] → [effect] [lasts], in two lists: against / help ----------
   // S.gifts stays one entry per gift (what the game reads); the gifts of one row share `row`, `every`, `curse` and
   // `seconds`. A row with no gift yet is one entry with an empty name (dropped before a test or a round).
-  let CAT = [...MC.settings.CATALOG].sort((a, b) => a.coins - b.coins);
-  MC.settings.refreshCatalog().then((ok) => { if (ok) { CAT = [...MC.settings.CATALOG].sort((a, b) => a.coins - b.coins); renderRules(); } });
+  MC.settings.refreshCatalog().then((ok) => { if (ok) renderRules(); });
   const TAPS = MC.settings.TAPS, FOLLOW = MC.settings.FOLLOW;
   const HELP = ['shield', 'cleanse', 'life'];
   const TIMED = ['curse', 'blink', 'smile', 'move', 'sound', 'all']; // effects that last some seconds
@@ -331,7 +333,8 @@
   const secsOf = (g) => g.seconds || (S.curses[g.curse === 'curse' || g.curse === 'all' ? 'smile' : g.curse] || {}).seconds || 5;
   const effectOpts = (sel, help) => Object.entries(MC.settings.EFFECTS).filter(([k]) => HELP.includes(k) === help)
     .map(([k, label]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${label.replace(' (helps)', '')}</option>`).join('');
-  const giftLabel = (n) => { const g = info(n); return `${g.icon} ${esc(n === TAPS ? 'Taps (likes)' : g.label || n)}`; };
+  // A gift with TikTok's picture (from the Monster Cam server) or, without one, our emoji.
+  const giftLabel = (n) => { const g = info(n); return `${g.img ? `<img class="gi" src="${esc(g.img)}" alt="" loading="lazy">` : g.icon} ${esc(n === TAPS ? 'Taps (likes)' : g.label || n)}`; };
   function ruleRow(id) {
     const head = rowOf(id)[0], names = named(id).map((g) => g.gift);
     const timed = TIMED.includes(head.curse);
@@ -348,10 +351,11 @@
   // The list of a row's dropdown: every gift with a tick box; gifts in another row can't be ticked.
   function pickList(id) {
     const mine = named(id).map((g) => g.gift);
+    const CAT = [...MC.settings.CATALOG].sort((a, b) => a.coins - b.coins); // read each time: the server list may have come meanwhile
     const opts = [{ name: TAPS, coins: 0 }, { name: FOLLOW, coins: 0 }].concat(CAT).concat(mine.filter((n) => n !== TAPS && n !== FOLLOW && !CAT.some((c) => same(c.name, n))).map((n) => ({ name: n, coins: 0 })));
-    return opts.map((g) => {
+    return `<input type="search" class="find" data-find placeholder="🔍 Find a gift (${opts.length})" aria-label="Find a gift" value="${esc(findQ)}">` + opts.map((g) => {
       const on = mine.some((n) => same(n, g.name)), used = usedElsewhere(g.name, id);
-      return `<label class="${used ? 'used' : ''}"><input type="checkbox" data-gift="${esc(g.name)}" ${on ? 'checked' : ''} ${used ? 'disabled' : ''}>${giftLabel(g.name)}<small>${used ? 'in another row' : g.name === TAPS ? 'taps' : g.name === FOLLOW ? 'new followers, once each' : g.coins ? g.coins.toLocaleString('en') + (g.coins === 1 ? ' coin' : ' coins') : ''}</small></label>`;
+      return `<label class="${used ? 'used' : ''}" data-name="${esc(String(g.name === TAPS ? 'taps likes' : g.name).toLowerCase())}"><input type="checkbox" data-gift="${esc(g.name)}" ${on ? 'checked' : ''} ${used ? 'disabled' : ''}>${giftLabel(g.name)}<small>${used ? 'in another row' : g.name === TAPS ? 'taps' : g.name === FOLLOW ? 'new followers, once each' : g.coins ? g.coins.toLocaleString('en') + (g.coins === 1 ? ' coin' : ' coins') : ''}</small></label>`;
     }).join('') + '<div class="other"><input type="text" placeholder="✏️ Other gift: exact TikTok name" data-othername aria-label="Other gift name"><button data-otheradd>Add</button></div>';
   }
   // Tick or untick a gift in a row. Taps go alone in their row (they count in hundreds).
@@ -378,6 +382,12 @@
     return true;
   }
   let openRow = null; // the row whose dropdown is open
+  let fresh = false; // the search box got the focus for this opening
+  let findQ = ''; // what's typed in its search box (TikTok has ~900 gifts)
+  function findGifts(list) {
+    const q = findQ.trim().toLowerCase();
+    list.querySelectorAll('label[data-name]').forEach((l) => { l.hidden = !!q && !l.dataset.name.includes(q) && !l.querySelector('input:checked'); });
+  }
   function renderRules() {
     const ids = rowIds();
     $('rulesBad').innerHTML = ids.filter((id) => !isHelp(rowOf(id)[0])).map(ruleRow).join('') || '<p class="hint">None.</p>';
@@ -389,7 +399,7 @@
       const sec = el.querySelector('[data-secs]');
       if (sec) sec.onchange = (e) => { const v = Math.max(1, Math.min(60, Math.round(+e.target.value) || 1)); rowOf(id).forEach((g) => { g.seconds = v; }); save(); renderLevel(); };
       el.querySelector('[data-delrow]').onclick = () => { S.gifts = S.gifts.filter((g) => g.row !== id); save(); renderRules(); };
-      el.querySelector('[data-pick]').onclick = (e) => { e.stopPropagation(); openRow = openRow === id ? null : id; renderRules(); };
+      el.querySelector('[data-pick]').onclick = (e) => { e.stopPropagation(); openRow = openRow === id ? null : id; findQ = ''; fresh = false; renderRules(); };
     });
     if (openRow != null) {
       const el = document.querySelector(`.rule[data-row="${openRow}"]`);
@@ -398,6 +408,10 @@
         list.innerHTML = pickList(openRow); list.hidden = false;
         el.querySelector('[data-pick]').setAttribute('aria-expanded', 'true');
         list.onclick = (e) => e.stopPropagation();
+        const find = list.querySelector('[data-find]');
+        find.oninput = () => { findQ = find.value; findGifts(list); };
+        findGifts(list);
+        if (!fresh) { fresh = true; find.focus(); }
         list.querySelectorAll('[data-gift]').forEach((c) => c.onchange = () => { if (!toggleGift(openRow, c.dataset.gift, c.checked)) c.checked = false; const keep = list.scrollTop; renderRules(); const l2 = document.querySelector(`.rule[data-row="${openRow}"] .pickList`); if (l2) l2.scrollTop = keep; });
         const other = list.querySelector('[data-othername]');
         const add = () => { const v = other.value.trim(); if (v && toggleGift(openRow, v, true)) renderRules(); };

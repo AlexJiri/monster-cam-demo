@@ -253,6 +253,7 @@
   .curse.wait { opacity: 0.75; border-style: dashed; }
   .curse .bar { height: 6px; background: #333; border-radius: 3px; margin-top: 3px; overflow: hidden; }
   .curse .bar i { display: block; height: 100%; background: var(--blood); }
+  .feed .gi { height: 1.35em; width: auto; vertical-align: middle; }
   .feed { position: absolute; left: 12px; bottom: 12px; display: grid; gap: 4px; max-width: 45%; pointer-events: none; }
   .feed div { background: rgba(0, 0, 0, 0.6); border-radius: 8px; padding: 2px 8px; font-size: 14px; animation: fade 4s forwards; }
   @keyframes fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
@@ -451,27 +452,27 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.33"></script>
-<script src="src/lang/ro.js?v=0.4.33"></script>
-<script src="src/lang/es.js?v=0.4.33"></script>
-<script src="src/lang/pt.js?v=0.4.33"></script>
-<script src="src/lang/de.js?v=0.4.33"></script>
-<script src="src/lang/fr.js?v=0.4.33"></script>
-<script src="src/lang/it.js?v=0.4.33"></script>
-<script src="src/lang/tr.js?v=0.4.33"></script>
+<script src="src/lang/en.js?v=0.4.34"></script>
+<script src="src/lang/ro.js?v=0.4.34"></script>
+<script src="src/lang/es.js?v=0.4.34"></script>
+<script src="src/lang/pt.js?v=0.4.34"></script>
+<script src="src/lang/de.js?v=0.4.34"></script>
+<script src="src/lang/fr.js?v=0.4.34"></script>
+<script src="src/lang/it.js?v=0.4.34"></script>
+<script src="src/lang/tr.js?v=0.4.34"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.33"></script>
-<script src="src/duel.js?v=0.4.33"></script>
-<script src="src/settings.js?v=0.4.33"></script>
-<script src="src/events.js?v=0.4.33"></script>
-<script src="src/face.js?v=0.4.33"></script>
-<script src="src/segment.js?v=0.4.33"></script>
-<script src="src/curses.js?v=0.4.33"></script>
-<script src="src/sfx.js?v=0.4.33"></script>
-<script src="src/mic.js?v=0.4.33"></script>
-<script src="src/lightson.js?v=0.4.33"></script>
-<script src="src/basement.js?v=0.4.33"></script>
-<script src="src/live.js?v=0.4.33"></script>
+<script src="src/edition.js?v=0.4.34"></script>
+<script src="src/duel.js?v=0.4.34"></script>
+<script src="src/settings.js?v=0.4.34"></script>
+<script src="src/events.js?v=0.4.34"></script>
+<script src="src/face.js?v=0.4.34"></script>
+<script src="src/segment.js?v=0.4.34"></script>
+<script src="src/curses.js?v=0.4.34"></script>
+<script src="src/sfx.js?v=0.4.34"></script>
+<script src="src/mic.js?v=0.4.34"></script>
+<script src="src/lightson.js?v=0.4.34"></script>
+<script src="src/basement.js?v=0.4.34"></script>
+<script src="src/live.js?v=0.4.34"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1446,6 +1447,8 @@
     MC.bus.emit(b.dataset.sim.startsWith('like') ? { type: 'like', user: viewer(), count: b.dataset.sim === 'like200' ? 200 : 25 } : { type: 'follow', user: viewer() }));
   // The streamer's gifts, cheapest first.
   const info = MC.settings.giftInfo;
+  // In the feed on stream: TikTok's picture of the gift instead of its name (the name when there's no picture).
+  const giftPic = (name) => { const g = info(name); return g && g.img ? `<img class="gi" src="${esc(g.img)}" alt="${esc(name)}" title="${esc(name)}">` : esc(name); };
   const effectShort = (k) => (MC.settings.EFFECTS[k] || '').replace(/^\S+\s/, '').replace(/^Curse: /, '').replace(/ \(helps\)$/, '').toLowerCase();
   const simGifts = [...S.gifts].filter((g) => g.gift !== MC.settings.TAPS && g.gift !== MC.settings.FOLLOW).sort((a, b) => info(a.gift).coins - info(b.gift).coins).map((g) => ({ label: `${info(g.gift).icon} ${g.gift}`, gift: g.gift, coins: info(g.gift).coins || 1 }));
   $('giftBtns').innerHTML = simGifts.map((g, i) => `<button data-gift="${i}">${esc(g.label)}</button>`).join('');
@@ -1528,7 +1531,7 @@
     }
     const text = EFFECT_TEXT[effect] || `cursed you: ${S.curses[picked].label}`;
     if (picked === 'sound' && !face.mic && !face.fake) log('🎤 Silence curse sent, but the microphone is off.');
-    feed(`🎁 <b>${who}</b> ${text}`);
+    feed(`${info(what).img ? giftPic(what) : '🎁'} <b>${who}</b> ${text}`);
     log(`🎁 ${who} sent ${esc(what)} → ${effect}`);
   }
 
@@ -1560,8 +1563,8 @@
     if (e.live && e.gift !== FOLLOW) MC.settings.reportGift(liveUser, e); // teaches the server new gifts and their pictures
     const rule = MC.settings.ruleFor(S, e.gift);
     giftCount[e.gift] = (giftCount[e.gift] || 0) + (e.count || 1);
-    if (!rule || giftCount[e.gift] % Math.max(1, rule.every)) { feed(`🎁 ${esc(e.user)}: ${esc(e.gift)}`); return; }
-    if (!round.running) { feed(`🎁 ${esc(e.user)}: ${esc(e.gift)}`); log(`🎁 ${esc(e.gift)} from ${esc(e.user)}: no effect between rounds. Start a round to play.`); return; }
+    if (!rule || giftCount[e.gift] % Math.max(1, rule.every)) { feed(`${esc(e.user)} ${giftPic(e.gift)}`); return; }
+    if (!round.running) { feed(`${esc(e.user)} ${giftPic(e.gift)}`); log(`🎁 ${esc(e.gift)} from ${esc(e.user)}: no effect between rounds. Start a round to play.`); return; }
     applyEffect(rule.curse, [e.user], e.gift === FOLLOW ? '➕ Follow' : e.gift, false, rule.seconds);
   });
 

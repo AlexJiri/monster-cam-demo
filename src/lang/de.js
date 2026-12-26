@@ -510,4 +510,5 @@ MC.i18n.add('de', [
   "📺 Das Stream-Fenster schließt sich auch. Öffne es vor der nächsten Runde wieder (TikTok LIVE Studio nimmt es auf).",
   "🛡️ Hilf {who}",
   "😈 Gegen {who}",
+  "🔍 Geschenk suchen ({n})",
 ]);

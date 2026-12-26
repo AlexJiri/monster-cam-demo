@@ -510,4 +510,5 @@ MC.i18n.add('ro', [
   "📺 Se închide și fereastra de stream. Deschide-o din nou înainte de runda următoare (o capturează TikTok LIVE Studio).",
   "🛡️ Ajută-l pe {who}",
   "😈 Împotriva lui {who}",
+  "🔍 Caută un cadou ({n})",
 ]);
