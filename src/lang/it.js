@@ -511,4 +511,8 @@ MC.i18n.add('it', [
   "🛡️ Aiuta {who}",
   "😈 Contro {who}",
   "🔍 Cerca un regalo ({n})",
+  "Dura",
+  "La catena dura",
+  "La catena dura (secondi)",
+  "Lo sguardo dura (secondi)",
 ]);

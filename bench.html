@@ -183,11 +183,12 @@
   <section class="panel" id="p-gifts" hidden>
     <h2>Gifts <small class="hint">· keep it short: viewers have to remember it</small></h2>
     <h3>😈 Against the streamer <small class="hint">· curses, the monster, big gifts</small></h3>
-    <div class="rule ruleHead"><span>How many</span><span></span><span>Gifts (pick one or more)</span><span></span><span>What it does</span><span>Curse lasts</span><span></span></div>
+    <div class="rule ruleHead"><span>How many</span><span></span><span>Gifts (pick one or more)</span><span></span><span>What it does</span><span>Lasts</span><span></span></div>
     <div id="rulesBad"></div>
     <button data-addrule="bad">+ Add a row</button>
     <p class="hint">🏃 Several viewers send the monster at once? Their monsters come one after another, a few seconds apart, never two at a time.</p>
     <h3 class="goodTitle">🛡️ Help the streamer <small class="hint">· chain the monster, remove curses</small></h3>
+    <div class="rule ruleHead"><span>How many</span><span></span><span>Gifts (pick one or more)</span><span></span><span>What it does</span><span>Chain lasts</span><span></span></div>
     <div id="rulesGood"></div>
     <button data-addrule="good">+ Add a row</button>
     <div class="row" style="margin-top:14px">
@@ -245,18 +246,18 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.35"></script>
-<script src="src/lang/ro.js?v=0.4.35"></script>
-<script src="src/lang/es.js?v=0.4.35"></script>
-<script src="src/lang/pt.js?v=0.4.35"></script>
-<script src="src/lang/de.js?v=0.4.35"></script>
-<script src="src/lang/fr.js?v=0.4.35"></script>
-<script src="src/lang/it.js?v=0.4.35"></script>
-<script src="src/lang/tr.js?v=0.4.35"></script>
+<script src="src/lang/en.js?v=0.4.36"></script>
+<script src="src/lang/ro.js?v=0.4.36"></script>
+<script src="src/lang/es.js?v=0.4.36"></script>
+<script src="src/lang/pt.js?v=0.4.36"></script>
+<script src="src/lang/de.js?v=0.4.36"></script>
+<script src="src/lang/fr.js?v=0.4.36"></script>
+<script src="src/lang/it.js?v=0.4.36"></script>
+<script src="src/lang/tr.js?v=0.4.36"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs"));</script>
-<script src="src/settings.js?v=0.4.35"></script>
-<script src="src/events.js?v=0.4.35"></script>
-<script src="src/face.js?v=0.4.35"></script>
+<script src="src/settings.js?v=0.4.36"></script>
+<script src="src/events.js?v=0.4.36"></script>
+<script src="src/face.js?v=0.4.36"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   let S = MC.settings.load();
@@ -316,7 +317,7 @@
   MC.settings.refreshCatalog().then((ok) => { if (ok) renderRules(); });
   const TAPS = MC.settings.TAPS, FOLLOW = MC.settings.FOLLOW;
   const HELP = ['shield', 'cleanse', 'life'];
-  const TIMED = ['curse', 'blink', 'smile', 'move', 'sound', 'all']; // effects that last some seconds
+  const TIMED = ['curse', 'blink', 'smile', 'move', 'sound', 'all', 'shield', 'stare']; // effects that last some seconds
   const isHelp = (g) => HELP.includes(g.curse);
   const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
   const info = (name) => MC.settings.giftInfo(name);
@@ -330,7 +331,7 @@
   const named = (id) => rowOf(id).filter((g) => g.gift);
   const usedElsewhere = (name, id) => S.gifts.some((g) => g.row !== id && g.gift && same(g.gift, name));
   // Seconds shown on a row: its own, or the curse's time (from the difficulty).
-  const secsOf = (g) => g.seconds || (S.curses[g.curse === 'curse' || g.curse === 'all' ? 'smile' : g.curse] || {}).seconds || 5;
+  const secsOf = (g) => g.seconds || (g.curse === 'shield' ? S.shieldSeconds : g.curse === 'stare' ? S.stareSeconds : 0) || (S.curses[g.curse === 'curse' || g.curse === 'all' ? 'smile' : g.curse] || {}).seconds || 5;
   const effectOpts = (sel, help) => Object.entries(MC.settings.EFFECTS).filter(([k]) => HELP.includes(k) === help)
     .map(([k, label]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${label.replace(' (helps)', '')}</option>`).join('');
   // A gift with TikTok's picture (from the Monster Cam server) or, without one, our emoji.
@@ -344,7 +345,7 @@
       <div class="pick"><button class="pickBtn" data-pick aria-haspopup="listbox" aria-expanded="false">${names.length ? names.map(giftLabel).join(', ') : '<span class="ph">Pick gifts…</span>'}</button><div class="pickList" hidden></div></div>
       <span class="arrow">→</span>
       <select class="eff" data-eff aria-label="What it does">${effectOpts(head.curse, isHelp(head))}</select>
-      <span class="secs">${timed ? `<input type="number" min="1" max="60" value="${secsOf(head)}" data-secs aria-label="Curse lasts (seconds)"> s` : '—'}</span>
+      <span class="secs">${timed ? `<input type="number" min="1" max="60" value="${secsOf(head)}" data-secs aria-label="${head.curse === 'shield' ? 'Chain lasts' : head.curse === 'stare' ? 'Stare lasts' : 'Curse lasts'} (seconds)"> s` : '—'}</span>
       <button data-delrow aria-label="Remove row">✕</button>
     </div>`;
   }

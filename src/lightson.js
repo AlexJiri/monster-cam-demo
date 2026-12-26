@@ -208,7 +208,8 @@
 
     // sweep: the hunter comes looking for the streamer (the beam homes in on the face).
     // stare: the monster looks straight into the camera.
-    gift(effect, now, user) {
+    // `secs`: how long a gifted stare lasts (the gift row's own time), else the settings' stareSeconds.
+    gift(effect, now, user, secs = 0) {
       if (this.phase === 'off' || this.phase === 'eaten') return false;
       if (effect === 'sweep') {
         this.pending.push(user);
@@ -222,7 +223,7 @@
           return true;
         }
         MC.sfx.growl(0.9, 0.8);
-        this.set('stareWarn', now, { end: now + 900, by: user, hunting: false });
+        this.set('stareWarn', now, { end: now + 900, by: user, hunting: false, stareFor: secs > 0 ? secs : 0 });
         return true;
       }
       return false;
@@ -354,7 +355,7 @@
           break;
         }
         case 'stareWarn':
-          if (now >= this.end) { MC.sfx.click(); this.set('stare', now, { end: now + s.stareSeconds * 1000 }); }
+          if (now >= this.end) { MC.sfx.click(); this.set('stare', now, { end: now + (this.stareFor || s.stareSeconds) * 1000 }); }
           break;
         case 'stare':
           this.beam = null;

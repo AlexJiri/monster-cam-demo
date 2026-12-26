@@ -511,4 +511,8 @@ MC.i18n.add('tr', [
   "🛡️ {who} için yardım",
   "😈 {who} aleyhine",
   "🔍 Hediye ara ({n})",
+  "Süre",
+  "Zincir süresi",
+  "Zincir süresi (saniye)",
+  "Bakış süresi (saniye)",
 ]);

@@ -452,27 +452,27 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.35"></script>
-<script src="src/lang/ro.js?v=0.4.35"></script>
-<script src="src/lang/es.js?v=0.4.35"></script>
-<script src="src/lang/pt.js?v=0.4.35"></script>
-<script src="src/lang/de.js?v=0.4.35"></script>
-<script src="src/lang/fr.js?v=0.4.35"></script>
-<script src="src/lang/it.js?v=0.4.35"></script>
-<script src="src/lang/tr.js?v=0.4.35"></script>
+<script src="src/lang/en.js?v=0.4.36"></script>
+<script src="src/lang/ro.js?v=0.4.36"></script>
+<script src="src/lang/es.js?v=0.4.36"></script>
+<script src="src/lang/pt.js?v=0.4.36"></script>
+<script src="src/lang/de.js?v=0.4.36"></script>
+<script src="src/lang/fr.js?v=0.4.36"></script>
+<script src="src/lang/it.js?v=0.4.36"></script>
+<script src="src/lang/tr.js?v=0.4.36"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.35"></script>
-<script src="src/duel.js?v=0.4.35"></script>
-<script src="src/settings.js?v=0.4.35"></script>
-<script src="src/events.js?v=0.4.35"></script>
-<script src="src/face.js?v=0.4.35"></script>
-<script src="src/segment.js?v=0.4.35"></script>
-<script src="src/curses.js?v=0.4.35"></script>
-<script src="src/sfx.js?v=0.4.35"></script>
-<script src="src/mic.js?v=0.4.35"></script>
-<script src="src/lightson.js?v=0.4.35"></script>
-<script src="src/basement.js?v=0.4.35"></script>
-<script src="src/live.js?v=0.4.35"></script>
+<script src="src/edition.js?v=0.4.36"></script>
+<script src="src/duel.js?v=0.4.36"></script>
+<script src="src/settings.js?v=0.4.36"></script>
+<script src="src/events.js?v=0.4.36"></script>
+<script src="src/face.js?v=0.4.36"></script>
+<script src="src/segment.js?v=0.4.36"></script>
+<script src="src/curses.js?v=0.4.36"></script>
+<script src="src/sfx.js?v=0.4.36"></script>
+<script src="src/mic.js?v=0.4.36"></script>
+<script src="src/lightson.js?v=0.4.36"></script>
+<script src="src/basement.js?v=0.4.36"></script>
+<script src="src/live.js?v=0.4.36"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -508,16 +508,18 @@
   let likes = 0;
   let likers = {}; // likes per viewer in the current bar
   // `users`: one name, or several (the top likers who filled the bar).
-  function chain(users, now) {
+  // `secs`: the gift row's own time (Settings → gifts), else the difficulty's.
+  function chain(users, now, secs) {
     users = [].concat(users);
-    game.shieldUntil = Math.max(now, game.shieldUntil) + S.shieldSeconds * 1000;
+    secs = secs > 0 ? secs : S.shieldSeconds;
+    game.shieldUntil = Math.max(now, game.shieldUntil) + secs * 1000;
     curses.immuneUntil = Math.max(curses.immuneUntil, game.shieldUntil); // curses can't catch either
     users.forEach((u) => { if (!savers.includes(u)) savers.push(u); });
     game.lockedBy = users.map((u) => String(u).replace(/^@/, '')).join(', @'); // The Basement: "locked by @name" on the padlock
     const names = users.map(esc);
     const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}` : names[0];
     banner(`🛡️ ${who} chained the monster!`, true);
-    log(`🛡️ ${who} chained the monster for ${S.shieldSeconds} s.`);
+    log(`🛡️ ${who} chained the monster for ${secs} s.`);
   }
   function banner(html, help) {
     $('banner').innerHTML = html;
@@ -910,10 +912,10 @@
   }
   const soonTile = (c) => `<div class="tile soon"><div class="cover"><span class="big">${c.icon}</span><span class="tag">Coming soon</span></div>
     <div class="tb"><h3>${c.icon} ${esc(c.title)}</h3><p>${esc(c.blurb)}</p></div></div>`;
-  // The passes as slim strips on top, side by side (each gone once owned). Founder Pass always; the All Games Bundle
-  // once its store link is set in the backoffice (no point with one game).
+  // The passes as slim strips on top, side by side (each gone once owned): the ones ticked "Show in the lobby" in the
+  // backoffice (the server only sends those). None until the server list has come.
   const founderBanner = () => {
-    const list = cardsOf('bundle').filter((c) => (c.id === 'founder' || (c.id === 'all' && /^https:\/\//.test(c.buy || ''))) && !ED.owns(c.id));
+    const list = ED.catalog.fromServer() ? cardsOf('bundle').filter((c) => !ED.owns(c.id)) : [];
     return list.length ? `<div class="passes">${list.map((c) => `<div class="strip ${esc(c.id)}"><span class="ic">${esc(c.icon || '👑')}</span><div><b>${esc(c.title)}</b><p title="${esc(c.blurb || '')}">${esc(c.blurb || '')}</p></div>${buyBtn(c)}</div>`).join('')}</div>` : '';
   };
   const tiles = (html) => (html ? `<div class="tiles">${html}</div>` : '');
@@ -1478,7 +1480,7 @@
       return;
     }
     const by = users.join(' + '); // credit for catches
-    if (effect === 'shield') { chain(users, now); return; }
+    if (effect === 'shield') { chain(users, now, seconds); return; }
     if (effect === 'cleanse') {
       const n = curses.active.length + curses.queue.length;
       // Nothing to remove: no banner (and no "saved by" credit), just a quiet note in the log.
@@ -1520,7 +1522,7 @@
       banner(`💥 ${who} broke the chains!`);
     }
     else if (effect === 'sweep' || effect === 'stare') {
-      game.gift(effect, now, by);
+      game.gift(effect, now, by, seconds);
       banner(effect === 'sweep' ? `🏃 ${who} sent the monster after you!` : `👁️ ${who} made it look at you!`);
     }
     else {

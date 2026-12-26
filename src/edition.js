@@ -250,6 +250,8 @@
   ];
   const catalog = {
     items() { const c = store.get(CATALOG_KEY); return Array.isArray(c) && c.length ? c : DEFAULT_CATALOG; },
+    // True once the server list has come at least once (the built-in list is only a fallback).
+    fromServer() { const c = store.get(CATALOG_KEY); return Array.isArray(c) && c.length > 0; },
     // Ask the server for the newest cards. Resolves to true when they changed.
     async refresh() {
       try {

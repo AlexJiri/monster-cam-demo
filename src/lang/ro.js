@@ -511,4 +511,8 @@ MC.i18n.add('ro', [
   "🛡️ Ajută-l pe {who}",
   "😈 Împotriva lui {who}",
   "🔍 Caută un cadou ({n})",
+  "Durează",
+  "Lanțul durează",
+  "Lanțul durează (secunde)",
+  "Privirea durează (secunde)",
 ]);

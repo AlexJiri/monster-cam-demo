@@ -513,4 +513,8 @@ MC.i18n.keys([
   "🛡️ Help {who}",
   "😈 Against {who}",
   "🔍 Find a gift ({n})",
+  "Lasts",
+  "Chain lasts",
+  "Chain lasts (seconds)",
+  "Stare lasts (seconds)",
 ]);
