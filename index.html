@@ -448,27 +448,27 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.29"></script>
-<script src="src/lang/ro.js?v=0.4.29"></script>
-<script src="src/lang/es.js?v=0.4.29"></script>
-<script src="src/lang/pt.js?v=0.4.29"></script>
-<script src="src/lang/de.js?v=0.4.29"></script>
-<script src="src/lang/fr.js?v=0.4.29"></script>
-<script src="src/lang/it.js?v=0.4.29"></script>
-<script src="src/lang/tr.js?v=0.4.29"></script>
+<script src="src/lang/en.js?v=0.4.30"></script>
+<script src="src/lang/ro.js?v=0.4.30"></script>
+<script src="src/lang/es.js?v=0.4.30"></script>
+<script src="src/lang/pt.js?v=0.4.30"></script>
+<script src="src/lang/de.js?v=0.4.30"></script>
+<script src="src/lang/fr.js?v=0.4.30"></script>
+<script src="src/lang/it.js?v=0.4.30"></script>
+<script src="src/lang/tr.js?v=0.4.30"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.29"></script>
-<script src="src/duel.js?v=0.4.29"></script>
-<script src="src/settings.js?v=0.4.29"></script>
-<script src="src/events.js?v=0.4.29"></script>
-<script src="src/face.js?v=0.4.29"></script>
-<script src="src/segment.js?v=0.4.29"></script>
-<script src="src/curses.js?v=0.4.29"></script>
-<script src="src/sfx.js?v=0.4.29"></script>
-<script src="src/mic.js?v=0.4.29"></script>
-<script src="src/lightson.js?v=0.4.29"></script>
-<script src="src/basement.js?v=0.4.29"></script>
-<script src="src/live.js?v=0.4.29"></script>
+<script src="src/edition.js?v=0.4.30"></script>
+<script src="src/duel.js?v=0.4.30"></script>
+<script src="src/settings.js?v=0.4.30"></script>
+<script src="src/events.js?v=0.4.30"></script>
+<script src="src/face.js?v=0.4.30"></script>
+<script src="src/segment.js?v=0.4.30"></script>
+<script src="src/curses.js?v=0.4.30"></script>
+<script src="src/sfx.js?v=0.4.30"></script>
+<script src="src/mic.js?v=0.4.30"></script>
+<script src="src/lightson.js?v=0.4.30"></script>
+<script src="src/basement.js?v=0.4.30"></script>
+<script src="src/live.js?v=0.4.30"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1653,7 +1653,8 @@
   // ---------- Gift guide on stream ----------
   // Tells viewers what each gift does: "🌹 Rose → don't blink". Gifts with the same effect share a line
   // ("🌹 Rose, 🍩 Doughnut → don't blink"). Drawn on the game canvas under the monster (lightson.js drawGuide).
-  // Long lists rotate, 8 lines at a time (4 on a small stage).
+  // Two boxes: the gifts that help the streamer (taps first), and the ones against them. Each box turns its own
+  // pages when it has more lines than fit (help: 3, against: 5; 2 and 3 on a small stage). Returns [helpPages, badPages].
   const guidePages = () => {
     // Taps first (as they are), then the gifts that help the streamer (green), then the ones against them (red).
     const HELPS = ['shield', 'cleanse', 'life'], rank = (g) => (g.gift === TAPS ? 0 : HELPS.includes(g.curse) ? 1 : 2);
@@ -1665,10 +1666,15 @@
       byEffect.get(effect).push({ icon: gi.icon, img: gi.img || '', text: `${g.every > 1 ? `${g.every}× ` : ''}${MC.i18n.t(gi.label || g.gift)}` });
     });
     const lines = [...byEffect].map(([effect, gifts]) => ({ gifts, effect, kind: kind.get(effect) }));
-    const per = $('cv').clientWidth && $('cv').clientWidth < 600 ? 4 : 8;
-    const pages = [];
-    for (let i = 0; i < lines.length; i += per) pages.push({ title: '🎁 Gifts', lines: lines.slice(i, i + per) });
-    return pages;
+    const small = $('cv').clientWidth && $('cv').clientWidth < 600;
+    const box = (title, kindOf, list, per) => {
+      const pages = [];
+      for (let i = 0; i < list.length; i += per) pages.push({ title, kind: kindOf, lines: list.slice(i, i + per) });
+      pages.forEach((p, i) => { p.page = i + 1; p.of = pages.length; });
+      return pages;
+    };
+    return [box('🛡️ Help the streamer', 'good', lines.filter((l) => l.kind !== 'bad'), small ? 2 : 3),
+      box('😈 Against the streamer', 'bad', lines.filter((l) => l.kind === 'bad'), small ? 3 : 5)];
   };
   // Where the list goes, in canvas pixels: just below the HUD pills on the right; bigger text on a small stage.
   function guideLayout() {
@@ -1680,13 +1686,13 @@
     if (!$('likeBar').hidden && bar.right > box.left + box.width * 0.55) bottom = Math.max(bottom, bar.bottom); // a long taps bar
     return { top: Math.max(56, (bottom - box.top + 8) * px), scale: Math.min(1.6, Math.max(1, px * 0.5)) };
   }
-  let guideI = 0;
+  let guideI = -1; // the first call shows page 1
   function showGuide(next = true) {
     if (!S.showGiftGuide || S.tiktokList) { game.setGuide(null); return; } // off, or TikTok's own list is used
-    const pages = guidePages();
-    if (!pages.length) { game.setGuide(null); return; }
+    const boxes = guidePages().filter((p) => p.length);
+    if (!boxes.length) { game.setGuide(null); return; }
     if (next) guideI++;
-    game.setGuide(pages[guideI % pages.length], guideLayout());
+    game.setGuide(boxes.map((p) => p[guideI % p.length]), guideLayout()); // each box turns on its own
   }
   showGuide();
   setInterval(showGuide, 6000);

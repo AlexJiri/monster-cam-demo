@@ -713,17 +713,26 @@
 
     // ---------- Gift guide ----------
     // The list that tells viewers what each gift does, drawn on the stage itself (top right) so the monster passes
-    // in front of it. `page` = { title, lines: [{ gifts: [{ icon, img, text }], effect }] }; `layout` = { top, scale } in canvas pixels
-    // (top: below the HUD pills; scale: bigger text on a small stage, e.g. a phone). The box fits its content.
-    setGuide(page, layout) {
-      const key = page ? JSON.stringify(page) : '';
-      if (key !== this.guideKey) { this.guideKey = key; this.guideAt = MC.clock(); } // fade in a new page
-      this.guide = page; this.guideLayout = layout || {};
+    // in front of it. `pages`: the boxes shown now, one under the other (helping gifts, then the ones against the
+    // streamer), each { title, kind, lines: [{ gifts: [{ icon, img, text }], effect }] }; `layout` = { top, scale } in
+    // canvas pixels (top: below the HUD pills; scale: bigger text on a small stage, e.g. a phone). The boxes share one
+    // width; each fades in on its own when its page turns.
+    setGuide(pages, layout) {
+      pages = !pages ? [] : Array.isArray(pages) ? pages.filter((p) => p && p.lines.length) : [pages];
+      const keys = pages.map((p) => JSON.stringify(p)), old = this.guideKeys || [], at = this.guideAts || [];
+      this.guideAts = keys.map((k, i) => (k === old[i] ? at[i] : MC.clock()));
+      this.guideKeys = keys; this.guide = pages; this.guideLayout = layout || {};
     }
 
     drawGuide(now, W, H) {
-      const g = this.guide;
-      if (!g || !g.lines.length) return;
+      if (!this.guide || !this.guide.length) return;
+      const k = (this.guideLayout.scale || 1) * 0.64;
+      const bw = Math.max(...this.guide.map((g) => this.drawGuideBox(now, W, H, g, 0, 0, 0)));
+      let y = this.guideLayout.top || 64;
+      this.guide.forEach((g, i) => { y += this.drawGuideBox(now, W, H, g, y, bw, this.guideAts[i]) + 8 * k; });
+    }
+    // One box of the list. With no width (`bw` 0) it only measures, and returns its width; else draws it and returns its height.
+    drawGuideBox(now, W, H, g, y0, bwSet, at) {
       const ctx = this.ctx, k = (this.guideLayout.scale || 1) * 0.64; // small and see-through: it must not hide the room (or the monster in the bed on the right)
       const pad = 12 * k, fs = 21 * k, fsSmall = 17 * k, gap = 8 * k;
       const fontTitle = `700 ${fs}px Rubik, system-ui, sans-serif`;
@@ -762,27 +771,29 @@
         if (row.length) rows.push({ items: row, w: rw });
         return rows;
       };
-      const T = (x) => (MC.i18n ? MC.i18n.t(x) : x), title = T(g.title);
+      const T = (x) => (MC.i18n ? MC.i18n.t(x) : x), title = T(g.title) + (g.of > 1 ? `  ${g.page}/${g.of}` : ''); // which page, when it turns
       const items = g.lines.map((l) => ({ kind: l.kind, gifts: giftRows(l.gifts, inner - 8 * k), effect: wrap('→ ' + T(l.effect), fontEffect, inner - 8 * k) }));
       // Box size from the longest row.
       let w = 0;
       ctx.font = fontTitle; w = Math.max(w, ctx.measureText(title).width);
       items.forEach((it) => it.gifts.forEach((r) => { w = Math.max(w, r.w); }));
       ctx.font = fontEffect; items.forEach((it) => it.effect.forEach((r) => { w = Math.max(w, ctx.measureText(r).width); }));
-      const bw = Math.min(boxMax, w + pad * 2 + 8 * k); // room for the green / red frames
+      if (!bwSet) return Math.min(boxMax, w + pad * 2 + 8 * k); // room for the green / red frames
+      const bw = bwSet;
       const lhG = fs * 1.25, lhE = fsSmall * 1.25;
       const bh = pad * 2 + lhG + 4 * k + items.reduce((s, it) => s + it.gifts.length * lhG + it.effect.length * lhE + gap, 0) - gap;
-      const x = W - bw - 12 * k, y = this.guideLayout.top || 64, maxH = H - y - 12 * k;
+      const x = W - bw - 12 * k, y = y0, maxH = H - y - 12 * k;
+      if (maxH < lhG * 2) return bh; // no room left under the other box
 
       ctx.save();
-      ctx.globalAlpha = 0.82 * Math.min(1, (now - (this.guideAt || 0)) / 400);
+      ctx.globalAlpha = 0.82 * Math.min(1, (now - (at || 0)) / 400);
       ctx.beginPath(); ctx.roundRect(x, y, bw, Math.min(bh, maxH), 10 * k);
       ctx.fillStyle = 'rgba(0, 0, 0, 0.18)'; ctx.fill();
       ctx.clip(); // a very long page is cut at the bottom of the stage
       ctx.textBaseline = 'top';
       ctx.shadowColor = 'rgba(0, 0, 0, 0.95)'; ctx.shadowBlur = 4 * k; ctx.shadowOffsetY = k;
       let ty = y + pad;
-      ctx.font = fontTitle; ctx.fillStyle = '#f2c14e'; ctx.fillText(title, x + pad, ty);
+      ctx.font = fontTitle; ctx.fillStyle = g.kind === 'good' ? '#7fe6a0' : g.kind === 'bad' ? '#ff8a7a' : '#f2c14e'; ctx.fillText(title, x + pad, ty);
       ty += lhG + 4 * k;
       for (const it of items) {
         // Helps the streamer: a faint green frame; works against them: a faint red one.
@@ -812,6 +823,7 @@
         ty += gap;
       }
       ctx.restore();
+      return bh;
     }
 
     // ---------- Finale: lights out, jump scare, then devoured (lost) or spared (won) ----------
