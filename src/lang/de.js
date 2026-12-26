@@ -505,4 +505,6 @@ MC.i18n.add('de', [
   "🏃 Mehrere Zuschauer schicken das Monster gleichzeitig? Ihre Monster kommen nacheinander, ein paar Sekunden auseinander, nie zwei auf einmal.",
   "hat dich dem Monster verfüttert",
   "⚠️ Ein Geräusch machst: Das Mikrofon hört auch die Geräusche des Spiels (das Monster, die Musik), wenn sie aus deinen Lautsprechern kommen. Je lauter du spielst oder streamst, desto leichter erwischt dich das Monster. Nimm Kopfhörer, schalte „ein Geräusch machst“ aus oder senke die Ton-Empfindlichkeit in ⚙️ Bewegungseinstellungen.",
+  "wird geladen",
+  "Monster Cam wird geladen",
 ]);

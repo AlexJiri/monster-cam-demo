@@ -507,4 +507,6 @@ MC.i18n.keys([
   "🏃 Several viewers send the monster at once? Their monsters come one after another, a few seconds apart, never two at a time.",
   "fed you to the monster",
   "⚠️ Make a sound: the microphone also hears the game's own sounds (the monster, the music) when they come out of your speakers, so the louder you play or keep the stream, the easier the monster catches you. Wear headphones, turn “make a sound” off, or lower the sound pick-up in ⚙️ Motion settings.",
+  "downloading",
+  "Downloading Monster Cam",
 ]);

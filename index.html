@@ -79,6 +79,8 @@
   /* Lobby: full-window start screen over the game page. */
   .lobby { position: fixed; inset: 0; z-index: 50; overflow: auto; background: radial-gradient(ellipse at 50% -10%, #2c1a44 0%, var(--night) 65%); }
   .lobby[hidden] { display: none; }
+  .lobbyVer { margin: 14px 0 0; text-align: center; font-size: 12px; color: #8a8fa0; }
+  .lobbyVer a { color: #f2c14e; }
   .lobbyIn { max-width: 980px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); }
   .lobbyTop { display: flex; gap: 16px; align-items: center; }
   .lobbyTop img { border-radius: 18px; box-shadow: 0 6px 30px rgba(140, 70, 220, 0.35); }
@@ -332,6 +334,7 @@
       <nav class="lnav" id="lnav" aria-label="Games"></nav>
       <div class="lmain" id="lmain"></div>
     </div>
+    <p class="lobbyVer" id="lobbyVer" hidden></p>
   </div>
 </div>
 <!-- Activate a bought key: a game, a pack or a bundle. -->
@@ -448,27 +451,27 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.30"></script>
-<script src="src/lang/ro.js?v=0.4.30"></script>
-<script src="src/lang/es.js?v=0.4.30"></script>
-<script src="src/lang/pt.js?v=0.4.30"></script>
-<script src="src/lang/de.js?v=0.4.30"></script>
-<script src="src/lang/fr.js?v=0.4.30"></script>
-<script src="src/lang/it.js?v=0.4.30"></script>
-<script src="src/lang/tr.js?v=0.4.30"></script>
+<script src="src/lang/en.js?v=0.4.31"></script>
+<script src="src/lang/ro.js?v=0.4.31"></script>
+<script src="src/lang/es.js?v=0.4.31"></script>
+<script src="src/lang/pt.js?v=0.4.31"></script>
+<script src="src/lang/de.js?v=0.4.31"></script>
+<script src="src/lang/fr.js?v=0.4.31"></script>
+<script src="src/lang/it.js?v=0.4.31"></script>
+<script src="src/lang/tr.js?v=0.4.31"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.30"></script>
-<script src="src/duel.js?v=0.4.30"></script>
-<script src="src/settings.js?v=0.4.30"></script>
-<script src="src/events.js?v=0.4.30"></script>
-<script src="src/face.js?v=0.4.30"></script>
-<script src="src/segment.js?v=0.4.30"></script>
-<script src="src/curses.js?v=0.4.30"></script>
-<script src="src/sfx.js?v=0.4.30"></script>
-<script src="src/mic.js?v=0.4.30"></script>
-<script src="src/lightson.js?v=0.4.30"></script>
-<script src="src/basement.js?v=0.4.30"></script>
-<script src="src/live.js?v=0.4.30"></script>
+<script src="src/edition.js?v=0.4.31"></script>
+<script src="src/duel.js?v=0.4.31"></script>
+<script src="src/settings.js?v=0.4.31"></script>
+<script src="src/events.js?v=0.4.31"></script>
+<script src="src/face.js?v=0.4.31"></script>
+<script src="src/segment.js?v=0.4.31"></script>
+<script src="src/curses.js?v=0.4.31"></script>
+<script src="src/sfx.js?v=0.4.31"></script>
+<script src="src/mic.js?v=0.4.31"></script>
+<script src="src/lightson.js?v=0.4.31"></script>
+<script src="src/basement.js?v=0.4.31"></script>
+<script src="src/live.js?v=0.4.31"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -623,14 +626,27 @@
   // ---------- App update (desktop app) ----------
   // The app downloads a new version in the background (desktop/main.js) and calls this when it's ready.
   // It installs when the app closes, or now from the link, never in the middle of a round.
+  const restartNow = (e) => {
+    e.preventDefault();
+    if (round.running) { log('🔄 Finish the round first, then restart to update.'); return; }
+    window.open('monstercam://restart-to-update', '_blank');
+  };
   MC.appUpdateReady = (version) => {
     $('appUpdate').hidden = false;
     $('appUpdate').innerHTML = `🔄 Monster Cam v${esc(version)} is ready. It installs when you close the app, or <a href="#" id="restartNow">restart now</a>.`;
-    $('restartNow').onclick = (e) => {
-      e.preventDefault();
-      if (round.running) { log('🔄 Finish the round first, then restart to update.'); return; }
-      window.open('monstercam://restart-to-update', '_blank');
-    };
+    $('restartNow').onclick = restartNow;
+  };
+  // The app's version, at the foot of the lobby, with the update on its way or ready.
+  MC.appInfo = ({ version, coming, ready } = {}) => {
+    const v = $('lobbyVer');
+    if (!version) return;
+    let html = `Monster Cam v${esc(version)}`;
+    if (ready) html += ` · 🔄 v${esc(ready)} is ready: <a href="#" data-restart>restart now</a>`;
+    else if (coming) html += ` · 🔄 ${MC.i18n.t('downloading')} v${esc(coming)}…`;
+    v.innerHTML = html; v.hidden = false;
+    const a = v.querySelector('[data-restart]'); if (a) a.onclick = restartNow;
+    if (ready) MC.appUpdateReady(ready);
+    else if (coming) { $('appUpdate').hidden = false; $('appUpdate').textContent = `🔄 ${MC.i18n.t('Downloading Monster Cam')} v${coming}…`; }
   };
 
   // ---------- License key ----------

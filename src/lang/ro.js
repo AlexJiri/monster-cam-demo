@@ -505,4 +505,6 @@ MC.i18n.add('ro', [
   "🏃 Mai mulți vieweri trimit monstrul deodată? Monștrii lor vin unul după altul, la câteva secunde distanță, niciodată doi odată.",
   "te-a dat monstrului",
   "⚠️ Scoți un sunet: microfonul aude și sunetele jocului (monstrul, muzica) când ies din boxe, deci cu cât joci sau ții streamul mai tare, cu atât te prinde monstrul mai ușor. Pune căști, oprește „scoți un sunet” sau scade sensibilitatea la sunet din ⚙️ Setări de mișcare.",
+  "se descarcă",
+  "Se descarcă Monster Cam",
 ]);

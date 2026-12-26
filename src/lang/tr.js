@@ -505,4 +505,6 @@ MC.i18n.add('tr', [
   "🏃 Birkaç izleyici canavarı aynı anda mı gönderiyor? Canavarları birkaç saniye arayla birbiri ardına gelir, asla ikisi birden gelmez.",
   "seni canavara yem etti",
   "⚠️ Ses çıkarmak: mikrofon, hoparlörlerinden çıkan oyun seslerini de (canavar, müzik) duyar; oyunu ya da yayını ne kadar yüksek sesle açarsan canavar seni o kadar kolay yakalar. Kulaklık tak, “ses çıkarmak” kuralını kapat ya da ⚙️ Hareket ayarları içinden ses hassasiyetini düşür.",
+  "indiriliyor",
+  "Monster Cam indiriliyor",
 ]);
