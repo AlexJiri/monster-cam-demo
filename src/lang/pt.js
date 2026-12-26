@@ -508,4 +508,6 @@ MC.i18n.add('pt', [
   "baixando",
   "Baixando Monster Cam",
   "📺 A janela de stream também fecha. Abra-a de novo antes da próxima rodada (o TikTok LIVE Studio a captura).",
+  "🛡️ Ajude {who}",
+  "😈 Contra {who}",
 ]);

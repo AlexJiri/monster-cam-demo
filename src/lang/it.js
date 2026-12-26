@@ -508,4 +508,6 @@ MC.i18n.add('it', [
   "download di",
   "Download di Monster Cam",
   "📺 Si chiude anche la finestra dello stream. Riaprila prima del prossimo round (TikTok LIVE Studio la cattura).",
+  "🛡️ Aiuta {who}",
+  "😈 Contro {who}",
 ]);

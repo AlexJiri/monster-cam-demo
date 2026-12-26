@@ -508,4 +508,6 @@ MC.i18n.add('de', [
   "wird geladen",
   "Monster Cam wird geladen",
   "📺 Das Stream-Fenster schließt sich auch. Öffne es vor der nächsten Runde wieder (TikTok LIVE Studio nimmt es auf).",
+  "🛡️ Hilf {who}",
+  "😈 Gegen {who}",
 ]);

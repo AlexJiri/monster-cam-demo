@@ -510,4 +510,6 @@ MC.i18n.keys([
   "downloading",
   "Downloading Monster Cam",
   "📺 The stream window closes too. Open it again before the next round (TikTok LIVE Studio captures it).",
+  "🛡️ Help {who}",
+  "😈 Against {who}",
 ]);

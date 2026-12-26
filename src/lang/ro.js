@@ -508,4 +508,6 @@ MC.i18n.add('ro', [
   "se descarcă",
   "Se descarcă Monster Cam",
   "📺 Se închide și fereastra de stream. Deschide-o din nou înainte de runda următoare (o capturează TikTok LIVE Studio).",
+  "🛡️ Ajută-l pe {who}",
+  "😈 Împotriva lui {who}",
 ]);

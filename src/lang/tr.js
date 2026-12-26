@@ -508,4 +508,6 @@ MC.i18n.add('tr', [
   "indiriliyor",
   "Monster Cam indiriliyor",
   "📺 Yayın penceresi de kapanır. Sonraki turdan önce yeniden aç (TikTok LIVE Studio onu yakalar).",
+  "🛡️ {who} için yardım",
+  "😈 {who} aleyhine",
 ]);
