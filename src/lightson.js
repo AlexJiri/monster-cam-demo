@@ -3312,6 +3312,7 @@
     // Big gift: a huge face fills the frame and looks straight at the streamer.
     drawStare(now, W, H) {
       if (this.s.monster === 'crawler' && this.drawCellarStare && this.drawCellarStare(now, W, H)) return;
+      if (this.s.monster === 'patient' && this.drawWardStare(now, W, H)) return;
       const ctx = this.ctx;
       const t = this.phase === 'stareWarn' ? Math.min(1, (now - this.t0) / 900) : 1;
       ctx.save();
@@ -3335,6 +3336,34 @@
       ctx.restore();
     }
 
+    // Ward 13's big gift: the patient, huge, leans in behind the streamer and stares into the camera over their head,
+    // its eyes glowing red. Drawn behind the streamer (the lunge picture, its head near the top).
+    drawWardStare(now, W, H) {
+      const im = this.photos('ward13')['walker-3'];
+      if (!im || !im.complete || !im.naturalWidth) return false;
+      const ctx = this.ctx, t = this.phase === 'stareWarn' ? Math.min(1, (now - this.t0) / 900) : 1, k = t * t * (3 - 2 * t);
+      const g = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.32, W / 2, H * 0.55, W * 0.62);
+      g.addColorStop(0, 'rgba(6,4,4,0)'); g.addColorStop(1, `rgba(6,4,4,${0.95 * k})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const head = [0.428, 0.012, 0.532, 0.25], eye = [0.48, 0.115]; // the middle between its eyes on the lunge picture
+      const h = (H * 0.32) / (head[3] - head[1]), w = h / WARD.walker.ar; // the head 0.32 of the screen tall
+      const x = W / 2 - ((head[0] + head[2]) / 2) * w + Math.sin(now / 1100) * W * 0.008;
+      const y = lerp(-H * 0.45, H * 0.03, k) - head[1] * h;
+      this.behind(W, H, 'source-over', (c) => { c.globalAlpha = 0.97; c.drawImage(im, x, y, w, h); });
+      if (this.phase === 'stare' && (now - this.t0) % 2600 >= 140) {
+        const ex = x + eye[0] * w, ey = y + eye[1] * h, r = w * 0.012;
+        if (!this.hiddenAt(ex, ey, W, H)) {
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (const side of [-1, 1]) {
+            const gx = ex + side * r * 1.25, gl = ctx.createRadialGradient(gx, ey, 0, gx, ey, r * 2.4);
+            gl.addColorStop(0, 'rgba(255,70,50,0.95)'); gl.addColorStop(0.35, 'rgba(255,40,30,0.45)'); gl.addColorStop(1, 'rgba(255,40,30,0)');
+            ctx.fillStyle = gl; ctx.fillRect(gx - r * 2.4, ey - r * 2.4, r * 4.8, r * 4.8);
+          }
+          ctx.restore();
+        }
+      }
+      return true;
+    }
     // Row of teeth; `up` = pointing up from the bottom edge at `y`, else pointing down from the top edge.
     teeth(y, W, H, size, up) {
       const ctx = this.ctx;

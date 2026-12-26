@@ -447,10 +447,10 @@
         const ty = Math.max(fs + 4, p.head.y + fs), seen = this.hiddenAt(p.head.x, ty, W, H) && p.frame < 2 ? 0.25 : 1;
         tag('@' + String(this.cellar.by).replace(/^@/, ''), p.head.x, ty, fs, '#bdf0ff', '#2ab8ff', p.alpha * seen);
       }
-      // Who chained it: on the padlock.
+      // Who chained it: over the boarded-up hole (the padlock on the door sits under the gift list on stream).
       if (lk > 0 && this.lockedBy) {
         const fs = Math.max(12, W * 0.02), t = MC.i18n ? MC.i18n.t('🔒 locked by {who}', { who: '@' + this.lockedBy }) : '🔒 locked by @' + this.lockedBy;
-        tag(t, Math.min(W - fs * 6, ROOM.padlock[0] * W), (ROOM.padlock[1] + 0.085) * H, fs, '#ffe9b0', '#ffb030', lk);
+        tag(t, Math.max(fs * 7, (ROOM.boards[0] + ROOM.boards[2] / 2) * W), (ROOM.boards[1] - 0.035) * H, fs, '#ffe9b0', '#ffb030', lk);
       }
     },
     // Its own eyes lit up from inside: a pale-blue halo round them (`r` sets its size).
