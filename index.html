@@ -493,27 +493,27 @@
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.39"></script>
-<script src="src/lang/ro.js?v=0.4.39"></script>
-<script src="src/lang/es.js?v=0.4.39"></script>
-<script src="src/lang/pt.js?v=0.4.39"></script>
-<script src="src/lang/de.js?v=0.4.39"></script>
-<script src="src/lang/fr.js?v=0.4.39"></script>
-<script src="src/lang/it.js?v=0.4.39"></script>
-<script src="src/lang/tr.js?v=0.4.39"></script>
+<script src="src/lang/en.js?v=0.4.40"></script>
+<script src="src/lang/ro.js?v=0.4.40"></script>
+<script src="src/lang/es.js?v=0.4.40"></script>
+<script src="src/lang/pt.js?v=0.4.40"></script>
+<script src="src/lang/de.js?v=0.4.40"></script>
+<script src="src/lang/fr.js?v=0.4.40"></script>
+<script src="src/lang/it.js?v=0.4.40"></script>
+<script src="src/lang/tr.js?v=0.4.40"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.39"></script>
-<script src="src/duel.js?v=0.4.39"></script>
-<script src="src/settings.js?v=0.4.39"></script>
-<script src="src/events.js?v=0.4.39"></script>
-<script src="src/face.js?v=0.4.39"></script>
-<script src="src/segment.js?v=0.4.39"></script>
-<script src="src/curses.js?v=0.4.39"></script>
-<script src="src/sfx.js?v=0.4.39"></script>
-<script src="src/mic.js?v=0.4.39"></script>
-<script src="src/lightson.js?v=0.4.39"></script>
-<script src="src/basement.js?v=0.4.39"></script>
-<script src="src/live.js?v=0.4.39"></script>
+<script src="src/edition.js?v=0.4.40"></script>
+<script src="src/duel.js?v=0.4.40"></script>
+<script src="src/settings.js?v=0.4.40"></script>
+<script src="src/events.js?v=0.4.40"></script>
+<script src="src/face.js?v=0.4.40"></script>
+<script src="src/segment.js?v=0.4.40"></script>
+<script src="src/curses.js?v=0.4.40"></script>
+<script src="src/sfx.js?v=0.4.40"></script>
+<script src="src/mic.js?v=0.4.40"></script>
+<script src="src/lightson.js?v=0.4.40"></script>
+<script src="src/basement.js?v=0.4.40"></script>
+<script src="src/live.js?v=0.4.40"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1679,7 +1679,9 @@
     offline: '🔴 ',
     error: '🔴 ',
   };
-  try { $('ttUser').value = localStorage.getItem('monstercam-tt-user') || ''; } catch (e) {}
+  // The box shows the last name that really connected (else the last one typed); only that one connects by itself.
+  let lastLive = '';
+  try { lastLive = localStorage.getItem('monstercam-tt-live') || ''; $('ttUser').value = lastLive || localStorage.getItem('monstercam-tt-user') || ''; } catch (e) {}
   $('ttConnect').onclick = () => {
     const u = $('ttUser').value.trim();
     try { localStorage.setItem('monstercam-tt-user', u); } catch (e) {}
@@ -1733,7 +1735,7 @@
   if (!PREVIEW) MC.live.start((st) => {
     $('ttStatus').textContent = (TT_TEXT[st.state] || '') + (['connecting', 'connected', 'offline', 'error'].includes(st.state) ? st.message : '');
     relive.state = st.state;
-    if (st.state === 'connected') { relive.user = $('ttUser').value.trim() || relive.user; relive.up(); }
+    if (st.state === 'connected') { relive.user = $('ttUser').value.trim() || relive.user; relive.up(); try { localStorage.setItem('monstercam-tt-live', relive.user); } catch (e) {} }
     else if (['idle', 'offline', 'error', 'nobridge'].includes(st.state)) relive.down();
     if (st.state === 'connected') {
       log(`📡 ${esc(st.message)}`);
@@ -1747,7 +1749,8 @@
     }
     done('step1', st.state === 'connected' || skipLive);
     // The name from last time: connect by itself once the bridge is up.
-    if (['bridge', 'idle'].includes(st.state) && !autoTried && $('ttUser').value.trim()) { autoTried = true; MC.live.connect($('ttUser').value.trim()); }
+    // Not if the streamer has typed another name meanwhile.
+    if (['bridge', 'idle'].includes(st.state) && !autoTried && lastLive && $('ttUser').value.trim() === lastLive) { autoTried = true; MC.live.connect(lastLive); }
   });
   $('ttUser').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('ttConnect').click(); });
 
