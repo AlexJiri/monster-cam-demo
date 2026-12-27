@@ -94,9 +94,7 @@
   .vkings small { color: var(--muted); font-weight: 500; margin-left: 0.3em; }
   .vkings .none { border-style: dashed; font-weight: 500; color: var(--muted); }
   .vslot { flex: none; overflow: hidden; }
-  .vslot .stage { width: 118%; margin-left: -9%; border-radius: 0; }
-  .vslot .hud { left: 9%; right: 9%; }
-  .vslot .helpers, .vslot .feed { left: 9%; }
+  .vslot .stage { width: 100%; border-radius: 0; } /* the whole room: the beds stay whole */
   .vslot #kingPill { display: none !important; }
   .vbot { min-height: 0; padding: 3% 3.5%; overflow: hidden; }
   .vlist { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; align-content: start; }
@@ -564,27 +562,27 @@
   <div class="vbrand">Monster Cam · playall.itch.io</div>
 </div>
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.43"></script>
-<script src="src/lang/ro.js?v=0.4.43"></script>
-<script src="src/lang/es.js?v=0.4.43"></script>
-<script src="src/lang/pt.js?v=0.4.43"></script>
-<script src="src/lang/de.js?v=0.4.43"></script>
-<script src="src/lang/fr.js?v=0.4.43"></script>
-<script src="src/lang/it.js?v=0.4.43"></script>
-<script src="src/lang/tr.js?v=0.4.43"></script>
+<script src="src/lang/en.js?v=0.4.44"></script>
+<script src="src/lang/ro.js?v=0.4.44"></script>
+<script src="src/lang/es.js?v=0.4.44"></script>
+<script src="src/lang/pt.js?v=0.4.44"></script>
+<script src="src/lang/de.js?v=0.4.44"></script>
+<script src="src/lang/fr.js?v=0.4.44"></script>
+<script src="src/lang/it.js?v=0.4.44"></script>
+<script src="src/lang/tr.js?v=0.4.44"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.43"></script>
-<script src="src/duel.js?v=0.4.43"></script>
-<script src="src/settings.js?v=0.4.43"></script>
-<script src="src/events.js?v=0.4.43"></script>
-<script src="src/face.js?v=0.4.43"></script>
-<script src="src/segment.js?v=0.4.43"></script>
-<script src="src/curses.js?v=0.4.43"></script>
-<script src="src/sfx.js?v=0.4.43"></script>
-<script src="src/mic.js?v=0.4.43"></script>
-<script src="src/lightson.js?v=0.4.43"></script>
-<script src="src/basement.js?v=0.4.43"></script>
-<script src="src/live.js?v=0.4.43"></script>
+<script src="src/edition.js?v=0.4.44"></script>
+<script src="src/duel.js?v=0.4.44"></script>
+<script src="src/settings.js?v=0.4.44"></script>
+<script src="src/events.js?v=0.4.44"></script>
+<script src="src/face.js?v=0.4.44"></script>
+<script src="src/segment.js?v=0.4.44"></script>
+<script src="src/curses.js?v=0.4.44"></script>
+<script src="src/sfx.js?v=0.4.44"></script>
+<script src="src/mic.js?v=0.4.44"></script>
+<script src="src/lightson.js?v=0.4.44"></script>
+<script src="src/basement.js?v=0.4.44"></script>
+<script src="src/live.js?v=0.4.44"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
