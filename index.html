@@ -94,6 +94,20 @@
   .vkings small { color: var(--muted); font-weight: 500; margin-left: 0.3em; }
   .vkings .none { border-style: dashed; font-weight: 500; color: var(--muted); }
   .vslot { flex: none; overflow: hidden; }
+  .vtop { flex: 1.5; }
+  /* The HUD on the ceiling: a row of pills, the taps bar, the curses as small chips, the messages under them. */
+  .vhud { display: grid; gap: 0.35em; justify-items: center; font-size: 0.82em; }
+  .vhud .hud, .vhud .helpers, .vhud .curses, .vhud .banner, .vhud .lit { position: static; transform: none; inset: auto; max-width: 100%; }
+  .vhud .hud { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4em; width: 100%; }
+  .vhud .helpers { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4em; }
+  .vhud .pill { font-size: 1em; padding: 0.15em 0.7em; }
+  .vhud .hud .lives { font-size: 1.15em; }
+  .vhud .curses { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35em; width: 100%; }
+  .vhud .curse { font-size: 0.95em; padding: 0.2em 0.55em; width: calc(50% - 0.2em); }
+  .vhud .curse small { display: none; }
+  .vhud .curse .bar { height: 4px; }
+  .vhud .banner, .vhud .lit { font-size: 1.05em; padding: 0.25em 0.9em; white-space: normal; text-align: center; }
+  .vframe.lightsOut .vhud { opacity: 0; transition: opacity 0.25s; }
   .vslot .stage { width: 100%; border-radius: 0; } /* the whole room: the beds stay whole */
   .vslot #kingPill { display: none !important; }
   .vbot { min-height: 0; padding: 3% 3.5%; overflow: hidden; }
@@ -556,37 +570,38 @@
 </div>
 
 <div class="vframe" id="vframe" hidden>
-  <div class="vtop"><div class="vbg top"></div><div class="vtitle"></div><div class="vkings"></div></div>
+  <div class="vtop"><div class="vbg top"></div><div class="vtitle"></div><div class="vkings"></div><div class="vhud"></div></div>
   <div class="vslot"></div>
   <div class="vbot"><div class="vbg bot"></div><div class="vlist"></div></div>
   <div class="vbrand">Monster Cam · playall.itch.io</div>
 </div>
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.44"></script>
-<script src="src/lang/ro.js?v=0.4.44"></script>
-<script src="src/lang/es.js?v=0.4.44"></script>
-<script src="src/lang/pt.js?v=0.4.44"></script>
-<script src="src/lang/de.js?v=0.4.44"></script>
-<script src="src/lang/fr.js?v=0.4.44"></script>
-<script src="src/lang/it.js?v=0.4.44"></script>
-<script src="src/lang/tr.js?v=0.4.44"></script>
+<script src="src/lang/en.js?v=0.4.45"></script>
+<script src="src/lang/ro.js?v=0.4.45"></script>
+<script src="src/lang/es.js?v=0.4.45"></script>
+<script src="src/lang/pt.js?v=0.4.45"></script>
+<script src="src/lang/de.js?v=0.4.45"></script>
+<script src="src/lang/fr.js?v=0.4.45"></script>
+<script src="src/lang/it.js?v=0.4.45"></script>
+<script src="src/lang/tr.js?v=0.4.45"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.44"></script>
-<script src="src/duel.js?v=0.4.44"></script>
-<script src="src/settings.js?v=0.4.44"></script>
-<script src="src/events.js?v=0.4.44"></script>
-<script src="src/face.js?v=0.4.44"></script>
-<script src="src/segment.js?v=0.4.44"></script>
-<script src="src/curses.js?v=0.4.44"></script>
-<script src="src/sfx.js?v=0.4.44"></script>
-<script src="src/mic.js?v=0.4.44"></script>
-<script src="src/lightson.js?v=0.4.44"></script>
-<script src="src/basement.js?v=0.4.44"></script>
-<script src="src/live.js?v=0.4.44"></script>
+<script src="src/edition.js?v=0.4.45"></script>
+<script src="src/duel.js?v=0.4.45"></script>
+<script src="src/settings.js?v=0.4.45"></script>
+<script src="src/events.js?v=0.4.45"></script>
+<script src="src/face.js?v=0.4.45"></script>
+<script src="src/segment.js?v=0.4.45"></script>
+<script src="src/curses.js?v=0.4.45"></script>
+<script src="src/sfx.js?v=0.4.45"></script>
+<script src="src/mic.js?v=0.4.45"></script>
+<script src="src/lightson.js?v=0.4.45"></script>
+<script src="src/basement.js?v=0.4.45"></script>
+<script src="src/live.js?v=0.4.45"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
-  const $ = (id) => document.getElementById(id) || STAGE.querySelector('#' + id);
+  const VFRAME = document.getElementById('vframe'); // the vertical stream window (its HUD lives on the ceiling there)
+  const $ = (id) => document.getElementById(id) || STAGE.querySelector('#' + id) || VFRAME.querySelector('#' + id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const S = MC.settings.load();
   const save = () => MC.settings.save(S);
@@ -1331,7 +1346,7 @@
   async function startRound() {
     if (calibrating || starting || round.running) return; // finish calibrating first; no double start
     if (finaleTimer) { clearTimeout(finaleTimer); finaleTimer = 0; } // a new round cuts the finale short
-    STAGE.classList.remove('lightsOut'); game.finale = 0;
+    STAGE.classList.remove('lightsOut'); VFRAME.classList.remove('lightsOut'); game.finale = 0;
     if (!PREVIEW) {
       if (!canStartRound()) return;
       // Free version: uses a round online for the connected TikTok username (local count when offline).
@@ -1400,8 +1415,8 @@
     if (!won) game.finalHead = true;
     game.startFinale(MC.clock(), won);
     // Lights out: the HUD on the stage goes dark too, so the jump scare comes out of real darkness.
-    STAGE.classList.add('lightsOut');
-    setTimeout(() => STAGE.classList.remove('lightsOut'), game.FINALE_BLACK);
+    STAGE.classList.add('lightsOut'); VFRAME.classList.add('lightsOut');
+    setTimeout(() => { STAGE.classList.remove('lightsOut'); VFRAME.classList.remove('lightsOut'); }, game.FINALE_BLACK);
     finaleTimer = setTimeout(() => showResult(won), game.FINALE_MS);
   }
   function showResult(won) {
@@ -1845,7 +1860,16 @@
   // The stage element itself moves into the new window and keeps running from here; closing it brings it back.
   // (streamWin is declared with the questions, further up: they show in it)
   const stage = STAGE;
-  const VF = document.getElementById('vframe');
+  const VF = VFRAME;
+  // Vertical: lives, time, taps, curses and the big messages go up to the ceiling, off the streamer's face.
+  // A comment holds each one's place in the stage for the way back.
+  const UP = ['.hud', '.helpers', '.banner', '.lit', '.curses'];
+  let upMarks = [];
+  function hudUp() {
+    const box = VF.querySelector('.vhud');
+    upMarks = UP.map((q) => { const n = stage.querySelector(q), m = document.createComment('hud'); n.before(m); box.appendChild(n); return [m, n]; });
+  }
+  function hudDown() { upMarks.forEach(([m, n]) => m.replaceWith(n)); upMarks = []; }
   let shape = 'v', streamShape = '';
   try { shape = localStorage.getItem('monstercam-stream-shape') || 'v'; } catch (e) {}
   const vertical = () => !!streamWin && !streamWin.closed && streamShape === 'v';
@@ -1860,7 +1884,7 @@
   function bringStageBack() {
     if (!streamWin) return;
     $('stageCol').prepend(document.adoptNode(stage));
-    if (streamShape === 'v') { document.body.appendChild(document.adoptNode(VF)); VF.hidden = true; }
+    if (streamShape === 'v') { hudDown(); document.body.appendChild(document.adoptNode(VF)); VF.hidden = true; }
     streamShape = '';
     setTimeout(() => showGuide(false));
     $('stageCol').classList.remove('streamed');
@@ -1888,7 +1912,7 @@
     fit.textContent = 'html,body{margin:0;height:100%;background:#000;overflow:hidden}body{display:grid;place-items:center}' + (v ? '' : '.stage{width:min(100vw,calc(100vh*4/3));border-radius:0}');
     d.head.appendChild(fit);
     streamShape = shape;
-    if (v) { vScene(); VF.querySelector('.vslot').appendChild(stage); VF.hidden = false; d.body.appendChild(d.adoptNode(VF)); }
+    if (v) { vScene(); VF.querySelector('.vslot').appendChild(stage); hudUp(); VF.hidden = false; d.body.appendChild(d.adoptNode(VF)); }
     else d.body.appendChild(d.adoptNode(stage));
     showGuide(false);
     MC.i18n.watch(d); // the stage keeps translating itself over there
