@@ -65,6 +65,41 @@
   a.btnLink:hover { border-color: var(--muted); }
   .linkBtn { background: transparent; border: 0; padding: 2px 0; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
   .linkBtn:hover { color: var(--lamp); }
+  details.adv > summary { font-weight: 500; color: var(--muted); font-size: 14px; margin-top: 2px; }
+  details.adv[open] > summary { color: var(--text); }
+  details.adv > .row, details.adv > .motion { margin-top: 8px; }
+  details.how { font-size: 13px; color: var(--muted); }
+  details.how > summary { font-weight: 500; }
+  details.how ol { margin: 4px 0 0; padding-left: 20px; }
+  .shape { gap: 6px; align-items: center; }
+  .shape button.on { border-color: var(--lamp); background: #2a2414; font-weight: 700; }
+  /* Vertical stream window (9:16, for viewers on phones): game title and top gifters, the game, the gift list. */
+  .vframe { width: min(100vw, calc(100vh * 9 / 16)); height: min(100vh, calc(100vw * 16 / 9)); display: flex; flex-direction: column; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 0%, #2c1a44 0%, #0b0b10 70%); color: var(--text); font-size: min(3.3vw, 1.85vh); }
+  .vframe[hidden] { display: none; }
+  .vtop { padding: 3.5% 4% 2.5%; display: grid; gap: 0.5em; text-align: center; }
+  .vtitle { font-family: 'Creepster', cursive; color: var(--lamp); font-size: 2.6em; line-height: 1; letter-spacing: 1px; }
+  .vkings { display: flex; gap: 0.4em; justify-content: center; flex-wrap: wrap; }
+  .vkings span { background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(242, 193, 78, 0.45); border-radius: 999px; padding: 0.2em 0.7em; font-weight: 700; white-space: nowrap; max-width: 46%; overflow: hidden; text-overflow: ellipsis; }
+  .vkings span.first { border-color: var(--lamp); background: rgba(242, 193, 78, 0.18); font-size: 1.12em; }
+  .vkings small { color: var(--muted); font-weight: 500; margin-left: 0.3em; }
+  .vkings .none { border-style: dashed; font-weight: 500; color: var(--muted); }
+  .vslot { flex: none; }
+  .vslot .stage { width: 100%; border-radius: 0; }
+  .vslot #kingPill { display: none !important; }
+  .vbot { flex: 1; min-height: 0; padding: 3% 3.5%; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; align-content: start; overflow: hidden; }
+  .vbox { background: rgba(0, 0, 0, 0.4); border: 2px solid rgba(255, 90, 79, 0.55); border-radius: 0.8em; padding: 0.5em 0.6em; display: grid; gap: 0.35em; align-content: start; }
+  .vbox.good { border-color: rgba(122, 209, 122, 0.6); }
+  .vbox h4 { margin: 0; font-size: 1.05em; color: #ff8a80; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vbox.good h4 { color: var(--moss); }
+  .vbox h4 small { color: var(--muted); font-weight: 500; }
+  .vline { line-height: 1.2; }
+  .vline .g { font-weight: 700; }
+  .vline img { width: 1.3em; height: 1.3em; object-fit: contain; vertical-align: -0.3em; }
+  .vline .e { display: block; color: #c3c7d1; font-size: 0.9em; }
+  .vnote { grid-column: 1 / -1; text-align: center; color: var(--muted); }
+  .vbrand { text-align: center; color: rgba(255, 255, 255, 0.35); font-size: 0.8em; padding-bottom: 1.5%; }
+  .notice .brand { display: block; margin-top: 8px; font-size: 12px; font-weight: 400; color: rgba(255, 255, 255, 0.45); }
   #ttUser { flex: 1; min-width: 0; width: auto; font-size: 17px; padding: 7px 10px; }
   #roundBtn { font-size: 17px; padding: 10px 18px; }
   /* Monster and scene: round buttons with a short name; locked ones (pack not bought) show a lock. */
@@ -403,6 +438,7 @@
     <div class="helpers">
       <span class="pill" id="shieldPill" hidden></span>
       <span class="pill" id="likeBar" title="Likes chain the monster when the bar is full"></span>
+      <span class="pill" id="kingPill" hidden></span>
     </div>
     <div class="feed" id="feed"></div>
     <div class="curses" id="curses"></div>
@@ -437,6 +473,9 @@
       <div class="row">
         <button class="primary" id="startBtn">Start camera</button>
         <button id="calBtn" disabled title="Look at the camera with a relaxed face for 3 seconds">Calibrate</button>
+      </div>
+      <details class="adv" id="adv"><summary>⚙️ Advanced: sensitivity, sounds, brightness</summary>
+      <div class="row">
         <button id="motionBtn" aria-expanded="false" aria-controls="motion" title="How easily a smile, a blink, a move or a sound gets you caught">⚙️ Motion settings</button>
       </div>
       <div class="motion" id="motion" hidden>
@@ -448,6 +487,7 @@
         <button data-snd-open title="Volume of each sound, applied right away">🔊 Sounds</button>
         <label class="check" title="Brightness of the room">☀️ <input type="range" id="bright" min="0.03" max="1.5" step="0.01" aria-label="Brightness" style="width:110px"></label>
       </div>
+      </details>
       <p class="hint" style="margin:0">Turn the camera off in TikTok LIVE Studio: your viewers see you in the 📺 Stream window (step 4).</p>
     </section>
     <section class="step" id="step3">
@@ -463,6 +503,18 @@
         <button id="pauseBtn" hidden title="Pause the round (Esc)">⏸ Pause</button>
         <button id="streamBtn" title="A clean window with only the game, to add in TikTok LIVE Studio">📺 Stream window</button>
       </div>
+      <div class="row shape" role="group" aria-label="Stream window shape">
+        <span class="hint">Stream window:</span>
+        <button data-shape="v" title="9:16, fills the phone screen (most viewers watch on a phone)">📱 Vertical</button>
+        <button data-shape="h" title="4:3, for a landscape stream">🖥️ Horizontal</button>
+      </div>
+      <details class="how"><summary>How do I add it in TikTok LIVE Studio?</summary>
+        <ol>
+          <li>Press 📺 Stream window: a window with only the game opens.</li>
+          <li>In TikTok LIVE Studio: Add source → Window capture → “Monster Cam – Stream”.</li>
+          <li>Turn the LIVE Studio camera off: you are already in the game. For 📱 Vertical, use a portrait (vertical) scene.</li>
+        </ol>
+      </details>
       <p class="hint" id="pauseHint" hidden>Esc pauses the round, here and in the stream window.</p>
       <p class="hint" id="playWhy" hidden></p>
     </section>
@@ -492,28 +544,34 @@
   </div>
 </div>
 
+<div class="vframe" id="vframe" hidden>
+  <div class="vtop"><div class="vtitle"></div><div class="vkings"></div></div>
+  <div class="vslot"></div>
+  <div class="vbot"></div>
+  <div class="vbrand">Monster Cam · playall.itch.io</div>
+</div>
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.40"></script>
-<script src="src/lang/ro.js?v=0.4.40"></script>
-<script src="src/lang/es.js?v=0.4.40"></script>
-<script src="src/lang/pt.js?v=0.4.40"></script>
-<script src="src/lang/de.js?v=0.4.40"></script>
-<script src="src/lang/fr.js?v=0.4.40"></script>
-<script src="src/lang/it.js?v=0.4.40"></script>
-<script src="src/lang/tr.js?v=0.4.40"></script>
+<script src="src/lang/en.js?v=0.4.41"></script>
+<script src="src/lang/ro.js?v=0.4.41"></script>
+<script src="src/lang/es.js?v=0.4.41"></script>
+<script src="src/lang/pt.js?v=0.4.41"></script>
+<script src="src/lang/de.js?v=0.4.41"></script>
+<script src="src/lang/fr.js?v=0.4.41"></script>
+<script src="src/lang/it.js?v=0.4.41"></script>
+<script src="src/lang/tr.js?v=0.4.41"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.40"></script>
-<script src="src/duel.js?v=0.4.40"></script>
-<script src="src/settings.js?v=0.4.40"></script>
-<script src="src/events.js?v=0.4.40"></script>
-<script src="src/face.js?v=0.4.40"></script>
-<script src="src/segment.js?v=0.4.40"></script>
-<script src="src/curses.js?v=0.4.40"></script>
-<script src="src/sfx.js?v=0.4.40"></script>
-<script src="src/mic.js?v=0.4.40"></script>
-<script src="src/lightson.js?v=0.4.40"></script>
-<script src="src/basement.js?v=0.4.40"></script>
-<script src="src/live.js?v=0.4.40"></script>
+<script src="src/edition.js?v=0.4.41"></script>
+<script src="src/duel.js?v=0.4.41"></script>
+<script src="src/settings.js?v=0.4.41"></script>
+<script src="src/events.js?v=0.4.41"></script>
+<script src="src/face.js?v=0.4.41"></script>
+<script src="src/segment.js?v=0.4.41"></script>
+<script src="src/curses.js?v=0.4.41"></script>
+<script src="src/sfx.js?v=0.4.41"></script>
+<script src="src/mic.js?v=0.4.41"></script>
+<script src="src/lightson.js?v=0.4.41"></script>
+<script src="src/basement.js?v=0.4.41"></script>
+<script src="src/live.js?v=0.4.41"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1347,12 +1405,13 @@
     catches.forEach((c) => { const k = c.by || monsterName(); counts[k] = (counts[k] || 0) + 1; });
     const names = Object.keys(counts);
     const who = names.length > 1 ? names.map((k) => esc(k) + (counts[k] > 1 ? ` ×${counts[k]}` : '')).join(', ') : '';
-    const saved = savers.length ? `<span class="catches">🛡️ Saved by: ${savers.map(esc).join(', ')}</span>` : '';
+    const saved = (savers.length ? `<span class="catches">🛡️ Saved by: ${savers.map(esc).join(', ')}</span>` : '') +
+      (topKings().length ? `<span class="catches">👑 Top gifters: ${topKings().map(([u]) => esc(u)).join(', ')}</span>` : '');
     // Next: again, the lobby, and after a test also the real game (inside Settings & Test these open the whole tab).
     const top = EMBED ? ' target="_top"' : '';
     const acts = `<div class="acts"><button class="primary" id="againBtn">↻ ${PREVIEW ? 'Test again' : 'Play again'}</button>` +
       (PREVIEW ? `<a href="index.html#play"${top}>▶ Play for real</a><a href="index.html"${top}>🏠 Lobby</a>${EMBED ? '' : '<a href="bench.html">⚙️ Settings</a>'}`
-        : '<button id="lobbyBtn">🏠 Lobby</button>') + '</div>';
+        : '<button id="lobbyBtn">🏠 Lobby</button>') + '</div>' + (PREVIEW ? '' : '<span class="brand">Monster Cam · playall.itch.io</span>');
     notice(won
       ? `<big>You survived!</big>${saved}${dare ? `<span class="dare">${esc(dare)}</span>` : ''}${acts}`
       : `<big>Eaten!</big><span class="dare">🏆 ${eater}</span>${who ? `<span class="catches">Caught by: ${who}</span>` : ''}${saved}${dare ? `<span class="dare">Dare: ${esc(dare)}</span>` : ''}${acts}`, won ? 'win' : 'lose');
@@ -1432,6 +1491,7 @@
     MOTION.forEach(([k, key]) => { $('ms-' + k).oninput = (e) => { S[key] = +e.target.value; $('mv-' + k).textContent = e.target.value; save(); }; });
   }
   function openMotion(open) {
+    if (open) $('adv').open = true;
     $('motion').hidden = !open; $('motionBtn').setAttribute('aria-expanded', String(open));
     if (open) renderMotion();
   }
@@ -1654,6 +1714,7 @@
       e = { ...e, type: 'gift', gift: FOLLOW, count: 1 };
     }
     if (e.type !== 'gift') return;
+    if (e.gift !== FOLLOW) addKing(e);
     if (e.live && e.gift !== FOLLOW) MC.settings.reportGift(liveUser, e); // teaches the server new gifts and their pictures
     const rule = MC.settings.ruleFor(S, e.gift);
     giftCount[e.gift] = (giftCount[e.gift] || 0) + (e.count || 1);
@@ -1662,6 +1723,21 @@
     applyEffect(rule.curse, [e.user], e.gift === FOLLOW ? '➕ Follow' : e.gift, false, rule.seconds);
   });
 
+  // ---------- Top gifters (coins sent since the game opened) ----------
+  const kings = {};
+  const coinsText = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n));
+  const topKings = (n = 3) => Object.entries(kings).sort((a, b) => b[1] - a[1]).slice(0, n);
+  function addKing(e) {
+    const coins = Math.max(1, (+e.diamonds || info(e.gift).coins || 1)) * Math.max(1, +e.count || 1);
+    kings[e.user] = (kings[e.user] || 0) + coins;
+    renderKings();
+  }
+  function renderKings() {
+    const top = topKings(1)[0];
+    $('kingPill').hidden = !top;
+    if (top) $('kingPill').textContent = `👑 ${top[0]} · ${coinsText(top[1])}`;
+    vRender();
+  }
   function renderLikes() {
     const r = tapsRule();
     $('likeBar').hidden = !r;
@@ -1758,9 +1834,24 @@
   // The stage element itself moves into the new window and keeps running from here; closing it brings it back.
   // (streamWin is declared with the questions, further up: they show in it)
   const stage = STAGE;
+  const VF = document.getElementById('vframe');
+  let shape = 'v', streamShape = '';
+  try { shape = localStorage.getItem('monstercam-stream-shape') || 'v'; } catch (e) {}
+  const vertical = () => !!streamWin && !streamWin.closed && streamShape === 'v';
+  function renderShape() { document.querySelectorAll('[data-shape]').forEach((b) => b.classList.toggle('on', b.dataset.shape === shape)); }
+  renderShape();
+  document.querySelectorAll('[data-shape]').forEach((b) => b.onclick = () => {
+    shape = b.dataset.shape; renderShape();
+    try { localStorage.setItem('monstercam-stream-shape', shape); } catch (e) {}
+    // Open in the other shape: open it again in this one.
+    if (streamWin && !streamWin.closed && streamShape !== shape) { const w = streamWin; bringStageBack(); w.close(); openStream(); }
+  });
   function bringStageBack() {
     if (!streamWin) return;
     $('stageCol').prepend(document.adoptNode(stage));
+    if (streamShape === 'v') { document.body.appendChild(document.adoptNode(VF)); VF.hidden = true; }
+    streamShape = '';
+    setTimeout(() => showGuide(false));
     $('stageCol').classList.remove('streamed');
     streamWin = null;
     face.frameWindow = null; if (face.restartLoop) face.restartLoop();
@@ -1770,7 +1861,12 @@
   if (matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches) $('streamBtn').hidden = true;
   $('streamBtn').onclick = () => {
     if (streamWin && !streamWin.closed) { streamWin.focus(); return; }
-    const w = window.open('', 'monstercam-stream', 'width=960,height=720');
+    openStream();
+  };
+  function openStream() {
+    const v = shape === 'v';
+    const hh = v ? Math.max(640, Math.min(screen.availHeight - 60, 1100)) : 720, ww = v ? Math.round(hh * 9 / 16) : 960;
+    const w = window.open('', v ? 'monstercam-stream-v' : 'monstercam-stream', `width=${ww},height=${hh}`);
     if (!w) { log('⚠️ The stream window was blocked. Allow pop-ups for this page.'); return; }
     streamWin = w;
     const d = w.document;
@@ -1778,9 +1874,12 @@
     document.querySelectorAll('style, link[rel=stylesheet]').forEach((n) => d.head.appendChild(d.importNode(n, true)));
     const fit = d.createElement('style');
     // Fill the window with the 4:3 stage, black around it.
-    fit.textContent = 'html,body{margin:0;height:100%;background:#000;overflow:hidden}body{display:grid;place-items:center}.stage{width:min(100vw,calc(100vh*4/3));border-radius:0}';
+    fit.textContent = 'html,body{margin:0;height:100%;background:#000;overflow:hidden}body{display:grid;place-items:center}' + (v ? '' : '.stage{width:min(100vw,calc(100vh*4/3));border-radius:0}');
     d.head.appendChild(fit);
-    d.body.appendChild(d.adoptNode(stage));
+    streamShape = shape;
+    if (v) { VF.querySelector('.vslot').appendChild(stage); VF.hidden = false; d.body.appendChild(d.adoptNode(VF)); }
+    else d.body.appendChild(d.adoptNode(stage));
+    showGuide(false);
     MC.i18n.watch(d); // the stage keeps translating itself over there
     // Time the frames by the window that shows the game, so covering the main window doesn't freeze it.
     face.frameWindow = w; if (face.restartLoop) face.restartLoop();
@@ -1789,7 +1888,7 @@
     w.addEventListener('pagehide', bringStageBack);
     w.addEventListener('keydown', escKey); // Esc pauses from the stream window too
     log('📺 Stream window open: in TikTok LIVE Studio add a Window capture of "Monster Cam – Stream".');
-  };
+  }
   window.addEventListener('beforeunload', () => { if (streamWin) streamWin.close(); });
 
   // ---------- Gift guide on stream ----------
@@ -1797,7 +1896,7 @@
   // ("🌹 Rose, 🍩 Doughnut → don't blink"). Drawn on the game canvas under the monster (lightson.js drawGuide).
   // Two boxes: the gifts that help the streamer (taps first), and the ones against them. Each box turns its own
   // pages when it has more lines than fit (help: 3, against: 5; 2 and 3 on a small stage). Returns [helpPages, badPages].
-  const guidePages = () => {
+  const guideLines = () => {
     // Taps first (as they are), then the gifts that help the streamer (green), then the ones against them (red).
     const HELPS = ['shield', 'cleanse', 'life'], rank = (g) => (g.gift === TAPS ? 0 : HELPS.includes(g.curse) ? 1 : 2);
     const byEffect = new Map(), kind = new Map();
@@ -1807,7 +1906,11 @@
       const gi = info(g.gift);
       byEffect.get(effect).push({ icon: gi.icon, img: gi.img || '', text: `${g.every > 1 ? `${g.every}× ` : ''}${MC.i18n.t(gi.label || g.gift)}` });
     });
-    const lines = [...byEffect].map(([effect, gifts]) => ({ gifts, effect, kind: kind.get(effect) }));
+    const me = liveUser || (($('ttUser') || {}).value || '').trim().replace(/^@/, '');
+    return { me, lines: [...byEffect].map(([effect, gifts]) => ({ gifts, effect, kind: kind.get(effect) })) };
+  };
+  const guidePages = () => {
+    const { me, lines } = guideLines();
     const small = $('cv').clientWidth && $('cv').clientWidth < 600;
     const box = (title, kindOf, list, per) => {
       const pages = [];
@@ -1816,7 +1919,6 @@
       return pages;
     };
     // Titles with the streamer's TikTok @name once it's known ("🛡️ Help @name"), else "the streamer".
-    const me = liveUser || (($('ttUser') || {}).value || '').trim().replace(/^@/, '');
     return [box(me ? `🛡️ Help @${me}` : '🛡️ Help the streamer', 'good', lines.filter((l) => l.kind !== 'bad'), small ? 2 : 3),
       box(me ? `😈 Against @${me}` : '😈 Against the streamer', 'bad', lines.filter((l) => l.kind === 'bad'), small ? 3 : 5)];
   };
@@ -1832,14 +1934,42 @@
   }
   let guideI = -1; // the first call shows page 1
   function showGuide(next = true) {
+    if (vertical()) { game.setGuide(null); if (next) guideI++; vRender(); return; } // the vertical window lists them under the game
     if (!S.showGiftGuide || S.tiktokList) { game.setGuide(null); return; } // off, or TikTok's own list is used
     const boxes = guidePages().filter((p) => p.length);
     if (!boxes.length) { game.setGuide(null); return; }
     if (next) guideI++;
     game.setGuide(boxes.map((p) => p[guideI % p.length]), guideLayout()); // each box turns on its own
   }
+  // The vertical window: the top gifters above the game, the gift list under it (each box turns its pages too).
+  function vRender() {
+    if (!vertical()) return;
+    VF.querySelector('.vtitle').textContent = ED.story.title;
+    const top = topKings(3), medal = ['🥇', '🥈', '🥉'];
+    VF.querySelector('.vkings').innerHTML = top.length
+      ? top.map(([u, c], i) => `<span class="${i ? '' : 'first'}">${medal[i]} ${esc(u)}<small>${coinsText(c)}</small></span>`).join('')
+      : '<span class="none">👑 Send the first gift and top the list!</span>';
+    const bot = VF.querySelector('.vbot');
+    if (S.tiktokList) { bot.innerHTML = "<p class=\"vnote\">🎁 What each gift does: open TikTok's gift list.</p>"; return; }
+    if (!S.showGiftGuide) { bot.innerHTML = ''; return; }
+    const { me, lines } = guideLines();
+    const box = (title, cls, list, per) => {
+      if (!list.length) return '';
+      const pages = Math.ceil(list.length / per), p = Math.max(0, guideI) % pages, part = list.slice(p * per, p * per + per);
+      return `<div class="vbox ${cls}"><h4>${esc(title)}${pages > 1 ? ` <small>${p + 1}/${pages}</small>` : ''}</h4>` + part.map((l) =>
+        `<div class="vline"><span class="g">${l.gifts.map((g) => (g.img ? `<img src="${esc(g.img)}" alt="">` : g.icon) + ' ' + esc(g.text)).join(', ')}</span><span class="e">→ ${esc(MC.i18n.t(l.effect))}</span></div>`).join('') + '</div>';
+    };
+    bot.innerHTML = box(me ? `🛡️ Help @${me}` : '🛡️ Help the streamer', 'good', lines.filter((l) => l.kind !== 'bad'), 4)
+      + box(me ? `😈 Against @${me}` : '😈 Against the streamer', '', lines.filter((l) => l.kind === 'bad'), 6);
+  }
   showGuide();
   setInterval(showGuide, 6000);
+  // New viewers keep coming in: every 2 minutes of a round, one line on what to do.
+  setInterval(() => {
+    if (!round.running || MC.pause.on || $('banner').classList.contains('on') || !S.gifts.length) return;
+    const me = liveUser || ($('ttUser').value || '').trim().replace(/^@/, '');
+    banner(me ? `👋 New here? Gifts help or curse @${esc(me)}` : '👋 New here? Gifts help or curse the streamer', true);
+  }, 120000);
   // Newest gift list and pictures from the Monster Cam server.
   MC.settings.refreshCatalog().then((ok) => ok && showGuide(false));
   addEventListener('resize', () => showGuide(false));
