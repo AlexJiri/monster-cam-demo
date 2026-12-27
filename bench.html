@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  /* Settings & Test: three steps (Gifts → Rules → Dares) and a Test round button always at hand. Dark by design. */
+  /* Gifts & live settings: four steps (Gifts → Rules → Dares → Test round). Dark by design. */
   :root {
     --night: #0d0f14;
     --panel: #171a22;
@@ -168,7 +168,7 @@
   <header>
     <h1>Settings</h1>
     <span class="saved toast" id="saved" role="status"></span>
-    <nav class="tabs" aria-label="Pages"><a href="index.html">🏠 Lobby</a><a href="index.html#play" class="play">▶ Play</a><a href="bench.html" class="on" aria-current="page">⚙️ Settings &amp; Test</a></nav>
+    <nav class="tabs" aria-label="Pages"><a href="index.html">🏠 Lobby</a><a href="index.html#play" class="play">▶ Play</a><a href="bench.html" class="on" aria-current="page">🎁 Gifts &amp; live settings</a></nav>
   </header>
 
   <div class="bar">
@@ -176,8 +176,8 @@
       <button data-step="gifts" id="step-gifts"><b>1</b> 🎁 Gifts</button>
       <button data-step="rules" id="step-rules"><b>2</b> 🎮 Rules</button>
       <button data-step="dares" id="step-dares"><b>3</b> 🎲 Dares</button>
+      <button data-step="test" id="step-test"><b>4</b> 🧪 Test round</button>
     </nav>
-    <button class="primary" id="testBtn" title="A 60-second round with fake viewers, with these settings">🧪 Test round</button>
   </div>
 
   <section class="panel" id="p-gifts" hidden>
@@ -235,29 +235,32 @@
     <button data-adddare="winDares">+ Add a dare</button>
     <div class="ideas" id="ideas-winDares"></div>
     <p class="hint">Ideas: tap one to add it. Keep dares harmless: TikTok ends lives with dangerous challenges.</p>
-    <div class="stepNav"><button data-next="rules">‹ Back</button><span class="grow"></span><button id="testBtn2">🧪 Test round</button><a class="play" href="index.html#play"><button class="primary">▶ Play</button></a></div>
+    <div class="stepNav"><button data-next="rules">‹ Back</button><span class="grow"></span><button class="primary" data-next="test">Next: Test round ›</button></div>
   </section>
 
-  <section id="testBox" hidden>
+  <section class="panel" id="p-test" hidden>
     <h2>🧪 Test round <small class="hint">· 60 seconds, fake viewers send your gifts and taps; TikTok stays off and it doesn't count as a free round</small></h2>
+    <p class="hint">Optional: see your gifts and rules in action before going live.</p>
     <p class="hint" id="fileNote" hidden>⚠️ This page is open as a file, so the test opens full page. Start the game with <b>start-bridge.bat</b> (http://127.0.0.1:8787) to test right here.</p>
-    <iframe class="testFrame" id="testFrame" title="Test round" allow="camera; microphone; autoplay"></iframe>
+    <button class="primary" id="testBtn" title="A 60-second round with fake viewers, with these settings">▶ Start test round</button>
+    <iframe class="testFrame" id="testFrame" title="Test round" allow="camera; microphone; autoplay" hidden></iframe>
+    <div class="stepNav"><button data-next="dares">‹ Back</button><span class="grow"></span><a class="play" href="index.html#play"><button class="primary">▶ Play</button></a></div>
   </section>
 </div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.38"></script>
-<script src="src/lang/ro.js?v=0.4.38"></script>
-<script src="src/lang/es.js?v=0.4.38"></script>
-<script src="src/lang/pt.js?v=0.4.38"></script>
-<script src="src/lang/de.js?v=0.4.38"></script>
-<script src="src/lang/fr.js?v=0.4.38"></script>
-<script src="src/lang/it.js?v=0.4.38"></script>
-<script src="src/lang/tr.js?v=0.4.38"></script>
+<script src="src/lang/en.js?v=0.4.39"></script>
+<script src="src/lang/ro.js?v=0.4.39"></script>
+<script src="src/lang/es.js?v=0.4.39"></script>
+<script src="src/lang/pt.js?v=0.4.39"></script>
+<script src="src/lang/de.js?v=0.4.39"></script>
+<script src="src/lang/fr.js?v=0.4.39"></script>
+<script src="src/lang/it.js?v=0.4.39"></script>
+<script src="src/lang/tr.js?v=0.4.39"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs"));</script>
-<script src="src/settings.js?v=0.4.38"></script>
-<script src="src/events.js?v=0.4.38"></script>
-<script src="src/face.js?v=0.4.38"></script>
+<script src="src/settings.js?v=0.4.39"></script>
+<script src="src/events.js?v=0.4.39"></script>
+<script src="src/face.js?v=0.4.39"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   let S = MC.settings.load();
@@ -270,9 +273,10 @@
   function save() { MC.settings.save(S); say('✓ Saved'); }
 
   // ---------- Steps: Gifts → Rules → Dares ----------
-  const STEPS = ['gifts', 'rules', 'dares'];
+  const STEPS = ['gifts', 'rules', 'dares', 'test'];
   function go(step) {
     if (step !== 'gifts' && giftsProblem()) step = 'gifts'; // the gifts come first
+    if (step !== 'test') stopTest(); // leaving the test lets go of the camera
     STEPS.forEach((k) => {
       $('p-' + k).hidden = k !== step;
       $('step-' + k).classList.toggle('on', k === step);
@@ -442,7 +446,7 @@
   function renderGiftsCheck() {
     const p = giftsProblem();
     $('giftsWhy').textContent = p; $('nextRules').disabled = !!p;
-    $('step-rules').disabled = $('step-dares').disabled = !!p;
+    $('step-rules').disabled = $('step-dares').disabled = $('step-test').disabled = !!p;
   }
 
   // ---------- Dares (optional) ----------
@@ -509,19 +513,22 @@
     try { await MC.media.get('video'); }
     catch (e) {
       say(`⚠️ ${e && e.name === 'NotAllowedError' ? 'The camera is blocked for this page: allow Camera and Microphone left of the address bar, then reload.' : 'The camera could not start.'}`, true);
-      $('testBox').hidden = true;
       return;
     }
     try { await MC.media.get('audio'); } catch (e) {} // the microphone is optional
-    $('testBox').hidden = false;
+    $('testFrame').hidden = false;
     $('testFrame').src = 'index.html?t=' + Date.now() + '#preview-embed'; // ?t: always the latest page, never a cached one
     $('testBtn').textContent = '🔁 Restart test round';
-    $('testBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('testFrame').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function stopTest() {
+    if ($('testFrame').hidden) return;
+    $('testFrame').src = 'about:blank'; $('testFrame').hidden = true;
+    $('testBtn').textContent = '▶ Start test round';
   }
   $('testBtn').onclick = testRound;
-  $('testBtn2').onclick = testRound;
   window.addEventListener('pagehide', tidy);
-  document.querySelector('a.play').onclick = (e) => { if (giftsProblem()) { e.preventDefault(); go('gifts'); return; } tidy(); };
+  document.querySelectorAll('a.play').forEach((a) => a.onclick = (e) => { if (giftsProblem()) { e.preventDefault(); go('gifts'); return; } tidy(); });
   $('restoreAll').onclick = () => { if (!confirm('Restore every setting to its default?')) return; S = MC.settings.defaults(); save(); renderAll(); say('✓ All settings restored'); };
   renderAll();
   let lastStep = 'gifts';
