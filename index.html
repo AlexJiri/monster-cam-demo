@@ -75,9 +75,16 @@
   .shape button.on { border-color: var(--lamp); background: #2a2414; font-weight: 700; }
   /* Vertical stream window (9:16, for viewers on phones): game title and top gifters, the game, the gift list. */
   .vframe { width: min(100vw, calc(100vh * 9 / 16)); height: min(100vh, calc(100vw * 16 / 9)); display: flex; flex-direction: column; overflow: hidden;
-    background: radial-gradient(ellipse at 50% 0%, #2c1a44 0%, #0b0b10 70%); color: var(--text); font-size: min(3.3vw, 1.85vh); }
+    background: #07080c; color: var(--text); font-size: min(3.3vw, 1.85vh); }
   .vframe[hidden] { display: none; }
-  .vtop { padding: 3.5% 4% 2.5%; display: grid; gap: 0.5em; text-align: center; }
+  .vtop { padding: 3.5% 4% 2.5%; display: grid; gap: 0.5em; text-align: center; align-content: start; }
+  .vtop, .vbot { position: relative; flex: 1; }
+  .vtop > :not(.vbg), .vbot > :not(.vbg) { position: relative; z-index: 1; }
+  /* The room goes on above and below the game: the ceiling and the floor of the same painting (tall-top / tall-bottom). */
+  .vbg { position: absolute; inset: 0; z-index: 0; background-repeat: no-repeat; background-size: 100% auto; pointer-events: none; }
+  .vbg.top { background-position: center bottom; -webkit-mask-image: linear-gradient(to top, #000 62%, transparent); mask-image: linear-gradient(to top, #000 62%, transparent); }
+  .vbg.bot { background-position: center top; -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); }
+  .vtitle, .vkings span, .vbox h4, .vline { text-shadow: 0 1px 3px #000, 0 0 8px #000; }
   .vtitle { font-family: 'Creepster', cursive; color: var(--lamp); font-size: 2.6em; line-height: 1; letter-spacing: 1px; }
   .vkings { display: flex; gap: 0.4em; justify-content: center; flex-wrap: wrap; }
   .vkings span { background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(242, 193, 78, 0.45); border-radius: 999px; padding: 0.2em 0.7em; font-weight: 700; white-space: nowrap; max-width: 46%; overflow: hidden; text-overflow: ellipsis; }
@@ -87,7 +94,8 @@
   .vslot { flex: none; }
   .vslot .stage { width: 100%; border-radius: 0; }
   .vslot #kingPill { display: none !important; }
-  .vbot { flex: 1; min-height: 0; padding: 3% 3.5%; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; align-content: start; overflow: hidden; }
+  .vbot { min-height: 0; padding: 3% 3.5%; overflow: hidden; }
+  .vlist { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; align-content: start; }
   .vbox { background: rgba(0, 0, 0, 0.4); border: 2px solid rgba(255, 90, 79, 0.55); border-radius: 0.8em; padding: 0.5em 0.6em; display: grid; gap: 0.35em; align-content: start; }
   .vbox.good { border-color: rgba(122, 209, 122, 0.6); }
   .vbox h4 { margin: 0; font-size: 1.05em; color: #ff8a80; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -545,33 +553,33 @@
 </div>
 
 <div class="vframe" id="vframe" hidden>
-  <div class="vtop"><div class="vtitle"></div><div class="vkings"></div></div>
+  <div class="vtop"><div class="vbg top"></div><div class="vtitle"></div><div class="vkings"></div></div>
   <div class="vslot"></div>
-  <div class="vbot"></div>
+  <div class="vbot"><div class="vbg bot"></div><div class="vlist"></div></div>
   <div class="vbrand">Monster Cam · playall.itch.io</div>
 </div>
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.41"></script>
-<script src="src/lang/ro.js?v=0.4.41"></script>
-<script src="src/lang/es.js?v=0.4.41"></script>
-<script src="src/lang/pt.js?v=0.4.41"></script>
-<script src="src/lang/de.js?v=0.4.41"></script>
-<script src="src/lang/fr.js?v=0.4.41"></script>
-<script src="src/lang/it.js?v=0.4.41"></script>
-<script src="src/lang/tr.js?v=0.4.41"></script>
+<script src="src/lang/en.js?v=0.4.42"></script>
+<script src="src/lang/ro.js?v=0.4.42"></script>
+<script src="src/lang/es.js?v=0.4.42"></script>
+<script src="src/lang/pt.js?v=0.4.42"></script>
+<script src="src/lang/de.js?v=0.4.42"></script>
+<script src="src/lang/fr.js?v=0.4.42"></script>
+<script src="src/lang/it.js?v=0.4.42"></script>
+<script src="src/lang/tr.js?v=0.4.42"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.41"></script>
-<script src="src/duel.js?v=0.4.41"></script>
-<script src="src/settings.js?v=0.4.41"></script>
-<script src="src/events.js?v=0.4.41"></script>
-<script src="src/face.js?v=0.4.41"></script>
-<script src="src/segment.js?v=0.4.41"></script>
-<script src="src/curses.js?v=0.4.41"></script>
-<script src="src/sfx.js?v=0.4.41"></script>
-<script src="src/mic.js?v=0.4.41"></script>
-<script src="src/lightson.js?v=0.4.41"></script>
-<script src="src/basement.js?v=0.4.41"></script>
-<script src="src/live.js?v=0.4.41"></script>
+<script src="src/edition.js?v=0.4.42"></script>
+<script src="src/duel.js?v=0.4.42"></script>
+<script src="src/settings.js?v=0.4.42"></script>
+<script src="src/events.js?v=0.4.42"></script>
+<script src="src/face.js?v=0.4.42"></script>
+<script src="src/segment.js?v=0.4.42"></script>
+<script src="src/curses.js?v=0.4.42"></script>
+<script src="src/sfx.js?v=0.4.42"></script>
+<script src="src/mic.js?v=0.4.42"></script>
+<script src="src/lightson.js?v=0.4.42"></script>
+<script src="src/basement.js?v=0.4.42"></script>
+<script src="src/live.js?v=0.4.42"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1877,7 +1885,7 @@
     fit.textContent = 'html,body{margin:0;height:100%;background:#000;overflow:hidden}body{display:grid;place-items:center}' + (v ? '' : '.stage{width:min(100vw,calc(100vh*4/3));border-radius:0}');
     d.head.appendChild(fit);
     streamShape = shape;
-    if (v) { VF.querySelector('.vslot').appendChild(stage); VF.hidden = false; d.body.appendChild(d.adoptNode(VF)); }
+    if (v) { vScene(); VF.querySelector('.vslot').appendChild(stage); VF.hidden = false; d.body.appendChild(d.adoptNode(VF)); }
     else d.body.appendChild(d.adoptNode(stage));
     showGuide(false);
     MC.i18n.watch(d); // the stage keeps translating itself over there
@@ -1941,6 +1949,30 @@
     if (next) guideI++;
     game.setGuide(boxes.map((p) => p[guideI % p.length]), guideLayout()); // each box turns on its own
   }
+  // The ceiling and floor around the game in the vertical window (games with tall pictures), as bright as the game's
+  // own top and bottom edge: when the room goes dark, they go dark with it.
+  const TALL = ['ward13', 'basement'];
+  const vRef = { top: 0, bot: 0 };
+  function vScene() {
+    const sc = ED.story.scene, has = TALL.includes(sc);
+    const url = (p) => has ? `url("${new URL(`src/scenes/${sc}/${p}`, location.href).href}")` : 'none';
+    VF.querySelector('.vbg.top').style.backgroundImage = url('tall-top.jpg');
+    VF.querySelector('.vbg.bot').style.backgroundImage = url('tall-bottom.jpg');
+    vRef.top = vRef.bot = 0;
+    if (!has) return;
+    const im = new Image();
+    im.onload = () => { const c = document.createElement('canvas'); c.width = 960; c.height = 720; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 960, 720); vRef.top = edgeLum(x, 0); vRef.bot = edgeLum(x, 712); };
+    im.src = `src/scenes/${sc}/bg.jpg`;
+  }
+  const edgeLum = (x, y) => { const d = x.getImageData(0, y, 960, 8).data; let t = 0; for (let i = 0; i < d.length; i += 16) t += d[i] + d[i + 1] + d[i + 2]; return t / (d.length / 16) / 3 + 1; };
+  setInterval(() => {
+    if (!vertical() || !vRef.top) return;
+    try {
+      const k = (cur, ref) => Math.max(0.04, Math.min(1.6, cur / ref)).toFixed(2);
+      VF.querySelector('.vbg.top').style.filter = `brightness(${k(edgeLum(ctx2d, 0), vRef.top)})`;
+      VF.querySelector('.vbg.bot').style.filter = `brightness(${k(edgeLum(ctx2d, 712), vRef.bot)})`;
+    } catch (e) {}
+  }, 120);
   // The vertical window: the top gifters above the game, the gift list under it (each box turns its pages too).
   function vRender() {
     if (!vertical()) return;
@@ -1949,7 +1981,7 @@
     VF.querySelector('.vkings').innerHTML = top.length
       ? top.map(([u, c], i) => `<span class="${i ? '' : 'first'}">${medal[i]} ${esc(u)}<small>${coinsText(c)}</small></span>`).join('')
       : '<span class="none">👑 Send the first gift and top the list!</span>';
-    const bot = VF.querySelector('.vbot');
+    const bot = VF.querySelector('.vlist');
     if (S.tiktokList) { bot.innerHTML = "<p class=\"vnote\">🎁 What each gift does: open TikTok's gift list.</p>"; return; }
     if (!S.showGiftGuide) { bot.innerHTML = ''; return; }
     const { me, lines } = guideLines();
