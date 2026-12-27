@@ -559,4 +559,5 @@ MC.i18n.keys([
   "👑 Send the first gift and top the list!",
   "🎁 What each gift does: open TikTok's gift list.",
   "👋 New here? Gifts help or curse {who}",
+  "Coins sent",
 ]);

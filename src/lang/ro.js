@@ -557,4 +557,5 @@ MC.i18n.add('ro', [
   "👑 Trimite primul cadou și urcă în top!",
   "🎁 Ce face fiecare cadou: deschide lista de cadouri TikTok.",
   "👋 Nou pe aici? Cadourile îl ajută sau îl blestemă pe {who}",
+  "Monede trimise",
 ]);

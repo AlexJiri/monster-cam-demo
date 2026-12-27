@@ -91,15 +91,19 @@
   .vkings { display: flex; gap: 0.4em; justify-content: center; flex-wrap: wrap; }
   .vkings span { background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(242, 193, 78, 0.45); border-radius: 999px; padding: 0.2em 0.7em; font-weight: 700; white-space: nowrap; max-width: 46%; overflow: hidden; text-overflow: ellipsis; }
   .vkings span.first { border-color: var(--lamp); background: rgba(242, 193, 78, 0.18); font-size: 1.12em; }
-  .vkings small { color: var(--muted); font-weight: 500; margin-left: 0.3em; }
+  .vkings small { color: var(--muted); font-weight: 500; margin-left: 0.35em; }
   .vkings .none { border-style: dashed; font-weight: 500; color: var(--muted); }
   .vslot { flex: none; overflow: hidden; }
   .vtop { flex: 1.5; }
   /* The HUD on the ceiling: a row of pills, the taps bar, the curses as small chips, the messages under them. */
-  .vhud { display: grid; gap: 0.35em; justify-items: center; font-size: 0.82em; }
+  .vhud { display: grid; gap: 0.4em; justify-items: stretch; font-size: 0.85em; text-align: left; }
   .vhud .hud, .vhud .helpers, .vhud .curses, .vhud .banner, .vhud .lit { position: static; transform: none; inset: auto; max-width: 100%; }
-  .vhud .hud { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.4em; width: 100%; }
-  .vhud .helpers { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4em; }
+  /* Lives on the left, the time on the right; the taps bar on the left under them. The camera status and the top
+     gifter pill stay off this window (the top gifters are already above). */
+  .vhud .hud { display: flex; justify-content: space-between; align-items: center; gap: 0.4em; width: 100%; }
+  .vhud #status, .vhud #kingPill { display: none !important; }
+  .vhud .helpers { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.4em; }
+  .vhud .curses, .vhud .banner, .vhud .lit { justify-self: center; }
   .vhud .pill { font-size: 1em; padding: 0.15em 0.7em; }
   .vhud .hud .lives { font-size: 1.15em; }
   .vhud .curses { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35em; width: 100%; }
@@ -576,27 +580,27 @@
   <div class="vbrand">Monster Cam · playall.itch.io</div>
 </div>
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.45"></script>
-<script src="src/lang/ro.js?v=0.4.45"></script>
-<script src="src/lang/es.js?v=0.4.45"></script>
-<script src="src/lang/pt.js?v=0.4.45"></script>
-<script src="src/lang/de.js?v=0.4.45"></script>
-<script src="src/lang/fr.js?v=0.4.45"></script>
-<script src="src/lang/it.js?v=0.4.45"></script>
-<script src="src/lang/tr.js?v=0.4.45"></script>
+<script src="src/lang/en.js?v=0.4.46"></script>
+<script src="src/lang/ro.js?v=0.4.46"></script>
+<script src="src/lang/es.js?v=0.4.46"></script>
+<script src="src/lang/pt.js?v=0.4.46"></script>
+<script src="src/lang/de.js?v=0.4.46"></script>
+<script src="src/lang/fr.js?v=0.4.46"></script>
+<script src="src/lang/it.js?v=0.4.46"></script>
+<script src="src/lang/tr.js?v=0.4.46"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.45"></script>
-<script src="src/duel.js?v=0.4.45"></script>
-<script src="src/settings.js?v=0.4.45"></script>
-<script src="src/events.js?v=0.4.45"></script>
-<script src="src/face.js?v=0.4.45"></script>
-<script src="src/segment.js?v=0.4.45"></script>
-<script src="src/curses.js?v=0.4.45"></script>
-<script src="src/sfx.js?v=0.4.45"></script>
-<script src="src/mic.js?v=0.4.45"></script>
-<script src="src/lightson.js?v=0.4.45"></script>
-<script src="src/basement.js?v=0.4.45"></script>
-<script src="src/live.js?v=0.4.45"></script>
+<script src="src/edition.js?v=0.4.46"></script>
+<script src="src/duel.js?v=0.4.46"></script>
+<script src="src/settings.js?v=0.4.46"></script>
+<script src="src/events.js?v=0.4.46"></script>
+<script src="src/face.js?v=0.4.46"></script>
+<script src="src/segment.js?v=0.4.46"></script>
+<script src="src/curses.js?v=0.4.46"></script>
+<script src="src/sfx.js?v=0.4.46"></script>
+<script src="src/mic.js?v=0.4.46"></script>
+<script src="src/lightson.js?v=0.4.46"></script>
+<script src="src/basement.js?v=0.4.46"></script>
+<script src="src/live.js?v=0.4.46"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1761,7 +1765,7 @@
   function renderKings() {
     const top = topKings(1)[0];
     $('kingPill').hidden = !top;
-    if (top) $('kingPill').textContent = `👑 ${top[0]} · ${coinsText(top[1])}`;
+    if (top) $('kingPill').textContent = `👑 ${top[0]} · 💰 ${coinsText(top[1])}`;
     vRender();
   }
   function renderLikes() {
@@ -2013,7 +2017,7 @@
     VF.querySelector('.vtitle').textContent = ED.story.title;
     const top = topKings(3), medal = ['🥇', '🥈', '🥉'];
     VF.querySelector('.vkings').innerHTML = top.length
-      ? top.map(([u, c], i) => `<span class="${i ? '' : 'first'}">${medal[i]} ${esc(u)}<small>${coinsText(c)}</small></span>`).join('')
+      ? top.map(([u, c], i) => `<span class="${i ? '' : 'first'}" title="Coins sent">${medal[i]} ${esc(u)}<small>💰 ${coinsText(c)}</small></span>`).join('')
       : '<span class="none">👑 Send the first gift and top the list!</span>';
     const bot = VF.querySelector('.vlist');
     if (S.tiktokList) { bot.innerHTML = "<p class=\"vnote\">🎁 What each gift does: open TikTok's gift list.</p>"; return; }

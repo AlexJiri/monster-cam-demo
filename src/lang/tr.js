@@ -557,4 +557,5 @@ MC.i18n.add('tr', [
   "👑 İlk hediyeyi gönder, listenin başına geç!",
   "🎁 Her hediye ne yapar: TikTok’un hediye listesini aç.",
   "👋 Yeni misin? Hediyeler {who} için yardım ya da lanet",
+  "Gönderilen jetonlar",
 ]);

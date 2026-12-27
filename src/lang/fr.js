@@ -557,4 +557,5 @@ MC.i18n.add('fr', [
   "👑 Envoie le premier cadeau et prends la tête !",
   "🎁 Ce que fait chaque cadeau : ouvre la liste de cadeaux TikTok.",
   "👋 Nouveau ? Les cadeaux aident ou maudissent {who}",
+  "Pièces envoyées",
 ]);
