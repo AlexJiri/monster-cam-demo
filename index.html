@@ -79,11 +79,13 @@
   .vframe[hidden] { display: none; }
   .vtop { padding: 3.5% 4% 2.5%; display: grid; gap: 0.5em; text-align: center; align-content: start; }
   .vtop, .vbot { position: relative; flex: 1; }
+  .vbot { display: flex; flex-direction: column; justify-content: flex-start; }
   .vtop > :not(.vbg), .vbot > :not(.vbg) { position: relative; z-index: 1; }
   /* The room goes on above and below the game: the ceiling and the floor of the same painting (tall-top / tall-bottom). */
-  .vbg { position: absolute; inset: 0; z-index: 0; background-repeat: no-repeat; background-size: 100% auto; pointer-events: none; }
-  .vbg.top { background-position: center bottom; -webkit-mask-image: linear-gradient(to top, #000 62%, transparent); mask-image: linear-gradient(to top, #000 62%, transparent); }
-  .vbg.bot { background-position: center top; -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); }
+  .vbg { position: absolute; inset: 0; z-index: 0; background-repeat: no-repeat; background-size: 100% 100%, 100% auto; pointer-events: none; }
+  .vbg.top { background-position: 0 0, center bottom; }
+  .vbg.bot { background-position: 0 0, center top; }
+  .vbg::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--dim, 0); }
   .vtitle, .vkings span, .vbox h4, .vline { text-shadow: 0 1px 3px #000, 0 0 8px #000; }
   .vtitle { font-family: 'Creepster', cursive; color: var(--lamp); font-size: 2.6em; line-height: 1; letter-spacing: 1px; }
   .vkings { display: flex; gap: 0.4em; justify-content: center; flex-wrap: wrap; }
@@ -91,8 +93,10 @@
   .vkings span.first { border-color: var(--lamp); background: rgba(242, 193, 78, 0.18); font-size: 1.12em; }
   .vkings small { color: var(--muted); font-weight: 500; margin-left: 0.3em; }
   .vkings .none { border-style: dashed; font-weight: 500; color: var(--muted); }
-  .vslot { flex: none; }
-  .vslot .stage { width: 100%; border-radius: 0; }
+  .vslot { flex: none; overflow: hidden; }
+  .vslot .stage { width: 118%; margin-left: -9%; border-radius: 0; }
+  .vslot .hud { left: 9%; right: 9%; }
+  .vslot .helpers, .vslot .feed { left: 9%; }
   .vslot #kingPill { display: none !important; }
   .vbot { min-height: 0; padding: 3% 3.5%; overflow: hidden; }
   .vlist { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; align-content: start; }
@@ -101,10 +105,11 @@
   .vbox h4 { margin: 0; font-size: 1.05em; color: #ff8a80; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vbox.good h4 { color: var(--moss); }
   .vbox h4 small { color: var(--muted); font-weight: 500; }
-  .vline { line-height: 1.2; }
+  .vline { line-height: 1.2; font-size: 0.86em; }
   .vline .g { font-weight: 700; }
-  .vline img { width: 1.3em; height: 1.3em; object-fit: contain; vertical-align: -0.3em; }
-  .vline .e { display: block; color: #c3c7d1; font-size: 0.9em; }
+  .vline .g small { font-size: 0.8em; color: #c3c7d1; }
+  .vline img { width: 1.35em; height: 1.35em; object-fit: contain; vertical-align: -0.35em; }
+  .vline .e { color: #e1e4ea; }
   .vnote { grid-column: 1 / -1; text-align: center; color: var(--muted); }
   .vbrand { text-align: center; color: rgba(255, 255, 255, 0.35); font-size: 0.8em; padding-bottom: 1.5%; }
   .notice .brand { display: block; margin-top: 8px; font-size: 12px; font-weight: 400; color: rgba(255, 255, 255, 0.45); }
@@ -559,27 +564,27 @@
   <div class="vbrand">Monster Cam · playall.itch.io</div>
 </div>
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.42"></script>
-<script src="src/lang/ro.js?v=0.4.42"></script>
-<script src="src/lang/es.js?v=0.4.42"></script>
-<script src="src/lang/pt.js?v=0.4.42"></script>
-<script src="src/lang/de.js?v=0.4.42"></script>
-<script src="src/lang/fr.js?v=0.4.42"></script>
-<script src="src/lang/it.js?v=0.4.42"></script>
-<script src="src/lang/tr.js?v=0.4.42"></script>
+<script src="src/lang/en.js?v=0.4.43"></script>
+<script src="src/lang/ro.js?v=0.4.43"></script>
+<script src="src/lang/es.js?v=0.4.43"></script>
+<script src="src/lang/pt.js?v=0.4.43"></script>
+<script src="src/lang/de.js?v=0.4.43"></script>
+<script src="src/lang/fr.js?v=0.4.43"></script>
+<script src="src/lang/it.js?v=0.4.43"></script>
+<script src="src/lang/tr.js?v=0.4.43"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.42"></script>
-<script src="src/duel.js?v=0.4.42"></script>
-<script src="src/settings.js?v=0.4.42"></script>
-<script src="src/events.js?v=0.4.42"></script>
-<script src="src/face.js?v=0.4.42"></script>
-<script src="src/segment.js?v=0.4.42"></script>
-<script src="src/curses.js?v=0.4.42"></script>
-<script src="src/sfx.js?v=0.4.42"></script>
-<script src="src/mic.js?v=0.4.42"></script>
-<script src="src/lightson.js?v=0.4.42"></script>
-<script src="src/basement.js?v=0.4.42"></script>
-<script src="src/live.js?v=0.4.42"></script>
+<script src="src/edition.js?v=0.4.43"></script>
+<script src="src/duel.js?v=0.4.43"></script>
+<script src="src/settings.js?v=0.4.43"></script>
+<script src="src/events.js?v=0.4.43"></script>
+<script src="src/face.js?v=0.4.43"></script>
+<script src="src/segment.js?v=0.4.43"></script>
+<script src="src/curses.js?v=0.4.43"></script>
+<script src="src/sfx.js?v=0.4.43"></script>
+<script src="src/mic.js?v=0.4.43"></script>
+<script src="src/lightson.js?v=0.4.43"></script>
+<script src="src/basement.js?v=0.4.43"></script>
+<script src="src/live.js?v=0.4.43"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1956,23 +1961,30 @@
   function vScene() {
     const sc = ED.story.scene, has = TALL.includes(sc);
     const url = (p) => has ? `url("${new URL(`src/scenes/${sc}/${p}`, location.href).href}")` : 'none';
-    VF.querySelector('.vbg.top').style.backgroundImage = url('tall-top.jpg');
-    VF.querySelector('.vbg.bot').style.backgroundImage = url('tall-bottom.jpg');
+    VF.querySelector('.vbg.top').style.backgroundImage = `linear-gradient(to bottom, #07080c 0%, rgba(7, 8, 12, 0) 45%), ${url('tall-top.jpg')}`;
+    VF.querySelector('.vbg.bot').style.backgroundImage = `linear-gradient(to top, #07080c 0%, rgba(7, 8, 12, 0) 45%), ${url('tall-bottom.jpg')}`;
     vRef.top = vRef.bot = 0;
     if (!has) return;
     const im = new Image();
-    im.onload = () => { const c = document.createElement('canvas'); c.width = 960; c.height = 720; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 960, 720); vRef.top = edgeLum(x, 0); vRef.bot = edgeLum(x, 712); };
+    im.onload = () => { const c = document.createElement('canvas'); c.width = 960; c.height = 720; c.getContext('2d').drawImage(im, 0, 0, 960, 720); [vRef.top, vRef.bot] = edges(c); };
     im.src = `src/scenes/${sc}/bg.jpg`;
   }
-  const edgeLum = (x, y) => { const d = x.getImageData(0, y, 960, 8).data; let t = 0; for (let i = 0; i < d.length; i += 16) t += d[i] + d[i + 1] + d[i + 2]; return t / (d.length / 16) / 3 + 1; };
+  const tiny = document.createElement('canvas'); tiny.width = 32; tiny.height = 2;
+  const tinyX = tiny.getContext('2d', { willReadFrequently: true });
+  // Mean brightness of the top (row 0) or bottom (row 1) strip of a 960×720 picture.
+  const edges = (src) => {
+    tinyX.drawImage(src, 0, 0, 960, 8, 0, 0, 32, 1); tinyX.drawImage(src, 0, 712, 960, 8, 0, 1, 32, 1);
+    const d = tinyX.getImageData(0, 0, 32, 2).data, m = (r) => { let t = 0; for (let i = r * 128; i < r * 128 + 128; i += 4) t += d[i] + d[i + 1] + d[i + 2]; return t / 96 + 1; };
+    return [m(0), m(1)];
+  };
   setInterval(() => {
     if (!vertical() || !vRef.top) return;
     try {
-      const k = (cur, ref) => Math.max(0.04, Math.min(1.6, cur / ref)).toFixed(2);
-      VF.querySelector('.vbg.top').style.filter = `brightness(${k(edgeLum(ctx2d, 0), vRef.top)})`;
-      VF.querySelector('.vbg.bot').style.filter = `brightness(${k(edgeLum(ctx2d, 712), vRef.bot)})`;
+      const [t, b] = edges($('cv')), dim = (cur, ref) => Math.max(0, Math.min(0.96, 1 - cur / ref)).toFixed(2);
+      VF.querySelector('.vbg.top').style.setProperty('--dim', dim(t, vRef.top));
+      VF.querySelector('.vbg.bot').style.setProperty('--dim', dim(b, vRef.bot));
     } catch (e) {}
-  }, 120);
+  }, 250);
   // The vertical window: the top gifters above the game, the gift list under it (each box turns its pages too).
   function vRender() {
     if (!vertical()) return;
@@ -1989,10 +2001,10 @@
       if (!list.length) return '';
       const pages = Math.ceil(list.length / per), p = Math.max(0, guideI) % pages, part = list.slice(p * per, p * per + per);
       return `<div class="vbox ${cls}"><h4>${esc(title)}${pages > 1 ? ` <small>${p + 1}/${pages}</small>` : ''}</h4>` + part.map((l) =>
-        `<div class="vline"><span class="g">${l.gifts.map((g) => (g.img ? `<img src="${esc(g.img)}" alt="">` : g.icon) + ' ' + esc(g.text)).join(', ')}</span><span class="e">→ ${esc(MC.i18n.t(l.effect))}</span></div>`).join('') + '</div>';
+        `<div class="vline"><span class="g">${l.gifts.map((g) => { const n = (g.text.match(/^\d+×/) || [''])[0]; return (n ? `<small>${n}</small>` : '') + (g.img ? `<img src="${esc(g.img)}" alt="">` : g.icon); }).join(' ')}</span> <span class="e">→ ${esc(MC.i18n.t(l.effect))}</span></div>`).join('') + '</div>';
     };
-    bot.innerHTML = box(me ? `🛡️ Help @${me}` : '🛡️ Help the streamer', 'good', lines.filter((l) => l.kind !== 'bad'), 4)
-      + box(me ? `😈 Against @${me}` : '😈 Against the streamer', '', lines.filter((l) => l.kind === 'bad'), 6);
+    bot.innerHTML = box(me ? `🛡️ Help @${me}` : '🛡️ Help the streamer', 'good', lines.filter((l) => l.kind !== 'bad'), 3)
+      + box(me ? `😈 Against @${me}` : '😈 Against the streamer', '', lines.filter((l) => l.kind === 'bad'), 5);
   }
   showGuide();
   setInterval(showGuide, 6000);
