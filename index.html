@@ -610,27 +610,27 @@
   <div class="vbot"><div class="vbg bot"></div><div class="vbrand"><span class="vtitle"></span> · Monster Cam · playall.itch.io</div><div class="vright"><div class="vkings"></div><div class="vlist"></div></div></div>
 </div>
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.52"></script>
-<script src="src/lang/ro.js?v=0.4.52"></script>
-<script src="src/lang/es.js?v=0.4.52"></script>
-<script src="src/lang/pt.js?v=0.4.52"></script>
-<script src="src/lang/de.js?v=0.4.52"></script>
-<script src="src/lang/fr.js?v=0.4.52"></script>
-<script src="src/lang/it.js?v=0.4.52"></script>
-<script src="src/lang/tr.js?v=0.4.52"></script>
+<script src="src/lang/en.js?v=0.4.53"></script>
+<script src="src/lang/ro.js?v=0.4.53"></script>
+<script src="src/lang/es.js?v=0.4.53"></script>
+<script src="src/lang/pt.js?v=0.4.53"></script>
+<script src="src/lang/de.js?v=0.4.53"></script>
+<script src="src/lang/fr.js?v=0.4.53"></script>
+<script src="src/lang/it.js?v=0.4.53"></script>
+<script src="src/lang/tr.js?v=0.4.53"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.52"></script>
-<script src="src/duel.js?v=0.4.52"></script>
-<script src="src/settings.js?v=0.4.52"></script>
-<script src="src/events.js?v=0.4.52"></script>
-<script src="src/face.js?v=0.4.52"></script>
-<script src="src/segment.js?v=0.4.52"></script>
-<script src="src/curses.js?v=0.4.52"></script>
-<script src="src/sfx.js?v=0.4.52"></script>
-<script src="src/mic.js?v=0.4.52"></script>
-<script src="src/lightson.js?v=0.4.52"></script>
-<script src="src/basement.js?v=0.4.52"></script>
-<script src="src/live.js?v=0.4.52"></script>
+<script src="src/edition.js?v=0.4.53"></script>
+<script src="src/duel.js?v=0.4.53"></script>
+<script src="src/settings.js?v=0.4.53"></script>
+<script src="src/events.js?v=0.4.53"></script>
+<script src="src/face.js?v=0.4.53"></script>
+<script src="src/segment.js?v=0.4.53"></script>
+<script src="src/curses.js?v=0.4.53"></script>
+<script src="src/sfx.js?v=0.4.53"></script>
+<script src="src/mic.js?v=0.4.53"></script>
+<script src="src/lightson.js?v=0.4.53"></script>
+<script src="src/basement.js?v=0.4.53"></script>
+<script src="src/live.js?v=0.4.53"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -2073,12 +2073,6 @@
   }
   showGuide();
   setInterval(showGuide, 6000);
-  // New viewers keep coming in: every 2 minutes of a round, one line on what to do.
-  setInterval(() => {
-    if (!round.running || MC.pause.on || $('banner').classList.contains('on') || !S.gifts.length) return;
-    const me = liveUser || ($('ttUser').value || '').trim().replace(/^@/, '');
-    banner(me ? `👋 New here? Gifts help or curse @${esc(me)}` : '👋 New here? Gifts help or curse the streamer', true);
-  }, 120000);
   // Newest gift list and pictures from the Monster Cam server.
   MC.settings.refreshCatalog().then((ok) => ok && showGuide(false));
   addEventListener('resize', () => showGuide(false));
