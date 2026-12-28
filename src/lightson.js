@@ -1145,17 +1145,11 @@
       }
       const frost = has('move');
       if (frost) {
-        // Frost creeping in from the edges.
+        // Frost creeping in from the edges: a cold blue tint only (the crystals read as snowflakes).
         const a = frost.on ? 0.3 : 0.15;
         const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, W * 0.68);
         g.addColorStop(0, 'rgba(170, 220, 255, 0)'); g.addColorStop(1, `rgba(170, 220, 255, ${a})`);
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = `rgba(220, 245, 255, ${a})`; ctx.lineWidth = 2; ctx.shadowBlur = 0;
-        for (let i = 0; i < 14; i++) {
-          // Fixed crystals along the edges (seeded by index so they don't jump around).
-          const t = i / 14, ex = i % 2 ? t * W : (i % 4 < 2 ? 12 : W - 12), ey = i % 2 ? (i % 4 < 2 ? 12 : H - 12) : t * H;
-          for (let r = 0; r < 3; r++) { const ang = (r * Math.PI) / 3; ctx.beginPath(); ctx.moveTo(ex - Math.cos(ang) * 14, ey - Math.sin(ang) * 14); ctx.lineTo(ex + Math.cos(ang) * 14, ey + Math.sin(ang) * 14); ctx.stroke(); }
-        }
       }
       ctx.restore();
     }
