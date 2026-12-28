@@ -90,8 +90,12 @@
   .pickHint { color: var(--muted); }
   /* A gift row: how many, the pictures, remove; the effect under them on a phone. */
   .gift { flex-wrap: wrap; padding: 6px 0 10px; border-bottom: 1px dashed rgba(255, 255, 255, 0.08); }
-  .gift .cnt { display: inline-flex; align-items: center; gap: 2px; color: var(--muted); }
-  .gift .cnt input { width: 52px; padding: 5px 6px; border-radius: 8px; border: 1px solid var(--line); background: #0f1218; text-align: center; }
+  .gift .pics small.n { color: #e1e4ea; font-weight: 700; font-size: 13px; margin-left: 4px; }
+  .gift .pics small.n:first-child { margin-left: 0; }
+  .pi { display: flex; gap: 6px; align-items: center; }
+  .pi > button { flex: 1; min-width: 0; }
+  .pi .cnt { display: inline-flex; align-items: center; gap: 2px; color: var(--muted); }
+  .pi .cnt input { width: 58px; padding: 7px 6px; border-radius: 8px; border: 1px solid var(--lamp); background: #0f1218; text-align: center; }
   .gift .pics { flex: 1; min-width: 0; justify-content: flex-start; }
   .gift select { flex: 1 1 100%; }
   @media (min-width: 700px) { .gift { flex-wrap: nowrap; padding: 0; border: 0; } .gift .pics { flex: 0 0 auto; min-width: 120px; } .gift select { flex: 1; order: 3; } .gift .del { order: 4; } }
@@ -155,16 +159,16 @@
 <div class="bar" id="bar" hidden><div class="in"><button data-go="3">‹ Back</button><span class="grow"></span><button class="primary" id="save">💾 Save &amp; start</button></div></div>
 
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.56"></script>
-<script src="src/lang/ro.js?v=0.4.56"></script>
-<script src="src/lang/es.js?v=0.4.56"></script>
-<script src="src/lang/pt.js?v=0.4.56"></script>
-<script src="src/lang/de.js?v=0.4.56"></script>
-<script src="src/lang/fr.js?v=0.4.56"></script>
-<script src="src/lang/it.js?v=0.4.56"></script>
-<script src="src/lang/tr.js?v=0.4.56"></script>
+<script src="src/lang/en.js?v=0.4.57"></script>
+<script src="src/lang/ro.js?v=0.4.57"></script>
+<script src="src/lang/es.js?v=0.4.57"></script>
+<script src="src/lang/pt.js?v=0.4.57"></script>
+<script src="src/lang/de.js?v=0.4.57"></script>
+<script src="src/lang/fr.js?v=0.4.57"></script>
+<script src="src/lang/it.js?v=0.4.57"></script>
+<script src="src/lang/tr.js?v=0.4.57"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .lang"));</script>
-<script src="src/settings.js?v=0.4.56"></script>
+<script src="src/settings.js?v=0.4.57"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -275,9 +279,9 @@
       (taps ? `<div class="line"><span>❤️ ${esc(T('Taps to chain the monster'))}</span><span><input type="number" id="taps" min="50" step="100" value="${taps.every}"></span></div>` : '') +
       `<div class="line"><span>🎁 ${esc(T('What gifts do'))}</span><div class="gifts">${order.map((gs) => {
         const real = gs.filter((g) => g.gift);
-        const pics = real.slice(0, 4).map((g) => { const gi = ST.giftInfo(g.gift); return (gi.img ? `<img src="${esc(gi.img)}" alt="" onerror="this.outerHTML='🎁'" title="${esc(T(gi.label || g.gift))}">` : `<span title="${esc(T(gi.label || g.gift))}">${gi.icon || '🎁'}</span>`); }).join('') + (real.length > 4 ? `<small>+${real.length - 4}</small>` : '');
+        const pics = real.slice(0, 4).map((g) => { const gi = ST.giftInfo(g.gift); return `<small class="n">${g.every || 1}×</small>` + (gi.img ? `<img src="${esc(gi.img)}" alt="" onerror="this.outerHTML='🎁'" title="${esc(T(gi.label || g.gift))}">` : `<span title="${esc(T(gi.label || g.gift))}">${gi.icon || '🎁'}</span>`); }).join('') + (real.length > 4 ? `<small>+${real.length - 4}</small>` : '');
         const id = esc(gs[0].row);
-        return `<div class="gift${HELPS.includes(gs[0].curse) ? ' good' : ''}"><label class="cnt" title="${esc(T('How many it takes'))}"><input type="number" min="1" max="999" value="${gs[0].every || 1}" data-cnt="${id}" aria-label="${esc(T('How many it takes'))}">×</label><button class="pics" data-pick="${id}" title="${esc(T('✏️ Pick gifts'))}">${real.length ? pics : '🎁'}<span class="ed">✏️</span></button><button class="del" data-del="${id}" aria-label="${esc(T('Remove'))}">✕</button><select data-row="${id}">${opts(gs[0].curse)}</select></div>`;
+        return `<div class="gift${HELPS.includes(gs[0].curse) ? ' good' : ''}"><button class="pics" data-pick="${id}" title="${esc(T('✏️ Pick gifts'))}">${real.length ? pics : '🎁'}<span class="ed">✏️</span></button><button class="del" data-del="${id}" aria-label="${esc(T('Remove'))}">✕</button><select data-row="${id}">${opts(gs[0].curse)}</select></div>`;
       }).join('')}<button class="addGift" id="addGift">${esc(T('+ Add a gift'))}</button></div></div>`;
     $('sum').querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(+b.dataset.go));
     $('sum').querySelectorAll('[data-sz]').forEach((b) => b.onclick = () => { st.size = b.dataset.sz; ST.applySetup(S, st.size, st.style); renderSum(); });
@@ -287,11 +291,6 @@
     $('round').onchange = (e) => { S.roundSeconds = +e.target.value; };
     if (taps) $('taps').onchange = (e) => { taps.every = Math.max(50, Math.round(+e.target.value || taps.every)); e.target.value = taps.every; };
     $('sum').querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => openPick(+b.dataset.pick));
-    $('sum').querySelectorAll('[data-cnt]').forEach((i) => i.onchange = () => {
-      const n = Math.max(1, Math.min(999, Math.round(+i.value || 1)));
-      S.gifts.forEach((g) => { if (g.row === +i.dataset.cnt) g.every = n; });
-      renderSum();
-    });
     $('sum').querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { S.gifts = S.gifts.filter((g) => g.row !== +b.dataset.del); renderSum(); });
     $('addGift').onclick = () => { const id = nextRow(); S.gifts.push({ gift: '', every: 1, curse: 'curse', row: id }); renderSum(); openPick(id); };
     $('sum').querySelectorAll('select[data-row]').forEach((sel) => sel.onchange = () => {
@@ -320,15 +319,21 @@
     list.sort((a, b) => (mine.includes(b.name) ? 1 : 0) - (mine.includes(a.name) ? 1 : 0));
     mine.filter((n) => !list.some((c) => c.name === n)).forEach((n) => list.unshift({ name: n, coins: 0 }));
     $('pickList').innerHTML = list.map((c) => { const gi = ST.giftInfo(c.name), u = used(c.name), on = mine.includes(c.name);
-      return `<button data-g="${esc(c.name)}" class="${on ? 'on' : ''}"${u ? ' disabled' : ''}><span class="tick">${on ? '✓' : ''}</span>${gi.img ? `<img src="${esc(gi.img)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=i>🎁</span>'">` : `<span class="i">${gi.icon || '🎁'}</span>`}<span>${esc(T(gi.label || c.name))}</span><small>${u ? esc(T('in another row')) : c.coins ? '💰 ' + c.coins.toLocaleString('en') : ''}</small></button>`; }).join('');
+      const n = on ? (S.gifts.find((g) => g.row === pickRow && g.gift === c.name) || {}).every || 1 : 0;
+      return `<div class="pi"><button data-g="${esc(c.name)}" class="${on ? 'on' : ''}"${u ? ' disabled' : ''}><span class="tick">${on ? '✓' : ''}</span>${gi.img ? `<img src="${esc(gi.img)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=i>🎁</span>'">` : `<span class="i">${gi.icon || '🎁'}</span>`}<span>${esc(T(gi.label || c.name))}</span><small>${u ? esc(T('in another row')) : c.coins ? '💰 ' + c.coins.toLocaleString('en') : ''}</small></button>${on ? `<label class="cnt"><input type="number" min="1" max="999" value="${n}" data-n="${esc(c.name)}" aria-label="${esc(T('How many it takes'))}" title="${esc(T('How many it takes'))}">×</label>` : ''}</div>`; }).join('');
+    $('pickList').querySelectorAll('[data-n]').forEach((i) => i.onchange = () => {
+      const g = S.gifts.find((x) => x.row === pickRow && x.gift === i.dataset.n);
+      if (g) { g.every = Math.max(1, Math.min(999, Math.round(+i.value || 1))); i.value = g.every; }
+    });
     $('pickList').querySelectorAll('[data-g]').forEach((b) => b.onclick = () => {
       const name = b.dataset.g, row = S.gifts.filter((g) => g.row === pickRow), head = row[0] || { every: 1, curse: 'curse', row: pickRow };
       if (row.some((g) => g.gift === name)) {
         if (row.filter((g) => g.gift).length > 1) S.gifts = S.gifts.filter((g) => !(g.row === pickRow && g.gift === name));
         else head.gift = ''; // the row stays (its effect and count), with no gift yet
       } else {
-        const empty = row.find((g) => !g.gift);
-        if (empty) empty.gift = name; else S.gifts.push({ gift: name, every: head.every, curse: head.curse, row: pickRow });
+        const empty = row.find((g) => !g.gift), A = ST.AUDIENCE[S.audience] || ST.AUDIENCE.small;
+        const every = !HELPS.includes(head.curse) && (ST.giftInfo(name).coins || 99) <= 1 ? A.cheap : 1;
+        if (empty) Object.assign(empty, { gift: name, every }); else S.gifts.push({ gift: name, every, curse: head.curse, row: pickRow });
       }
       const top = $('pickList').scrollTop; renderPick(); $('pickList').scrollTop = top;
     });
