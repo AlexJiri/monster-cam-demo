@@ -558,4 +558,7 @@ MC.i18n.add('ro', [
   "🎁 Ce face fiecare cadou: deschide lista de cadouri TikTok.",
   "👋 Nou pe aici? Cadourile îl ajută sau îl blestemă pe {who}",
   "Monede trimise",
+  "te vânează",
+  "se uită la tine",
+  "rupe lanțurile",
 ]);

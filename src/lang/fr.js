@@ -558,4 +558,7 @@ MC.i18n.add('fr', [
   "🎁 Ce que fait chaque cadeau : ouvre la liste de cadeaux TikTok.",
   "👋 Nouveau ? Les cadeaux aident ou maudissent {who}",
   "Pièces envoyées",
+  "te traque",
+  "te fixe",
+  "brise les chaînes",
 ]);

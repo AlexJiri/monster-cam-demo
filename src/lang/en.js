@@ -560,4 +560,7 @@ MC.i18n.keys([
   "🎁 What each gift does: open TikTok's gift list.",
   "👋 New here? Gifts help or curse {who}",
   "Coins sent",
+  "hunts you",
+  "stares at you",
+  "breaks chains",
 ]);
