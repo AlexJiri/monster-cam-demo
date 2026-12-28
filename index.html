@@ -77,7 +77,7 @@
   .vframe { width: min(100vw, calc(100vh * 9 / 16)); height: min(100vh, calc(100vw * 16 / 9)); display: flex; flex-direction: column; overflow: hidden;
     background: #07080c; color: var(--text); font-size: min(3.3vw, 1.85vh); }
   .vframe[hidden] { display: none; }
-  .vtop { padding: 27% 4% 1.5%; display: grid; gap: 0.5em; text-align: center; align-content: start; }
+  .vtop { padding: 25% 4% 1%; display: grid; gap: 0.5em; text-align: center; align-content: start; }
   .vtop, .vbot { position: relative; flex: 1; }
   .vtop { flex: 1.15; }
   .vbot { display: flex; flex-direction: column; justify-content: flex-start; }
@@ -100,7 +100,7 @@
   /* Phone safe zones: TikTok draws its name and viewer pills over the top ~12%, the chat over the bottom-left
      ~35% and the Type… bar over the last ~8%. Only the ceiling art goes there; our lists sit bottom-right. */
   /* The HUD on the ceiling: a row of pills, the taps bar, the curses as small chips, the messages under them. */
-  .vhud { display: grid; gap: 0.4em; justify-items: stretch; font-size: 0.85em; text-align: left; }
+  .vhud { display: grid; gap: 0.3em; justify-items: stretch; font-size: 0.85em; text-align: left; }
   .vhud .hud, .vhud .helpers, .vhud .curses, .vhud .banner, .vhud .lit { position: static; transform: none; inset: auto; max-width: 100%; }
   /* Lives on the left, the time on the right; the taps bar on the left under them. The camera status and the top
      gifter pill stay off this window (the top gifters are already above). */
@@ -111,29 +111,41 @@
   .vhud .pill { font-size: 1em; padding: 0.15em 0.7em; }
   .vhud .hud .lives { font-size: 1.15em; }
   .vhud .curses { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35em; width: 100%; }
-  .vhud .curse { font-size: 0.95em; padding: 0.2em 0.55em; width: calc(50% - 0.2em); }
+  .vhud .curse { font-size: 0.85em; padding: 0.12em 0.5em; width: calc(50% - 0.2em); }
   .vhud .curse small { display: none; }
   .vhud .curse .bar { height: 4px; }
   .vhud .banner, .vhud .lit { font-size: 1.05em; padding: 0.25em 0.9em; white-space: normal; text-align: center; }
-  /* The gift list on the ceiling: a green Help row and a red Against row of small chips (gift picture, short
-     effect); each row turns its own pages. Order on the ceiling: lives and time, gifts, taps, curses, messages. */
+  /* The gift list on the ceiling, under the lives: Help in a green column on the left, Against in a red column on
+     the right, one gift a line (picture, short effect); each column turns its own pages. Then the taps bar with the
+     chain time next to it, the curses (from the left), the messages. */
   .vhud .hud { order: 0; } .vgifts { order: 1; } .vhud .helpers { order: 2; } .vhud .curses { order: 3; } .vhud .banner { order: 4; } .vhud .lit { order: 5; }
-  .vgifts { display: grid; gap: 0.3em; }
+  .vgifts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em; align-items: start; }
   .vgifts:empty { display: none; }
-  .vrow { display: flex; align-items: center; gap: 0.3em; }
-  .vrow > b { flex: none; width: 1.4em; text-align: center; font-size: 1.05em; }
-  .vrow > b small { display: block; font-size: 0.55em; color: #c3c7d1; font-weight: 500; }
-  .vchip { flex: 0 1 calc((100% - 1.4em) / 3 - 0.3em); min-width: 0; display: flex; align-items: center; gap: 0.2em; background: rgba(0, 0, 0, 0.55); border: 1.5px solid rgba(122, 209, 122, 0.6); border-radius: 999px; padding: 0.1em 0.5em 0.1em 0.2em; font-size: 0.92em; white-space: nowrap; }
-  .vrow.bad .vchip { border-color: rgba(255, 90, 79, 0.6); }
-  .vchip img { width: 1.5em; height: 1.5em; object-fit: contain; flex: none; }
+  .vcol { display: grid; gap: 0.15em; min-width: 0; }
+  .vcol h5 { margin: 0; font-size: 0.82em; color: var(--moss); text-shadow: 0 1px 3px #000, 0 0 6px #000; white-space: nowrap; }
+  .vcol.bad h5 { color: #ff8a80; text-align: right; }
+  .vcol h5 small { color: #c3c7d1; font-weight: 500; }
+  .vhud .helpers #likeBar { order: 0; } .vhud .helpers #shieldPill { order: 1; }
+  .vhud .curses { justify-content: flex-start !important; justify-self: stretch; }
+  .vchip { min-width: 0; display: flex; align-items: center; gap: 0.2em; background: rgba(0, 0, 0, 0.55); border: 1.5px solid rgba(122, 209, 122, 0.6); border-radius: 999px; padding: 0 0.5em 0 0.2em; font-size: 0.86em; white-space: nowrap; }
+  .vcol.bad .vchip { border-color: rgba(255, 90, 79, 0.6); }
+  .vchip img { width: 1.35em; height: 1.35em; object-fit: contain; flex: none; }
   .vchip .ic { flex: none; }
   .vchip small { color: #c3c7d1; font-size: 0.8em; flex: none; }
   .vchip span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  /* The floor, bottom-right: the curses in play with their seconds, one a line (the top gifters are on the end
+     screen). */
+  .vframe .vkings { display: none; }
+  .vright .curses { position: static; transform: none; inset: auto; max-width: 100%; display: grid; gap: 0.25em; width: 100%; }
+  .vright .curse { font-size: 0.72em; padding: 0.12em 0.55em; width: auto; }
+  .vright .curse small { display: none; }
+  .vright .curse .bar { height: 4px; }
+  .vframe.lightsOut .vright { opacity: 0; transition: opacity 0.25s; }
   .vframe.lightsOut .vhud { opacity: 0; transition: opacity 0.25s; }
   .vslot .stage { width: 100%; border-radius: 0; } /* the whole room: the beds stay whole */
   .vslot #kingPill { display: none !important; }
   .vbot { min-height: 0; padding: 1.5% 3% 16%; overflow: hidden; }
-  .vright { width: 40%; margin-left: auto; display: grid; gap: 0.4em; align-content: start; min-height: 0; }
+  .vright { width: 48%; margin-left: auto; display: grid; gap: 0.4em; align-content: start; min-height: 0; }
   .vlist { display: grid; gap: 0.4em; align-content: start; }
   .vbox { background: rgba(0, 0, 0, 0.4); border: 2px solid rgba(255, 90, 79, 0.55); border-radius: 0.8em; padding: 0.5em 0.6em; display: grid; gap: 0.35em; align-content: start; }
   .vbox.good { border-color: rgba(122, 209, 122, 0.6); }
@@ -598,27 +610,27 @@
   <div class="vbot"><div class="vbg bot"></div><div class="vbrand"><span class="vtitle"></span> · Monster Cam · playall.itch.io</div><div class="vright"><div class="vkings"></div><div class="vlist"></div></div></div>
 </div>
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.50"></script>
-<script src="src/lang/ro.js?v=0.4.50"></script>
-<script src="src/lang/es.js?v=0.4.50"></script>
-<script src="src/lang/pt.js?v=0.4.50"></script>
-<script src="src/lang/de.js?v=0.4.50"></script>
-<script src="src/lang/fr.js?v=0.4.50"></script>
-<script src="src/lang/it.js?v=0.4.50"></script>
-<script src="src/lang/tr.js?v=0.4.50"></script>
+<script src="src/lang/en.js?v=0.4.51"></script>
+<script src="src/lang/ro.js?v=0.4.51"></script>
+<script src="src/lang/es.js?v=0.4.51"></script>
+<script src="src/lang/pt.js?v=0.4.51"></script>
+<script src="src/lang/de.js?v=0.4.51"></script>
+<script src="src/lang/fr.js?v=0.4.51"></script>
+<script src="src/lang/it.js?v=0.4.51"></script>
+<script src="src/lang/tr.js?v=0.4.51"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.50"></script>
-<script src="src/duel.js?v=0.4.50"></script>
-<script src="src/settings.js?v=0.4.50"></script>
-<script src="src/events.js?v=0.4.50"></script>
-<script src="src/face.js?v=0.4.50"></script>
-<script src="src/segment.js?v=0.4.50"></script>
-<script src="src/curses.js?v=0.4.50"></script>
-<script src="src/sfx.js?v=0.4.50"></script>
-<script src="src/mic.js?v=0.4.50"></script>
-<script src="src/lightson.js?v=0.4.50"></script>
-<script src="src/basement.js?v=0.4.50"></script>
-<script src="src/live.js?v=0.4.50"></script>
+<script src="src/edition.js?v=0.4.51"></script>
+<script src="src/duel.js?v=0.4.51"></script>
+<script src="src/settings.js?v=0.4.51"></script>
+<script src="src/events.js?v=0.4.51"></script>
+<script src="src/face.js?v=0.4.51"></script>
+<script src="src/segment.js?v=0.4.51"></script>
+<script src="src/curses.js?v=0.4.51"></script>
+<script src="src/sfx.js?v=0.4.51"></script>
+<script src="src/mic.js?v=0.4.51"></script>
+<script src="src/lightson.js?v=0.4.51"></script>
+<script src="src/basement.js?v=0.4.51"></script>
+<script src="src/live.js?v=0.4.51"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1888,8 +1900,9 @@
   const UP = ['.hud', '.helpers', '.banner', '.lit', '.curses'];
   let upMarks = [];
   function hudUp() {
-    const box = VF.querySelector('.vhud');
-    upMarks = UP.map((q) => { const n = stage.querySelector(q), m = document.createComment('hud'); n.before(m); box.appendChild(n); return [m, n]; });
+    // The curses go to the floor, bottom-right (under the game, clear of TikTok's chat); the rest to the ceiling.
+    const box = (q) => VF.querySelector(q === '.curses' ? '.vright' : '.vhud');
+    upMarks = UP.map((q) => { const n = stage.querySelector(q), m = document.createComment('hud'); n.before(m); box(q).appendChild(n); return [m, n]; });
   }
   function hudDown() { upMarks.forEach(([m, n]) => m.replaceWith(n)); upMarks = []; }
   let shape = 'v', streamShape = '';
@@ -2045,17 +2058,18 @@
     const { lines } = guideLines(), PER = 3;
     // Short effect names for the chips (the full ones are on the horizontal stream and in Settings).
     const SHORT = { sweep: 'hunts you', stare: 'stares at you', rampage: 'breaks chains' };
-    const row = (cls, icon, list) => {
-      if (!list.length) return '';
+    const col = (cls, title, list) => {
+      if (!list.length) return `<div class="vcol ${cls}"></div>`;
       const pages = Math.ceil(list.length / PER), p = Math.max(0, guideI) % pages;
-      return `<div class="vrow ${cls}"><b>${icon}${pages > 1 ? `<small>${p + 1}/${pages}</small>` : ''}</b>` + list.slice(p * PER, p * PER + PER).map((l) => {
+      return `<div class="vcol ${cls}"><h5>${esc(title)}${pages > 1 ? ` <small>${p + 1}/${pages}</small>` : ''}</h5>` + list.slice(p * PER, p * PER + PER).map((l) => {
         const g = l.gifts[0], n = (g.text.match(/^\d+×/) || [''])[0];
         const pic = (n ? `<small>${n}</small>` : '') + (g.img ? `<img src="${esc(g.img)}" alt="">` : `<span class="ic">${g.icon}</span>`) + (l.gifts.length > 1 ? `<small>+${l.gifts.length - 1}</small>` : '');
         return `<div class="vchip">${pic}<span>${esc(MC.i18n.t(SHORT[l.curse] || l.effect))}</span></div>`;
       }).join('') + '</div>';
     };
     // The taps line is already on the ceiling (the taps bar).
-    G.innerHTML = row('good', '🛡️', lines.filter((l) => l.kind !== 'bad' && !l.taps)) + row('bad', '😈', lines.filter((l) => l.kind === 'bad'));
+    const help = lines.filter((l) => l.kind !== 'bad' && !l.taps), bad = lines.filter((l) => l.kind === 'bad');
+    G.innerHTML = help.length || bad.length ? col('good', '🛡️ Help', help) + col('bad', '😈 Against', bad) : '';
   }
   showGuide();
   setInterval(showGuide, 6000);
