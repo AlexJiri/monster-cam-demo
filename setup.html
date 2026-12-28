@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="src/icon-64.png">
+<title>Monster Cam – Setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* First-run setup: your TikTok account, how big your live is, the style, then every choice on one page to check,
+     change and save. Skip works on every screen. */
+  :root { --night: #0d0f14; --panel: #171a22; --line: #2a2f3c; --text: #e8e6e1; --muted: #8d93a3; --blood: #e0393e; --moss: #5fbf7a; --lamp: #f2c14e; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at top, #1b1420, var(--night) 60%); color: var(--text); font: 15px/1.45 'Rubik', system-ui, sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+  button:hover { border-color: var(--muted); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+  button.primary { background: var(--blood); border-color: var(--blood); color: #fff; font-weight: 700; }
+  button.primary:disabled { opacity: 0.5; cursor: default; }
+  .link { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 4px; }
+  header { display: flex; align-items: center; gap: 14px; max-width: 760px; margin: 0 auto; padding: 18px 20px 6px; }
+  header h1 { margin: 0; font: 30px/1 'Creepster', cursive; color: var(--lamp); letter-spacing: 1px; }
+  header .grow { flex: 1; }
+  .dots { display: flex; gap: 6px; justify-content: center; margin: 6px 0 0; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+  .dots i.on { background: var(--lamp); }
+  .dots i.done { background: var(--moss); }
+  main { max-width: 760px; margin: 0 auto; padding: 10px 20px 120px; }
+  section { background: rgba(23, 26, 34, 0.92); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-top: 14px; }
+  section[hidden] { display: none; }
+  h2 { margin: 0 0 6px; font-size: 22px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .nav { display: flex; gap: 10px; align-items: center; margin-top: 20px; }
+  .nav .grow { flex: 1; }
+  #user { flex: 1; min-width: 180px; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0f1218; }
+  .who { display: flex; gap: 14px; align-items: center; margin-top: 16px; padding: 14px; border-radius: 12px; border: 1px solid var(--moss); background: rgba(95, 191, 122, 0.08); }
+  .who img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: #222; }
+  .who .ph { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; background: #222; }
+  .who b { font-size: 18px; display: block; }
+  .who small { color: var(--muted); }
+  .err { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--blood); background: rgba(224, 57, 62, 0.08); }
+  .warn { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--lamp); background: rgba(242, 193, 78, 0.08); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .card { text-align: left; padding: 14px; border-radius: 14px; display: grid; gap: 4px; }
+  .card b { font-size: 22px; }
+  .card small { color: var(--muted); }
+  .card.on { border-color: var(--lamp); background: #2a2414; }
+  .card .tag { font-size: 12px; color: var(--lamp); }
+  /* The summary: every choice, each changeable in place. */
+  .sum { display: grid; gap: 4px; }
+  .line { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .line > span:first-child { color: var(--muted); }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg button { padding: 6px 12px; border-radius: 999px; }
+  .seg button.on { border-color: var(--lamp); background: #2a2414; font-weight: 700; }
+  .num { display: inline-flex; align-items: center; gap: 8px; }
+  .num button { width: 34px; padding: 4px 0; }
+  .num b { min-width: 24px; text-align: center; font-size: 18px; }
+  .line input[type=number], .line select { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: #0f1218; }
+  .line input[type=number] { width: 110px; }
+  .gifts { display: grid; gap: 6px; }
+  .line:has(.gifts) { align-items: start; }
+  .gift { display: flex; gap: 8px; align-items: center; }
+  .gift .pics { display: flex; gap: 3px; align-items: center; min-width: 76px; }
+  .gift img { width: 28px; height: 28px; object-fit: contain; }
+  .gift .pics small { color: var(--muted); font-size: 12px; }
+  .gift select { flex: 1; min-width: 0; }
+  .gift.good select { border-color: rgba(95, 191, 122, 0.6); }
+  .note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+  .note a { color: var(--lamp); }
+  /* Save stays on screen. */
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(13, 15, 20, 0.96); border-top: 1px solid var(--line); padding: 12px 20px; }
+  .bar .in { max-width: 760px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+  .bar .grow { flex: 1; }
+  .bar button.primary { font-size: 17px; padding: 11px 22px; }
+  .bar[hidden] { display: none; }
+  @media (max-width: 560px) { .line { grid-template-columns: 1fr; gap: 6px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Monster Cam</h1>
+  <span class="grow"></span>
+  <span class="lang"></span>
+  <button class="link" id="skip">Skip setup</button>
+</header>
+<div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i></div>
+<main>
+  <section id="s0">
+    <h2>👋 Welcome!</h2>
+    <p class="sub">Your viewers' gifts control the monster that hunts you on your TikTok LIVE. Let's set up your live in about a minute.</p>
+    <div class="nav"><span class="grow"></span><button class="primary" data-go="1">Let's set it up ›</button></div>
+  </section>
+
+  <section id="s1" hidden>
+    <h2>🎵 Your TikTok account</h2>
+    <p class="sub">The name after @ on your TikTok profile. Your live doesn't need to be on.</p>
+    <div class="row"><input id="user" placeholder="@yourname" autocomplete="off" spellcheck="false"><button class="primary" id="verify">Verify</button></div>
+    <div id="result"></div>
+    <div class="nav"><button data-go="0">‹ Back</button><span class="grow"></span><button class="link" id="noAcc">I'll add it later</button><button class="primary" id="next1" data-go="2" disabled>Next ›</button></div>
+  </section>
+
+  <section id="s2" hidden>
+    <h2>👥 How many viewers are on your live, usually?</h2>
+    <p class="sub">We set the taps, the gifts and the times for that size. You can change them later.</p>
+    <div class="cards" id="sizes"></div>
+    <div class="nav"><button data-go="1">‹ Back</button><span class="grow"></span><button class="primary" data-go="3">Next ›</button></div>
+  </section>
+
+  <section id="s3" hidden>
+    <h2>🎭 How scary should it be?</h2>
+    <p class="sub">Lives, how often the monster comes and how long the curses last.</p>
+    <div class="cards" id="styles"></div>
+    <div class="nav"><button data-go="2">‹ Back</button><span class="grow"></span><button class="primary" data-go="4">Next ›</button></div>
+  </section>
+
+  <section id="s4" hidden>
+    <h2>✅ Your live, ready to go</h2>
+    <p class="sub">Check it and change anything you like, then save.</p>
+    <div class="sum" id="sum"></div>
+    <p class="note">You can change all of this later in 🎁 Gifts &amp; live settings.</p>
+    <p class="note"><a href="#" id="more">⚙️ Open all the settings</a></p>
+  </section>
+</main>
+<div class="bar" id="bar" hidden><div class="in"><button data-go="3">‹ Back</button><span class="grow"></span><button class="primary" id="save">💾 Save &amp; start</button></div></div>
+
+<script src="src/i18n.js"></script>
+<script src="src/lang/en.js?v=0.4.54"></script>
+<script src="src/lang/ro.js?v=0.4.54"></script>
+<script src="src/lang/es.js?v=0.4.54"></script>
+<script src="src/lang/pt.js?v=0.4.54"></script>
+<script src="src/lang/de.js?v=0.4.54"></script>
+<script src="src/lang/fr.js?v=0.4.54"></script>
+<script src="src/lang/it.js?v=0.4.54"></script>
+<script src="src/lang/tr.js?v=0.4.54"></script>
+<script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .lang"));</script>
+<script src="src/settings.js?v=0.4.54"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const T = (k, v) => MC.i18n.t(k, v);
+  const ST = MC.settings;
+  // A streamer who already has settings keeps them when skipping; a new one gets the preset.
+  let hadSettings = false;
+  try { hadSettings = !!localStorage.getItem('monstercam-settings'); } catch (e) {}
+  const S = ST.load();
+  const st = { step: 0, user: '', who: null, size: S.audience && ST.AUDIENCE[S.audience] ? S.audience : '', style: ST.levelOf(S) || 'normal' };
+  try { st.user = localStorage.getItem('monstercam-tt-user') || ''; } catch (e) {}
+  $('user').value = st.user ? '@' + st.user : '';
+
+  // ---------- steps ----------
+  function go(n) {
+    if (n === 4) { ST.applySetup(S, st.size || 'small', st.style); renderSum(); }
+    st.step = n;
+    for (let i = 0; i < 5; i++) $('s' + i).hidden = i !== n;
+    [...$('dots').children].forEach((d, i) => { d.className = i === n ? 'on' : i < n ? 'done' : ''; });
+    $('bar').hidden = n !== 4;
+    $('skip').hidden = n === 4;
+    if (n === 1) setTimeout(() => $('user').focus(), 50);
+    if (n === 2) renderSizes();
+    if (n === 3) renderStyles();
+    scrollTo({ top: 0 });
+  }
+  document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(+b.dataset.go));
+
+  // ---------- TikTok account ----------
+  const fmt = (n) => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + 'K' : String(n));
+  async function lookup(u) {
+    // In the app the bridge reads the profile (name, picture, followers); in a browser TikTok's public embed says
+    // whether the account exists (name only).
+    try {
+      const r = await fetch('/tiktok-profile?u=' + encodeURIComponent(u), { cache: 'no-store' });
+      if (r.ok && (r.headers.get('content-type') || '').includes('json')) {
+        const p = await r.json();
+        if (p.ok || p.error === 'not-found' || p.error === 'bad-name') return p;
+      }
+    } catch (e) {}
+    const embed = (name) => fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent('https://www.tiktok.com/@' + name)).then((r) => r.json());
+    try {
+      const j = await embed(u);
+      if (j.author_name) return { ok: true, user: u, name: j.author_name, avatar: '', followers: null };
+      return { ok: false, error: 'not-found' };
+    } catch (e) {
+      // TikTok's answer for a missing account can't be read by the page: if a known account answers, this one
+      // doesn't exist; if nothing answers, we're offline.
+      try { await embed('tiktok'); return { ok: false, error: 'not-found' }; } catch (e2) { return { ok: false, error: 'offline' }; }
+    }
+  }
+  async function verify() {
+    const u = $('user').value.trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?tiktok\.com\/@/, '').split(/[/?]/)[0];
+    st.who = null; $('next1').disabled = true;
+    if (!u) { $('result').innerHTML = `<div class="err">${esc(T('Type your TikTok name first.'))}</div>`; return; }
+    $('verify').disabled = true; $('verify').textContent = T('Checking…');
+    const p = await lookup(u);
+    $('verify').disabled = false; $('verify').textContent = T('Verify');
+    if (p.ok) {
+      st.user = p.user || u; st.who = p;
+      $('result').innerHTML = `<div class="who">${p.avatar ? `<img src="${esc(p.avatar)}" alt="" referrerpolicy="no-referrer">` : '<span class="ph">🎵</span>'}<div><b>${esc(p.name || st.user)}</b><small>@${esc(st.user)}${p.followers != null ? ' · ' + esc(T('{n} followers', { n: fmt(p.followers) })) : ''}</small><div>${esc(T('Is this you?'))}</div></div><span style="flex:1"></span><button class="primary" id="yes">${esc(T('✅ Yes, that\'s me'))}</button></div>`;
+      $('yes').onclick = () => { if (st.who && st.who.followers != null) st.size = ST.audienceFor(st.who.followers); go(2); };
+      $('next1').disabled = false;
+    } else if (p.error === 'offline') {
+      st.user = u;
+      $('result').innerHTML = `<div class="warn">${esc(T("⚠️ We couldn't check right now (no internet?). You can go on and check later."))}</div>`;
+      $('next1').disabled = false;
+    } else {
+      $('result').innerHTML = `<div class="err">${esc(T("❌ We can't find @{name} on TikTok. Check the name: it's the one after @ in your profile link.", { name: u }))}</div>`;
+    }
+  }
+  $('verify').onclick = verify;
+  $('user').addEventListener('keydown', (e) => { if (e.key === 'Enter') verify(); });
+  $('user').addEventListener('input', () => { st.who = null; $('next1').disabled = true; $('result').innerHTML = ''; });
+  $('noAcc').onclick = () => { st.user = ''; st.who = null; go(2); };
+
+  // ---------- live size and style ----------
+  const SIZE_TEXT = { tiny: 'Friends, first lives', small: 'A small regular crowd', mid: 'A busy live', big: 'Gifts come in waves' };
+  function renderSizes() {
+    const sug = st.who && st.who.followers != null ? ST.audienceFor(st.who.followers) : '';
+    if (!st.size) st.size = sug || 'small';
+    $('sizes').innerHTML = Object.entries(ST.AUDIENCE).map(([k, A]) => `<button class="card${st.size === k ? ' on' : ''}" data-size="${k}"><b>${A.label}</b><small>${esc(T(SIZE_TEXT[k]))}</small>${sug === k ? `<span class="tag">${esc(T('Suggested from your followers'))}</span>` : ''}</button>`).join('');
+    $('sizes').querySelectorAll('[data-size]').forEach((b) => b.onclick = () => { st.size = b.dataset.size; renderSizes(); });
+  }
+  const STYLE_TEXT = { easy: '5 lives, short curses, 2 curses at a time', normal: '3 lives, all the scares', hard: '2 lives, long curses, all 4 curses at once' };
+  function renderStyles() {
+    $('styles').innerHTML = Object.entries(ST.STYLES).map(([k, name]) => `<button class="card${st.style === k ? ' on' : ''}" data-style="${k}"><b>${esc(T(name))}</b><small>${esc(T(STYLE_TEXT[k]))}</small></button>`).join('');
+    $('styles').querySelectorAll('[data-style]').forEach((b) => b.onclick = () => { st.style = b.dataset.style; renderStyles(); });
+  }
+
+  // ---------- the summary: everything, changeable in place ----------
+  const HELPS = ['shield', 'cleanse', 'life'];
+  function renderSum() {
+    const taps = S.gifts.find((g) => g.gift === ST.TAPS);
+    const rows = new Map();
+    S.gifts.filter((g) => g.gift !== ST.TAPS && g.gift !== ST.FOLLOW).forEach((g) => { const k = g.row || g.gift; if (!rows.has(k)) rows.set(k, []); rows.get(k).push(g); });
+    const order = [...rows.values()].sort((a, b) => (HELPS.includes(a[0].curse) ? 0 : 1) - (HELPS.includes(b[0].curse) ? 0 : 1) || ST.giftInfo(a[0].gift).coins - ST.giftInfo(b[0].gift).coins);
+    const opts = (cur) => Object.entries(ST.EFFECTS).map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(T(v))}</option>`).join('');
+    const mins = [2, 3, 4, 5, 6, 8, 10];
+    $('sum').innerHTML =
+      `<div class="line"><span>${esc(T('TikTok account'))}</span><span>${st.user ? `<b>@${esc(st.user)}</b> ${st.who ? '✅' : ''}` : esc(T('Not set: add it on the Play page'))} <button class="link" data-go="1">${esc(T('Change'))}</button></span></div>` +
+      `<div class="line"><span>${esc(T('Viewers'))}</span><span class="seg">${Object.entries(ST.AUDIENCE).map(([k, A]) => `<button data-sz="${k}" class="${S.audience === k ? 'on' : ''}">${A.label}</button>`).join('')}</span></div>` +
+      `<div class="line"><span>${esc(T('Style'))}</span><span class="seg">${Object.entries(ST.STYLES).map(([k, n]) => `<button data-sy="${k}" class="${st.style === k ? 'on' : ''}">${esc(T(n))}</button>`).join('')}</span></div>` +
+      `<div class="line"><span>❤️ ${esc(T('Lives'))}</span><span class="num"><button id="lm">−</button><b>${S.lives}</b><button id="lp">+</button></span></div>` +
+      `<div class="line"><span>⏱ ${esc(T('Round'))}</span><span><select id="round">${mins.map((m) => `<option value="${m * 60}"${S.roundSeconds === m * 60 ? ' selected' : ''}>${esc(T('{n} min', { n: m }))}</option>`).join('')}</select></span></div>` +
+      (taps ? `<div class="line"><span>❤️ ${esc(T('Taps to chain the monster'))}</span><span><input type="number" id="taps" min="50" step="100" value="${taps.every}"></span></div>` : '') +
+      `<div class="line"><span>🎁 ${esc(T('What gifts do'))}</span><div class="gifts">${order.map((gs) => {
+        const pics = gs.slice(0, 3).map((g) => { const gi = ST.giftInfo(g.gift); return (g.every > 1 ? `<small>${g.every}×</small>` : '') + (gi.img ? `<img src="${esc(gi.img)}" alt="" title="${esc(T(gi.label || g.gift))}">` : `<span title="${esc(T(gi.label || g.gift))}">${gi.icon || '🎁'}</span>`); }).join('');
+        return `<div class="gift${HELPS.includes(gs[0].curse) ? ' good' : ''}"><span class="pics">${pics}</span><select data-row="${esc(gs[0].row || gs[0].gift)}">${opts(gs[0].curse)}</select></div>`;
+      }).join('')}</div></div>`;
+    $('sum').querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(+b.dataset.go));
+    $('sum').querySelectorAll('[data-sz]').forEach((b) => b.onclick = () => { st.size = b.dataset.sz; ST.applySetup(S, st.size, st.style); renderSum(); });
+    $('sum').querySelectorAll('[data-sy]').forEach((b) => b.onclick = () => { st.style = b.dataset.sy; ST.applySetup(S, st.size || 'small', st.style); renderSum(); });
+    $('lm').onclick = () => { S.lives = Math.max(1, S.lives - 1); renderSum(); };
+    $('lp').onclick = () => { S.lives = Math.min(9, S.lives + 1); renderSum(); };
+    $('round').onchange = (e) => { S.roundSeconds = +e.target.value; };
+    if (taps) $('taps').onchange = (e) => { taps.every = Math.max(50, Math.round(+e.target.value || taps.every)); e.target.value = taps.every; };
+    $('sum').querySelectorAll('select[data-row]').forEach((sel) => sel.onchange = () => {
+      S.gifts.forEach((g) => { if (String(g.row || g.gift) === sel.dataset.row) g.curse = sel.value; });
+      renderSum();
+    });
+  }
+
+  // ---------- save / skip ----------
+  function finish(to) {
+    try {
+      localStorage.setItem('monstercam-setup', '1');
+      if (st.user) localStorage.setItem('monstercam-tt-user', st.user);
+    } catch (e) {}
+    location.href = to || 'index.html';
+  }
+  $('save').onclick = () => { ST.save(S); finish(); };
+  $('more').onclick = (e) => { e.preventDefault(); ST.save(S); finish('bench.html'); };
+  // Skip: an account we checked gives the size from its followers; nothing checked gives the middle of the road.
+  // Someone who already had settings keeps them.
+  $('skip').onclick = () => {
+    if (!hadSettings || st.step >= 2) {
+      const size = st.size || (st.who && st.who.followers != null ? ST.audienceFor(st.who.followers) : 'small');
+      ST.applySetup(S, size, st.style || 'normal');
+      ST.save(S);
+    }
+    finish();
+  };
+  ST.refreshCatalog().then((ok) => ok && st.step === 4 && renderSum()); // gift pictures
+  go(0);
+})();
+</script>
+</body>
+</html>

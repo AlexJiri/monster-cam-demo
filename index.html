@@ -610,27 +610,27 @@
   <div class="vbot"><div class="vbg bot"></div><div class="vbrand"><span class="vtitle"></span> · Monster Cam · playall.itch.io</div><div class="vright"><div class="vkings"></div><div class="vlist"></div></div></div>
 </div>
 <script src="src/i18n.js"></script>
-<script src="src/lang/en.js?v=0.4.53"></script>
-<script src="src/lang/ro.js?v=0.4.53"></script>
-<script src="src/lang/es.js?v=0.4.53"></script>
-<script src="src/lang/pt.js?v=0.4.53"></script>
-<script src="src/lang/de.js?v=0.4.53"></script>
-<script src="src/lang/fr.js?v=0.4.53"></script>
-<script src="src/lang/it.js?v=0.4.53"></script>
-<script src="src/lang/tr.js?v=0.4.53"></script>
+<script src="src/lang/en.js?v=0.4.54"></script>
+<script src="src/lang/ro.js?v=0.4.54"></script>
+<script src="src/lang/es.js?v=0.4.54"></script>
+<script src="src/lang/pt.js?v=0.4.54"></script>
+<script src="src/lang/de.js?v=0.4.54"></script>
+<script src="src/lang/fr.js?v=0.4.54"></script>
+<script src="src/lang/it.js?v=0.4.54"></script>
+<script src="src/lang/tr.js?v=0.4.54"></script>
 <script>MC.i18n.watch(); MC.i18n.mount(document.querySelector("header .tabs")); MC.i18n.mount(document.querySelector(".lobbyTop"));</script>
-<script src="src/edition.js?v=0.4.53"></script>
-<script src="src/duel.js?v=0.4.53"></script>
-<script src="src/settings.js?v=0.4.53"></script>
-<script src="src/events.js?v=0.4.53"></script>
-<script src="src/face.js?v=0.4.53"></script>
-<script src="src/segment.js?v=0.4.53"></script>
-<script src="src/curses.js?v=0.4.53"></script>
-<script src="src/sfx.js?v=0.4.53"></script>
-<script src="src/mic.js?v=0.4.53"></script>
-<script src="src/lightson.js?v=0.4.53"></script>
-<script src="src/basement.js?v=0.4.53"></script>
-<script src="src/live.js?v=0.4.53"></script>
+<script src="src/edition.js?v=0.4.54"></script>
+<script src="src/duel.js?v=0.4.54"></script>
+<script src="src/settings.js?v=0.4.54"></script>
+<script src="src/events.js?v=0.4.54"></script>
+<script src="src/face.js?v=0.4.54"></script>
+<script src="src/segment.js?v=0.4.54"></script>
+<script src="src/curses.js?v=0.4.54"></script>
+<script src="src/sfx.js?v=0.4.54"></script>
+<script src="src/mic.js?v=0.4.54"></script>
+<script src="src/lightson.js?v=0.4.54"></script>
+<script src="src/basement.js?v=0.4.54"></script>
+<script src="src/live.js?v=0.4.54"></script>
 <script>
   // The stage can move into the stream window, so look for its elements there too.
   const STAGE = document.querySelector('.stage');
@@ -1374,7 +1374,11 @@
   addEventListener('keydown', escKey);
   // #play (the Play tab on Settings & Test, "Play for real" after a test) goes straight to the game.
   if (!PREVIEW) {
-    if (location.hash !== '#play') openLobby();
+    // The first time: the setup (account, live size, style) before the lobby.
+    let setupDone = true;
+    try { setupDone = !!localStorage.getItem('monstercam-setup'); } catch (e) {}
+    if (!setupDone) location.replace('setup.html');
+    else if (location.hash !== '#play') openLobby();
     ED.catalog.refresh().then((changed) => { if (changed && !$('lobby').hidden) renderLobby(); });
   }
   async function startRound() {

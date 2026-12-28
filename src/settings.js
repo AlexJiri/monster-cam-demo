@@ -253,8 +253,30 @@
     const L = LEVELS[name];
     if (!L) return;
     Object.assign(s, { lives: L.lives, reviveSeconds: L.reviveSeconds, maxCurses: L.maxCurses, shieldSeconds: L.shieldSeconds, patrolGap: [...L.patrolGap] });
-    for (const [k, t] of Object.entries(curseTimes(L.curse))) Object.assign(s.curses[k], t);
+    for (const [k, t] of Object.entries(curseTimes(L.curse * (s.curseScale || 1)))) Object.assign(s.curses[k], t);
     s.gifts.forEach((g) => { delete g.seconds; }); // the level's curse times, on every gift
+  }
+  // How big the streamer's live usually is (first-run setup): a small live gets few gifts, so each curse lasts
+  // longer; a big one sends taps and 1-coin gifts in floods, so it needs more taps per chain, several roses per
+  // curse and shorter curses. `curse` scales the style's curse times (kept in s.curseScale).
+  const AUDIENCE = {
+    tiny: { label: '0–5', taps: 300, cheap: 1, curse: 1.3, round: 180 },
+    small: { label: '5–20', taps: 1000, cheap: 1, curse: 1, round: 300 },
+    mid: { label: '20–100', taps: 3000, cheap: 1, curse: 1, round: 300 },
+    big: { label: '100+', taps: 10000, cheap: 3, curse: 0.7, round: 300 },
+  };
+  // The style is the difficulty level: Chill = easy, Scary = normal, Brutal = hard.
+  const STYLES = { easy: '😌 Chill', normal: '😈 Scary', hard: '💀 Brutal' };
+  const cheapCurse = (g) => g.gift !== TAPS && g.gift !== FOLLOW && !['shield', 'cleanse', 'life'].includes(g.curse) && (giftInfo(g.gift).coins || 99) <= 1;
+  // Followers → the live size we guess (the streamer can change it).
+  const audienceFor = (followers) => (followers >= 100000 ? 'big' : followers >= 10000 ? 'mid' : followers >= 1000 ? 'small' : 'tiny');
+  function applySetup(s, size, style) {
+    const A = AUDIENCE[size] || AUDIENCE.small;
+    s.audience = AUDIENCE[size] ? size : 'small';
+    s.curseScale = A.curse;
+    applyLevel(s, LEVELS[style] ? style : 'normal');
+    s.roundSeconds = A.round;
+    s.gifts.forEach((g) => { if (g.gift === TAPS) g.every = A.taps; else if (cheapCurse(g)) g.every = A.cheap; });
   }
   // Ideas offered under the dares (the streamer picks, edits or ignores them).
   const DARE_IDEAS = {
@@ -264,11 +286,11 @@
   // Which level the settings match, or null (changed by hand).
   function levelOf(s) {
     return Object.keys(LEVELS).find((name) => {
-      const L = LEVELS[name], t = curseTimes(L.curse);
+      const L = LEVELS[name], t = curseTimes(L.curse * (s.curseScale || 1));
       return s.lives === L.lives && s.reviveSeconds === L.reviveSeconds && s.maxCurses === L.maxCurses && s.shieldSeconds === L.shieldSeconds
         && String(s.patrolGap) === String(L.patrolGap) && Object.entries(t).every(([k, v]) => s.curses[k].seconds === v.seconds && s.curses[k].maxSeconds === v.maxSeconds);
     }) || null;
   }
 
-  MC.settings = { load, save, defaults: () => clone(DEFAULTS), ruleFor, EFFECTS, GROUPS, CATALOG, giftInfo, TAPS, FOLLOW, refreshCatalog, reportGift, giftPicture, LEVELS, applyLevel, levelOf, DARE_IDEAS };
+  MC.settings = { load, save, defaults: () => clone(DEFAULTS), ruleFor, EFFECTS, GROUPS, CATALOG, giftInfo, TAPS, FOLLOW, refreshCatalog, reportGift, giftPicture, LEVELS, applyLevel, levelOf, DARE_IDEAS, AUDIENCE, STYLES, audienceFor, applySetup };
 })(window.MC = window.MC || {});
