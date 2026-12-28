@@ -608,4 +608,7 @@ MC.i18n.add('es', [
   "✏️ Elige un regalo",
   "🔍 Busca un regalo",
   "+ Añadir un regalo",
+  "✏️ Elige regalos",
+  "Marca uno o más: cualquiera de ellos lo hace.",
+  "✓ Listo",
 ]);

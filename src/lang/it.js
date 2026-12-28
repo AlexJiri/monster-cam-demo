@@ -608,4 +608,7 @@ MC.i18n.add('it', [
   "✏️ Scegli un regalo",
   "🔍 Cerca un regalo",
   "+ Aggiungi un regalo",
+  "✏️ Scegli i regali",
+  "Spunta uno o più: uno qualsiasi fa l’effetto.",
+  "✓ Fatto",
 ]);

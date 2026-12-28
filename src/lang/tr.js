@@ -608,4 +608,7 @@ MC.i18n.add('tr', [
   "✏️ Hediye seç",
   "🔍 Hediye ara",
   "+ Hediye ekle",
+  "✏️ Hediyeleri seç",
+  "Bir veya daha fazlasını işaretle: herhangi biri etkiyi yapar.",
+  "✓ Tamam",
 ]);

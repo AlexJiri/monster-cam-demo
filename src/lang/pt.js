@@ -608,4 +608,7 @@ MC.i18n.add('pt', [
   "✏️ Escolhe um presente",
   "🔍 Procura um presente",
   "+ Adicionar um presente",
+  "✏️ Escolhe presentes",
+  "Marca um ou mais: qualquer um deles faz o efeito.",
+  "✓ Feito",
 ]);

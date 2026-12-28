@@ -610,4 +610,7 @@ MC.i18n.keys([
   "✏️ Pick a gift",
   "🔍 Find a gift",
   "+ Add a gift",
+  "✏️ Pick gifts",
+  "Tick one or more: any of them does it.",
+  "✓ Done",
 ]);

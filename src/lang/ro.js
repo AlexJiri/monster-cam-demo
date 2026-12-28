@@ -608,4 +608,7 @@ MC.i18n.add('ro', [
   "✏️ Alege un cadou",
   "🔍 Caută un cadou",
   "+ Adaugă un cadou",
+  "✏️ Alege cadourile",
+  "Bifează unul sau mai multe: oricare dintre ele face efectul.",
+  "✓ Gata",
 ]);
