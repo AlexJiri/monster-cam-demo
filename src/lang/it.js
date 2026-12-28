@@ -605,4 +605,7 @@ MC.i18n.add('it', [
   "Tap per incatenare il mostro",
   "Cosa fanno i regali",
   "🔁 Rifai la configurazione",
+  "✏️ Scegli un regalo",
+  "🔍 Cerca un regalo",
+  "+ Aggiungi un regalo",
 ]);

@@ -605,4 +605,7 @@ MC.i18n.add('tr', [
   "Canavarı zincirlemek için dokunuş",
   "Hediyeler ne yapar",
   "🔁 Kurulumu yeniden yap",
+  "✏️ Hediye seç",
+  "🔍 Hediye ara",
+  "+ Hediye ekle",
 ]);

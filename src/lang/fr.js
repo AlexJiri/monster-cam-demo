@@ -605,4 +605,7 @@ MC.i18n.add('fr', [
   "Taps pour enchaîner le monstre",
   "Ce que font les cadeaux",
   "🔁 Refaire la configuration",
+  "✏️ Choisir un cadeau",
+  "🔍 Chercher un cadeau",
+  "+ Ajouter un cadeau",
 ]);

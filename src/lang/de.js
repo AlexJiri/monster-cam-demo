@@ -605,4 +605,7 @@ MC.i18n.add('de', [
   "Taps, um das Monster anzuketten",
   "Was Geschenke tun",
   "🔁 Einrichtung wiederholen",
+  "✏️ Geschenk wählen",
+  "🔍 Geschenk suchen",
+  "+ Geschenk hinzufügen",
 ]);

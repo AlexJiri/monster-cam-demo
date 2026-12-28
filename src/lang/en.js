@@ -607,4 +607,7 @@ MC.i18n.keys([
   "Taps to chain the monster",
   "What gifts do",
   "🔁 Run setup again",
+  "✏️ Pick a gift",
+  "🔍 Find a gift",
+  "+ Add a gift",
 ]);

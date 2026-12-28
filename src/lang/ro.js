@@ -605,4 +605,7 @@ MC.i18n.add('ro', [
   "Tap-uri ca să lege monstrul",
   "Ce fac cadourile",
   "🔁 Refă setup-ul",
+  "✏️ Alege un cadou",
+  "🔍 Caută un cadou",
+  "+ Adaugă un cadou",
 ]);

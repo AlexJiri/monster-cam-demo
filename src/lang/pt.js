@@ -605,4 +605,7 @@ MC.i18n.add('pt', [
   "Toques para acorrentar o monstro",
   "O que fazem os presentes",
   "🔁 Refazer a configuração",
+  "✏️ Escolhe um presente",
+  "🔍 Procura um presente",
+  "+ Adicionar um presente",
 ]);
